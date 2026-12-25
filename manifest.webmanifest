@@ -1,16 +1,28 @@
 {
-  "name": "Vacuum Racer",
-  "short_name": "Vacuum Racer",
-  "description": "Race Dave, Rosie and Dasz across three tracks. Suck up every ball, boost and smash your rivals.",
+  "name": "Vacuum Racers",
+  "short_name": "Vacuum Racers",
+  "description": "Race Dave, Rosie and Dasz across four tracks. Suck up every ball, boost and smash your rivals.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#1b1b1f",
-  "theme_color": "#1b1b1f",
+  "background_color": "#120c24",
+  "theme_color": "#182034",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }

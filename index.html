@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Vacuum Racer</title>
-<meta name="description" content="Race Dave, Rosie and Dasz across three tracks. Suck up every ball, boost, smash your rivals and fly over ramps.">
-<meta name="theme-color" content="#1b1b1f">
+<title>Vacuum Racers</title>
+<meta name="description" content="Race Dave, Rosie and Dasz across four tracks. Suck up every ball, boost, smash your rivals and fly round the loops.">
+<meta name="theme-color" content="#182034">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Vacuum Racer">
-<meta property="og:title" content="Vacuum Racer">
+<meta name="apple-mobile-web-app-title" content="Vacuum Racers">
+<meta property="og:title" content="Vacuum Racers">
 <meta property="og:description" content="A 3D vacuum-truck racing game. Suck up the balls, boost and smash your rivals.">
 <meta property="og:image" content="https://magwima.github.io/Vaccum-Racer/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -28,154 +28,217 @@
   @font-face{font-family:"Bungee";src:url(fonts/bungee.woff2) format("woff2");font-display:swap}
   @font-face{font-family:"Nunito";src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
   :root{
-    --ink:#1b1b1f; --panel:rgba(22,20,26,.78); --gold:#e8b02a; --gold-dark:#8a5d10; --teal:#4fd1c5; --cream:#fff3d6;
-    --rose:#f07ea0; --dasz:#3fc7bb; --red:#ff5d5d;
+    --ink:#182034; --deep:#10162a; --panel:rgba(20,26,46,.86); --line:rgba(255,243,214,.16); --ivory:#fff3d6; --soft:#c5cbe0;
+    --gold:#e8b02a; --gold-dark:#8f5f0c; --cyan:#27c7cf; --pink:#ef5695; --plum:#392950; --truck:var(--gold);
     --display:"Bungee","Arial Black",Impact,system-ui,sans-serif;
     --ui:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --t:env(safe-area-inset-top); --r:env(safe-area-inset-right); --b:env(safe-area-inset-bottom); --l:env(safe-area-inset-left);
   }
-  html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);font-family:var(--ui);user-select:none;-webkit-user-select:none;color:#eee;-webkit-tap-highlight-color:transparent}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);font-family:var(--ui);user-select:none;-webkit-user-select:none;color:var(--ivory);-webkit-tap-highlight-color:transparent}
   canvas{display:block}
-  button{font-family:var(--ui);cursor:pointer}
+  button{font-family:var(--ui);cursor:pointer;color:inherit}
   [hidden]{display:none!important}
-  .panel{background:var(--panel);border-radius:14px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  :focus-visible{outline:3px solid #fff;outline-offset:3px}
+  svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}
+  h1,h2,h3,p{margin:0;font-weight:400}
 
-  /* ---------- HUD ---------- */
+  /* ---------- Buttons ---------- */
+  .big{font-family:var(--display);font-size:20px;line-height:1;min-height:52px;padding:14px 26px;border:0;border-radius:12px;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 var(--gold-dark);white-space:nowrap}
+  .big:hover{background:#f6c244}
+  .big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gold-dark)}
+  .big:disabled{opacity:.6;cursor:progress}
+  .big.alt{background:#e9e0ca;box-shadow:0 5px 0 #8c846f}
+  .big.alt:hover{background:#fff8e6}
+  .iconBtn{width:46px;height:46px;border:0;border-radius:12px;background:var(--panel);color:var(--ivory);display:grid;place-items:center;pointer-events:auto}
+  .iconBtn:hover{background:#2c3658}
+  .iconBtn .off{display:none} .iconBtn.muted .on{display:none} .iconBtn.muted .off{display:block}
+
+  /* ---------- Race display ---------- */
   #hud{position:fixed;inset:0;pointer-events:none}
   #hud.off{display:none}
-  #leftHud{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));padding:10px 16px 12px;min-width:190px}
-  #place{font-family:var(--display);font-size:40px;line-height:1;color:#fff;display:flex;align-items:baseline;gap:6px}
-  #place small{font-size:16px;color:#aaa;font-family:var(--ui);font-weight:800}
-  #balls{font-size:24px;font-weight:900;color:var(--gold);margin-top:6px;display:inline-block;transition:transform .1s}
-  #balls.bump{transform:scale(1.25)}
-  #balls small{font-size:14px;color:#bbb;font-weight:800}
-  #combo{display:inline-block;margin-left:8px;font-weight:900;font-size:14px;color:var(--ink);background:var(--teal);border-radius:999px;padding:1px 9px;vertical-align:4px;opacity:0;transition:opacity .2s}
+  .panel{background:var(--panel);border-radius:14px}
+  #leftHud{position:fixed;top:calc(14px + var(--t));left:calc(14px + var(--l));padding:10px 18px 10px 16px;display:flex;align-items:center;gap:16px}
+  #place{font-family:var(--display);font-size:46px;line-height:.9;color:#fff;display:flex;align-items:flex-start}
+  #place small{font-size:17px;line-height:1.3;color:var(--gold)}
+  #place.first{color:var(--gold)}
+  .ballBox{border-left:2px solid var(--line);padding-left:16px}
+  #balls{font-size:25px;line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px;transform-origin:0 50%;transition:transform .1s}
+  #balls::before{content:"";width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#e9ffff 0 14%,var(--cyan) 42%,#137b86)}
+  #balls.bump{transform:scale(1.18)}
+  #balls small{font-size:14px;color:var(--soft);font-weight:800}
+  #combo{display:block;font-weight:900;font-size:14px;line-height:1.3;color:var(--cyan);opacity:0;transition:opacity .2s}
   #combo.on{opacity:1}
-  .boostWrap{margin-top:8px;font-size:12px;font-weight:900;letter-spacing:.08em;color:#ccc}
-  #boostBar{position:relative;height:10px;width:170px;background:#3a3640;border-radius:6px;overflow:hidden;margin-top:3px}
-  #boostFill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#ff8a3d,#ffd23f);border-radius:6px}
-  #boostBar.ready{box-shadow:0 0 0 2px #ffd23f}
-  #boostBar.ready + .boostHint{opacity:1}
-  .boostHint{font-size:11px;color:#ffd23f;opacity:0;transition:opacity .2s}
+  #centerHud{position:fixed;top:calc(14px + var(--t));left:50%;transform:translateX(-50%);padding:9px 20px 15px;text-align:center}
+  #timer{font-family:var(--display);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+  #progress{position:relative;width:min(300px,30vw);height:8px;background:#3a4468;border-radius:6px;margin-top:9px}
+  #progressFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ivory);border-radius:6px;opacity:.55}
+  .tick{position:absolute;top:-3px;width:3px;height:14px;margin-left:-1px;background:var(--soft);border-radius:2px}
+  .tick.fin{width:8px;height:18px;top:-5px;background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/8px 9px}
+  .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--ink)}
+  .dot.me{width:20px;height:20px;margin:-10px 0 0 -10px;border:3px solid #fff;z-index:2}
+  #rightHud{position:fixed;top:calc(14px + var(--t));right:calc(14px + var(--r));display:flex;gap:8px}
+  #dash{position:fixed;left:calc(14px + var(--l));bottom:calc(14px + var(--b));padding:12px 18px 14px;width:250px}
+  .dashTop{display:flex;align-items:baseline;justify-content:space-between}
+  #speed{font-family:var(--display);font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+  #speed small{font-family:var(--ui);font-size:14px;color:var(--soft);font-weight:800;margin-left:5px}
+  #vacState{font-size:14px;font-weight:900;color:#8d97b8;border-radius:999px;padding:3px 11px;background:#2a3352}
+  #vacState.on{color:#062a2d;background:var(--cyan)}
+  .boostRow{display:flex;justify-content:space-between;font-size:14px;font-weight:900;color:var(--soft);margin-top:9px}
+  .boostRow b{color:var(--gold);opacity:0}
+  #dash.ready .boostRow b{opacity:1}
+  #boostBar{height:15px;background:#2a3352;border-radius:8px;overflow:hidden;margin-top:4px;position:relative}
+  #boostFill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#e4572a,#f0a02a 60%,#ffd75a)}
+  #boostBar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),var(--deep) calc(20% - 2px) 20%)}
+  #dash.ready #boostBar{box-shadow:0 0 0 2px var(--gold)}
+  #keysHint{position:fixed;bottom:calc(16px + var(--b));left:50%;transform:translateX(-50%);padding:9px 16px;font-size:15px;font-weight:800;white-space:nowrap}
+  kbd{font:900 13px var(--ui);background:#e9e0ca;color:var(--ink);border-radius:5px;padding:1px 7px;border-bottom:2px solid #9b917c}
 
-  #centerHud{position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);padding:8px 20px 12px;text-align:center}
-  #timer{font-family:var(--display);font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
-  #progress{position:relative;width:min(300px,52vw);height:10px;background:#3a3640;border-radius:6px;margin-top:8px}
-  #progressFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);border-radius:6px;opacity:.45}
-  .tick{position:absolute;top:-3px;width:3px;height:16px;background:var(--teal);border-radius:2px}
-  .tick.fin{background:#fff}
-  .dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid var(--ink);transition:left .1s linear}
-  .dot.me{width:18px;height:18px;margin:-9px 0 0 -9px;border-color:#fff;z-index:2}
-
-  #rightHud{position:fixed;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;gap:8px;pointer-events:auto}
-  .iconBtn{width:46px;height:46px;border:0;border-radius:12px;background:var(--panel);color:#fff;font-size:20px;font-weight:900;display:grid;place-items:center}
-  .iconBtn:hover{background:rgba(60,56,66,.9)}
-
-  #speedBox{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));padding:8px 16px}
-  #speed{font-family:var(--display);font-size:28px;font-variant-numeric:tabular-nums}
-  #speed small{font-family:var(--ui);font-size:13px;color:#aaa;font-weight:800;margin-left:4px}
-  #vacState{font-size:12px;font-weight:900;letter-spacing:.08em;color:#888}
-  #vacState.on{color:var(--teal)}
-  #keysHint{font-size:12px;color:#aaa;margin-top:2px}
-
-  #message{position:fixed;top:32%;left:50%;transform:translate(-50%,-50%);font-family:var(--display);font-size:clamp(40px,9vw,76px);color:#fff;
-    text-shadow:0 5px 0 var(--ink),0 0 22px rgba(0,0,0,.45);pointer-events:none;text-align:center;white-space:nowrap}
-  #message small{display:block;font-family:var(--ui);font-weight:900;font-size:clamp(16px,3.4vw,26px);color:var(--teal);text-shadow:0 3px 0 var(--ink)}
-  #message.pop{animation:pop .35s ease-out}
-  @keyframes pop{0%{transform:translate(-50%,-50%) scale(1.6);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
-  #toast{position:fixed;top:46%;left:50%;transform:translateX(-50%);font-weight:900;font-size:22px;color:var(--gold);text-shadow:0 3px 0 var(--ink);pointer-events:none;white-space:nowrap}
-
+  #callouts{position:fixed;top:25%;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none}
+  #message{font-family:var(--display);font-size:min(9vw,15vh,78px);line-height:1;color:#fff;text-shadow:0 .07em 0 var(--ink)}
+  #message small{display:block;font-family:var(--ui);font-weight:900;font-size:max(17px,.33em);line-height:1.4;color:var(--ivory);text-shadow:0 2px 0 var(--ink)}
+  #message.pop{animation:pop .28s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes pop{0%{transform:scale(1.5);opacity:0}100%{transform:none;opacity:1}}
+  #toast{font-weight:900;font-size:19px;color:var(--gold);background:var(--panel);border-radius:999px;padding:5px 18px}
+  #toast:empty{display:none}
   #speedlines{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;
-    background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,.0) 0deg 4deg,rgba(255,255,255,.22) 4.5deg 5deg);
-    -webkit-mask:radial-gradient(circle at 50% 45%,transparent 32%,#000 75%);mask:radial-gradient(circle at 50% 45%,transparent 32%,#000 75%)}
+    background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,255,255,0) 0deg 4deg,rgba(255,255,255,.2) 4.5deg 5deg);
+    -webkit-mask:radial-gradient(circle at 50% 45%,transparent 40%,#000 85%);mask:radial-gradient(circle at 50% 45%,transparent 40%,#000 85%)}
   #flash{position:fixed;inset:0;pointer-events:none;background:#fff;opacity:0}
 
   /* ---------- Touch controls ---------- */
   #touch{display:none}
   body.touch #touch{display:block}
   body.touch #keysHint{display:none}
-  body.touch #speedBox{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 150px)}
-  .tbtn{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;border:3px solid var(--ink);
-    background:rgba(255,243,214,.88);color:var(--ink);font-size:30px;font-weight:900;display:grid;place-items:center;pointer-events:auto;touch-action:none;box-shadow:0 5px 0 rgba(0,0,0,.4)}
-  .tbtn.held{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.4);background:#fff}
-  #tLeft{left:max(16px,env(safe-area-inset-left))} #tRight{left:calc(max(16px,env(safe-area-inset-left)) + 92px)}
-  #tVac{right:max(16px,env(safe-area-inset-right));width:96px;height:96px;font-size:15px;background:var(--gold)}
-  #tVac.held{background:var(--teal)}
-  #tBoost{right:calc(max(16px,env(safe-area-inset-right)) + 108px);font-size:13px;background:#ffb347}
-  #tBrake{right:calc(max(16px,env(safe-area-inset-right)) + 22px);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 108px);width:62px;height:62px;font-size:12px}
-
+  .tbtn{position:fixed;bottom:calc(18px + var(--b));width:80px;height:80px;border-radius:50%;border:0;background:rgba(255,243,214,.86);color:var(--ink);font-size:14px;font-weight:900;display:grid;place-items:center;pointer-events:auto;touch-action:none;box-shadow:0 4px 0 rgba(10,14,28,.55)}
+  .tbtn svg.i{width:34px;height:34px;stroke-width:3.4}
+  .tbtn.held{transform:translateY(3px);box-shadow:0 1px 0 rgba(10,14,28,.55);background:#fff}
+  #tLeft{left:calc(16px + var(--l))} #tRight{left:calc(108px + var(--l))}
+  #tVac{right:calc(16px + var(--r));width:98px;height:98px;background:var(--gold)} #tVac.held{background:var(--cyan)}
+  #tBoost{right:calc(126px + var(--r));background:radial-gradient(circle,#ffe2ac 0 57%,transparent 58%),conic-gradient(#f0701f calc(var(--charge,0)*1%),#4a5170 0)}
+  #tBoost.held{background:radial-gradient(circle,#fff 0 57%,transparent 58%),conic-gradient(#f0701f calc(var(--charge,0)*1%),#4a5170 0)}
+  #tBrake{right:calc(34px + var(--r));bottom:calc(128px + var(--b));width:62px;height:62px;font-size:13px}
+  body.touch #dash{bottom:auto;top:calc(88px + var(--t));width:176px;padding:8px 14px 10px}
+  body.touch #speed{font-size:26px} body.touch #vacState,body.touch .boostRow{display:none} body.touch #boostBar{height:10px;margin-top:6px}
 
   /* ---------- Title poster ---------- */
-  #splash{position:fixed;inset:0;z-index:50;background:#120c24;display:grid;place-items:center;cursor:pointer;overflow:hidden;transition:opacity .45s ease}
+  #splash{position:fixed;inset:0;z-index:50;background:#120c24;display:grid;place-items:center;cursor:pointer;overflow:hidden;transition:opacity .4s ease}
   #splash::before{content:"";position:absolute;inset:-40px;background:url(poster.jpg) center/cover;filter:blur(28px) brightness(.55)}
   #splash img{position:relative;width:100%;height:100%;object-fit:contain}
-  #splash .press{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);font-family:var(--display);font-size:clamp(14px,2.4vw,22px);letter-spacing:.08em;color:#fff;background:rgba(18,12,36,.72);padding:10px 22px;border-radius:999px;white-space:nowrap;animation:pressPulse 1.4s ease-in-out infinite}
-  @keyframes pressPulse{50%{opacity:.45}}
+  #splash .press{position:absolute;left:50%;bottom:calc(24px + var(--b));transform:translateX(-50%);font-family:var(--display);font-size:clamp(16px,2.4vw,22px);color:#fff;background:rgba(16,22,42,.86);padding:12px 24px;border-radius:12px;white-space:nowrap}
   #splash.out{opacity:0;pointer-events:none}
-  @media (prefers-reduced-motion:reduce){#splash .press{animation:none}}
 
-  /* ---------- Overlays ---------- */
-  .overlay{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left));box-sizing:border-box}
-  .overlay.dim{background:rgba(10,8,14,.55);align-items:center}
-  .card{width:min(940px,100%);padding:clamp(18px,3vw,30px);box-sizing:border-box;margin:auto}
-  .logo{font-family:var(--display);font-size:clamp(38px,8vw,72px);line-height:.95;color:var(--gold);text-shadow:0 6px 0 var(--ink),0 0 30px rgba(232,176,42,.35);text-align:center;letter-spacing:.01em}
-  .logo span{display:block;color:var(--cream)}
-  .tagline{text-align:center;color:#ddd;font-weight:800;margin:10px 0 18px}
-  h3{font-family:var(--display);font-weight:400;font-size:16px;letter-spacing:.06em;color:var(--teal);margin:18px 0 10px}
-  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-  #levelCards{grid-template-columns:repeat(4,minmax(0,1fr))}
-  @media (max-width:900px){#levelCards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:640px){.cards,#levelCards{grid-template-columns:1fr}}
-  .pick{position:relative;text-align:left;border:3px solid transparent;background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;color:#eee;display:flex;flex-direction:column;gap:6px;min-width:0}
-  .pick:hover{background:rgba(255,255,255,.12)}
-  .pick[aria-pressed="true"]{border-color:var(--gold);background:rgba(232,176,42,.14)}
-  .pick:disabled{opacity:.45;cursor:not-allowed}
-  .pick .nm{font-family:var(--display);font-size:20px;display:flex;align-items:center;gap:10px}
-  .swatch{width:26px;height:26px;border-radius:8px;border:2px solid var(--ink);flex:none}
-  .pick .sub{font-size:13px;color:#bbb;font-weight:700}
-  .stat{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;font-size:12px;font-weight:800;color:#bbb}
-  .bars{display:flex;gap:3px}
-  .bars i{height:7px;flex:1;border-radius:3px;background:#3a3640}
-  .bars i.on{background:var(--gold)}
-  .stars{font-size:18px;letter-spacing:2px;color:#4a4552}
-  .stars b{color:var(--gold);font-weight:400}
-  .lock{position:absolute;top:10px;right:12px;font-size:12px;font-weight:900;color:#bbb}
-  .best{font-size:12px;color:#ccc;font-weight:800}
-  .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
-  .big{font-family:var(--display);font-size:22px;padding:14px 34px;border:3px solid var(--ink);border-radius:14px;background:var(--gold);color:var(--ink);box-shadow:0 6px 0 var(--gold-dark);letter-spacing:.04em}
-  .big:hover{filter:brightness(1.08)}
-  .big:active{transform:translateY(3px);box-shadow:0 3px 0 var(--gold-dark)}
-  .big:disabled{opacity:.55;cursor:progress}
-  .big.alt{background:#ece2cc;box-shadow:0 6px 0 #7d735f}
-  :focus-visible{outline:3px solid #fff;outline-offset:3px}
-  .big.small{font-size:16px;padding:10px 20px}
-  .howto{margin-top:18px;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;font-weight:700;color:#ddd;font-size:14px}
-  .howto summary{cursor:pointer;font-weight:900;color:#fff}
-  .howto ul{margin:8px 0 0;padding-left:18px;line-height:1.7}
-  kbd{font-family:var(--ui);font-weight:900;background:#ece2cc;color:var(--ink);border-radius:5px;padding:0 6px;font-size:12px;border-bottom:2px solid #9b917c}
+  /* ---------- Garage ---------- */
+  #menu{position:fixed;inset:0;overflow:auto;display:grid;gap:14px 18px;padding:calc(18px + var(--t)) calc(24px + var(--r)) calc(20px + var(--b)) calc(24px + var(--l));
+    grid-template:"top top top" auto "trucks . stats" 1fr "tracks tracks tracks" auto/250px 1fr 270px;
+    background:linear-gradient(180deg,rgba(16,22,42,.72),rgba(16,22,42,0) 24%),linear-gradient(0deg,rgba(16,22,42,.9) 12%,rgba(16,22,42,0) 48%)}
+  .top{grid-area:top;display:flex;align-items:center;gap:10px}
+  .logo{font-family:var(--display);font-size:34px;line-height:1;color:var(--gold);margin-right:auto}
+  .logo span{color:var(--ivory)}
+  .starTotal{font-weight:900;font-size:18px;padding:0 14px;height:46px;display:flex;align-items:center;gap:7px;border-radius:12px;background:var(--panel)}
+  .starTotal b{color:var(--gold)}
+  #truckCards{grid-area:trucks;align-self:center;display:flex;flex-direction:column;gap:10px}
+  .truck{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;width:100%;height:84px;padding:0 14px 0 6px;border:3px solid transparent;border-radius:14px;background:var(--panel);text-align:left;overflow:hidden}
+  .truck img{width:92px;height:78px;object-fit:contain;display:block}
+  .truck b{font-family:var(--display);font-weight:400;font-size:21px}
+  .truck:hover{background:#2c3658}
+  .truck[aria-pressed="true"]{border-color:var(--c);background:var(--ink)}
+  .truck[aria-pressed="true"] b{color:var(--c)}
+  #stats{grid-area:stats;align-self:center;padding:18px 20px 20px}
+  #stats h2{font-family:var(--display);font-size:30px;line-height:1;color:var(--truck)}
+  #stats p{font-weight:800;color:var(--soft);font-size:15px;line-height:1.35;margin:6px 0 14px}
+  .stat{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:10px;font-size:15px;font-weight:800;margin-top:9px}
+  .bars{display:flex;gap:4px}
+  .bars i{height:12px;flex:1;border-radius:3px;background:#3a4468}
+  .bars i.on{background:var(--truck)}
+  .bottom{grid-area:tracks;display:flex;gap:16px;align-items:stretch}
+  #levelCards{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .track{position:relative;display:flex;flex-direction:column;padding:0;border:3px solid transparent;border-radius:14px;overflow:hidden;background:var(--ink);text-align:left}
+  .track img{width:100%;height:auto;aspect-ratio:16/8.2;object-fit:cover;display:block}
+  .track .tx{padding:8px 12px 10px;display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:14px;font-weight:800;color:var(--soft)}
+  .track .nm{grid-column:1/-1;font-family:var(--display);font-weight:400;font-size:17px;line-height:1.25;color:var(--ivory);white-space:nowrap}
+  .track[aria-pressed="true"]{border-color:var(--gold)}
+  .track:not(:disabled):hover .nm{color:var(--gold)}
+  .track:disabled{cursor:not-allowed}
+  .track:disabled img{filter:grayscale(1) brightness(.42)}
+  .track .lock{position:absolute;inset:0 0 auto;aspect-ratio:16/8.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:900;color:var(--ivory);text-align:center;padding:0 10px;line-height:1.25}
+  .stars{color:#56618a;letter-spacing:1px;font-size:16px;line-height:1.2} .stars b{color:var(--gold);font-weight:400}
+  #raceBtn{align-self:stretch;min-width:190px;font-size:32px;padding:0 26px;transform:skewX(-7deg);border-radius:14px}
+  #raceBtn span{display:block;transform:skewX(7deg)}
+  #raceBtn:active{transform:skewX(-7deg) translateY(3px)}
+  #raceBtn:disabled{font-size:20px}
 
-  #results .place{font-family:var(--display);font-size:clamp(40px,9vw,70px);text-align:center;color:var(--gold);text-shadow:0 6px 0 var(--ink);line-height:1}
-  #results .lvlname{text-align:center;color:#ccc;font-weight:900;margin-top:6px}
-  .starRow{display:flex;justify-content:center;gap:14px;margin:18px 0 6px;flex-wrap:wrap}
-  .starItem{display:flex;flex-direction:column;align-items:center;gap:4px;width:120px;text-align:center;font-size:12px;font-weight:800;color:#aaa}
-  .starItem .s{font-size:46px;color:#3e3946;line-height:1;transition:transform .3s}
-  .starItem.got .s{color:var(--gold);text-shadow:0 0 18px rgba(232,176,42,.6);animation:starin .5s ease-out both}
-  .starItem.got{color:#fff}
-  @keyframes starin{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
-  table{width:100%;border-collapse:collapse;margin-top:10px;font-weight:800}
-  td,th{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
-  th{font-size:12px;color:#aaa;letter-spacing:.06em}
-  tr.me td{color:var(--gold)}
-  .resStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
-  .resStats div{background:rgba(255,255,255,.07);border-radius:12px;padding:10px;text-align:center}
-  .resStats b{display:block;font-family:var(--display);font-size:22px;font-weight:400}
-  .resStats span{font-size:12px;color:#aaa;font-weight:800}
-  .unlock{text-align:center;color:var(--teal);font-weight:900;margin-top:10px}
-  #pause .card{width:min(420px,100%);text-align:center}
-  #pause .row{flex-direction:column;align-items:stretch}
-  #error{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:#182034;color:var(--cream);overflow:auto}
-  #error>div{max-width:520px;text-align:center;font-weight:700;line-height:1.5}
-  #error h2{font-family:var(--display);font-weight:400;font-size:clamp(24px,5vw,36px);line-height:1.1;color:var(--gold);margin:0 0 12px}
-  #error p{margin:0 0 20px}
+  /* ---------- Pause, options, results ---------- */
+  .overlay{position:fixed;inset:0;z-index:20;display:flex;overflow:auto;padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) calc(16px + var(--l));background:rgba(12,16,32,.66)}
+  .card{margin:auto;background:var(--ink);border-radius:20px;padding:26px 30px 30px;width:min(100%,var(--w,440px))}
+  .card>h2{font-family:var(--display);font-size:34px;line-height:1;color:var(--gold);margin-bottom:18px}
+  .stack{display:grid;gap:14px}
+  .opt{display:flex;align-items:center;justify-content:space-between;gap:16px;font-weight:800;font-size:17px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .seg{display:flex;background:#0f1527;border-radius:10px;padding:3px}
+  .seg button{border:0;background:none;border-radius:8px;min-height:40px;padding:0 13px;font-weight:900;font-size:15px;color:var(--soft)}
+  .seg button[aria-pressed="true"]{background:var(--ivory);color:var(--ink)}
+  .how{margin:18px 0 22px;padding:0;list-style:none;font-weight:700;font-size:16px;line-height:1.45;display:grid;gap:8px;color:#e4e3dc}
+  .how b{color:var(--gold);font-weight:900}
+  #results{--w:900px}
+  #results .card{display:grid;grid-template-columns:1fr 1.05fr;gap:8px 36px;align-items:center}
+  #resPlace{font-family:var(--display);font-size:52px;line-height:1;margin:0}
+  #resLevel{font-weight:800;color:var(--soft);font-size:16px;margin-top:8px}
+  .starRow{display:flex;gap:14px;margin:18px 0 16px}
+  .starItem{flex:1;font-size:14px;line-height:1.25;font-weight:800;color:#98a2c2;text-align:center}
+  .starItem .s{display:block;font-size:46px;line-height:1.05;color:#3a4468}
+  .starItem.got{color:var(--ivory)} .starItem.got .s{color:var(--gold);animation:starin .45s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes starin{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}
+  .resStats{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:14px;gap:14px}
+  .resStats b{display:block;font-family:var(--display);font-size:25px;line-height:1.1;font-weight:400;font-variant-numeric:tabular-nums}
+  .resStats span{font-size:15px;color:var(--soft);font-weight:800} .resStats .new{color:var(--cyan)}
+  .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+  .podium div{text-align:center;font-weight:900;min-width:0}
+  .podium img{width:100%;height:104px;object-fit:contain;object-position:50% 100%;display:block;margin-bottom:-8px;position:relative}
+  .podium p{background:#28324f;border-top:6px solid var(--c);border-radius:8px 8px 0 0;padding:9px 4px 8px;font-size:14px;line-height:1.35;color:var(--soft);font-variant-numeric:tabular-nums}
+  .podium p b{display:block;font-family:var(--display);font-weight:400;font-size:17px;color:var(--ivory)}
+  .podium .p1{order:2} .podium .p1 p{padding-bottom:50px} .podium .p2{order:1} .podium .p2 p{padding-bottom:28px} .podium .p3{order:3}
+  .podium .me p{background:#3c4a75}
+  .podium i{font:400 24px/1.2 var(--display);color:var(--c);display:block}
+  #resUnlock{grid-column:1/-1;font-weight:900;font-size:17px;color:var(--ink);background:var(--cyan);border-radius:10px;padding:9px 14px;text-align:center;margin-top:12px}
+  #resUnlock:empty{display:none}
+  .actions{grid-column:1/-1;display:flex;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .actions .big{flex:1 1 auto}
+  #error{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--ink);overflow:auto}
+  #error>div{max-width:520px;text-align:center;font-weight:700;font-size:17px;line-height:1.5}
+  #error h2{font-family:var(--display);font-size:clamp(24px,5vw,36px);line-height:1.1;color:var(--gold);margin-bottom:12px}
+  #error p{margin-bottom:22px}
+
+  /* phones held sideways, and short windows */
+  @media (max-height:560px) and (min-width:641px){
+    #menu{gap:8px 12px;padding:calc(8px + var(--t)) calc(14px + var(--r)) calc(10px + var(--b)) calc(14px + var(--l));grid-template-columns:150px 1fr 196px}
+    .logo{font-size:23px} .starTotal,.iconBtn{height:44px} .iconBtn{width:44px} .starTotal{font-size:16px}
+    #truckCards{gap:6px} .truck{height:52px;grid-template-columns:56px 1fr;gap:6px;border-width:2px;border-radius:11px;padding:0 6px 0 2px} .truck img{width:56px;height:48px} .truck b{font-size:16px}
+    #stats{padding:10px 14px 12px} #stats h2{font-size:21px} #stats p{font-size:14px;margin:3px 0 5px;line-height:1.25} .stat{font-size:14px;grid-template-columns:70px 1fr;margin-top:3px} .bars i{height:9px}
+    .bottom{gap:12px} #levelCards{gap:8px} .track{border-width:2px;border-radius:11px} .track img,.track .lock{aspect-ratio:auto;height:52px} .track .tx{padding:4px 8px 6px} .track .nm{font-size:13px} .track .lock svg{display:none}
+    #raceBtn{min-width:120px;font-size:25px;padding:0 16px} #raceBtn:disabled{font-size:15px}
+    .card{padding:16px 22px 20px} .card>h2{font-size:26px;margin-bottom:10px} .how{margin:10px 0 14px;font-size:15px;gap:5px}
+    #options .card{--w:800px!important;width:min(100%,800px);display:grid;grid-template-columns:auto 1fr auto;gap:0 26px;align-items:center} #options .opts{grid-column:1;grid-row:2} #options .opt{flex-direction:column;align-items:flex-start;gap:4px;font-size:15px;padding:7px 0} .how{grid-column:2/4;grid-row:2} #optClose{grid-column:3;grid-row:1;min-height:44px;padding:10px 20px}
+    #resPlace{font-size:36px} #resLevel{margin-top:4px;font-size:15px} .starRow{margin:8px 0} .starItem .s{font-size:32px} .resStats{padding-top:8px} .resStats b{font-size:20px} .podium img{height:58px} .podium .p1 p{padding-bottom:26px} .podium .p2 p{padding-bottom:15px} .podium p{padding-top:5px} .podium i{display:none}
+    .actions{margin-top:10px} .actions .big{min-height:46px;padding:10px 18px;font-size:17px} #resUnlock{margin-top:6px;padding:5px}
+    #leftHud{padding:7px 14px} #place{font-size:36px} #place small{font-size:14px} #balls{font-size:20px} #centerHud{padding:6px 16px 12px} #timer{font-size:20px}
+    body.touch #dash{top:calc(76px + var(--t))} #callouts{top:27%}
+  }
+  @media (max-width:980px) and (min-height:561px) and (min-width:641px){#menu{grid-template-columns:200px 1fr 230px} .bottom{flex-direction:column} #raceBtn{min-height:64px} .truck{grid-template-columns:74px 1fr} .truck img{width:74px} .truck b{font-size:18px}}
+  /* phones held upright */
+  @media (max-width:640px){
+    #menu{grid-template:"top" auto "." minmax(150px,1fr) "trucks" auto "stats" auto "tracks" auto/100%;gap:10px;padding:calc(12px + var(--t)) 14px calc(92px + var(--b))}
+    .logo{font-size:20px} .starTotal{display:none}
+    #truckCards{flex-direction:row;gap:8px} .truck{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto;gap:0;padding:4px 4px 8px;text-align:center;justify-items:center} .truck img{height:54px} .truck b{font-size:16px}
+    #stats{padding:12px 16px 14px;display:grid;grid-template-columns:1fr 1fr;gap:0 16px} #stats h2{display:none} #stats p{grid-column:1/-1;margin:0} .stat{font-size:14px;grid-template-columns:68px 1fr;margin-top:6px} .bars i{height:9px}
+    #levelCards{grid-template-columns:1fr 1fr;gap:10px} .track .nm{font-size:14px} .track .tx{padding:6px 10px 8px}
+    #raceBtn{position:fixed;left:20px;right:20px;bottom:calc(16px + var(--b));height:60px;z-index:5}
+    #results .card{grid-template-columns:1fr;padding:22px 18px} #resPlace{font-size:40px} .starRow{gap:6px} .podium{margin-top:14px} .podium img{height:76px}
+    .opt{flex-direction:column;align-items:stretch;gap:6px} .seg button{flex:1;padding:0 6px}
+    #leftHud{padding:8px 12px;gap:10px} #place{font-size:32px} #place small{font-size:13px} .ballBox{padding-left:10px} #balls{font-size:18px}
+    #centerHud{top:calc(84px + var(--t));left:auto;right:calc(14px + var(--r));transform:none;padding:6px 14px 12px} #timer{font-size:19px} #progress{width:34vw}
+    #tLeft,#tRight{width:68px;height:68px} #tRight{left:calc(92px + var(--l))} #tVac{width:84px;height:84px} #tBoost{right:calc(108px + var(--r));width:68px;height:68px} #tBrake{bottom:calc(112px + var(--b));right:calc(28px + var(--r))}
+  }
+  @media (prefers-reduced-motion:reduce){#message.pop,.starItem.got .s{animation:none}}
 </style>
 </head>
 <body>
@@ -185,91 +248,101 @@
 
 <div id="hud" class="off">
   <div id="leftHud" class="panel">
-    <div id="place">1<small>st / 3</small></div>
-    <div><span id="balls">★ 0 <small>/ 0</small></span><span id="combo">x2</span></div>
-    <div class="boostWrap">BOOST<div id="boostBar"><div id="boostFill"></div></div><div class="boostHint">ready · SHIFT</div></div>
+    <div id="place">1<small>st</small></div>
+    <div class="ballBox"><div id="balls">0</div><span id="combo">x2</span></div>
   </div>
   <div id="centerHud" class="panel">
     <div id="timer">0:00.0</div>
     <div id="progress"><div id="progressFill"></div></div>
   </div>
   <div id="rightHud">
-    <button class="iconBtn" id="muteBtn" type="button" aria-label="Sound on or off">♪</button>
-    <button class="iconBtn" id="pauseBtn" type="button" aria-label="Pause">II</button>
+    <button class="iconBtn soundBtn" type="button" aria-label="Sound"><svg class="i on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><svg class="i off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button class="iconBtn" id="pauseBtn" type="button" aria-label="Pause"><svg class="i" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.6"/></svg></button>
   </div>
-  <div id="speedBox" class="panel">
-    <div id="speed">0<small>km/h</small></div>
-    <div id="vacState">VACUUM OFF</div>
-    <div id="keysHint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive · <kbd>SPACE</kbd> vacuum · <kbd>SHIFT</kbd> boost</div>
+  <div id="dash" class="panel">
+    <div class="dashTop"><div id="speed">0<small>km/h</small></div><div id="vacState">Vacuum</div></div>
+    <div class="boostRow"><span>Boost</span><b>Ready: Shift</b></div>
+    <div id="boostBar"><div id="boostFill"></div></div>
   </div>
-  <div id="message"></div>
-  <div id="toast"></div>
+  <div id="keysHint" class="panel"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> drive &nbsp; <kbd>Space</kbd> vacuum &nbsp; <kbd>Shift</kbd> boost</div>
+  <div id="callouts" aria-live="polite"><div id="message"></div><div id="toast"></div></div>
   <div id="touch">
-    <button class="tbtn" id="tLeft" type="button" aria-label="Steer left">◀</button>
-    <button class="tbtn" id="tRight" type="button" aria-label="Steer right">▶</button>
-    <button class="tbtn" id="tBrake" type="button">BRAKE</button>
-    <button class="tbtn" id="tBoost" type="button">BOOST</button>
-    <button class="tbtn" id="tVac" type="button">VACUUM</button>
+    <button class="tbtn" id="tLeft" type="button" aria-label="Steer left"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="tbtn" id="tRight" type="button" aria-label="Steer right"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button class="tbtn" id="tBrake" type="button">Brake</button>
+    <button class="tbtn" id="tBoost" type="button">Boost</button>
+    <button class="tbtn" id="tVac" type="button">Vacuum</button>
   </div>
 </div>
 
 <div id="splash" role="button" tabindex="0" aria-label="Vacuum Racers. Press any key or tap to start">
   <img src="poster.jpg" alt="Vacuum Racers poster: Dave's yellow rally Mini between Rosie and Dasz on a neon start line">
-  <div class="press" id="pressTxt">PRESS ANY KEY TO START</div>
+  <div class="press" id="pressTxt">Press any key to start</div>
 </div>
 
-<div id="menu" class="overlay">
-  <div class="card panel">
-    <div class="logo">VACUUM<span>RACER</span></div>
-    <p class="tagline">Race to the finish. Suck up every ball. Smash your rivals.</p>
-    <h3>1 · PICK YOUR TRUCK</h3>
-    <div id="truckCards" class="cards"></div>
-    <h3>2 · PICK A TRACK</h3>
-    <div id="levelCards" class="cards"></div>
-    <div class="row"><button id="raceBtn" class="big" type="button">RACE!</button></div>
-    <details class="howto">
-      <summary>How to play</summary>
-      <ul>
-        <li><kbd>W</kbd>/<kbd>↑</kbd> gas · <kbd>S</kbd>/<kbd>↓</kbd> brake · <kbd>A</kbd><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> steer</li>
-        <li>Hold <kbd>SPACE</kbd> to vacuum. You suck up more balls, but you drive slower.</li>
-        <li>Every ball fills your boost bar. Press <kbd>SHIFT</kbd> (or <kbd>E</kbd>) to boost.</li>
-        <li>Boost into a rival to smash them. They drop up to 3 balls you can steal.</li>
-        <li>Hit ramps to fly over crates and grab the balls in the air. Gold balls are worth 5.</li>
-        <li>Stars: finish the race, finish 1st, and collect enough balls (50%, 45% or 40% depending on the track). Finish a track to unlock the next.</li>
-        <li><kbd>P</kbd> or <kbd>ESC</kbd> pauses · <kbd>M</kbd> mutes · <kbd>R</kbd> restarts.</li>
-      </ul>
-    </details>
+<main id="menu">
+  <div class="top">
+    <h1 class="logo">VACUUM <span>RACERS</span></h1>
+    <div class="starTotal" id="starTotal"></div>
+    <button class="iconBtn soundBtn" type="button" aria-label="Sound"><svg class="i on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><svg class="i off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button class="iconBtn" id="optBtn" type="button" aria-label="Options and how to play"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button>
   </div>
-</div>
+  <div id="truckCards" role="group" aria-label="Truck"></div>
+  <section id="stats" class="panel" aria-live="polite"></section>
+  <div class="bottom">
+    <div id="levelCards" role="group" aria-label="Track"></div>
+    <button id="raceBtn" class="big" type="button"><span>RACE!</span></button>
+  </div>
+</main>
 
-<div id="pause" class="overlay dim" hidden>
-  <div class="card panel">
-    <div class="logo" style="font-size:44px">PAUSED</div>
-    <div class="row">
-      <button class="big" id="resumeBtn" type="button">RESUME</button>
-      <button class="big alt" id="restartBtn" type="button">RESTART</button>
-      <button class="big alt" id="menuBtn" type="button">MAIN MENU</button>
+<div id="pause" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pauseT">
+  <div class="card" style="--w:340px">
+    <h2 id="pauseT">Paused</h2>
+    <div class="stack">
+      <button class="big" id="resumeBtn" type="button">Resume</button>
+      <button class="big alt" id="restartBtn" type="button">Restart</button>
+      <button class="big alt" id="pauseOpt" type="button">Options</button>
+      <button class="big alt" id="menuBtn" type="button">Garage</button>
     </div>
   </div>
 </div>
 
-<div id="results" class="overlay dim" hidden>
-  <div class="card panel">
-    <div class="place" id="resPlace">1ST PLACE!</div>
-    <div class="lvlname" id="resLevel"></div>
-    <div class="starRow" id="resStars"></div>
-    <div class="resStats" id="resStats"></div>
-    <table><thead><tr><th>#</th><th>RACER</th><th>TIME</th><th>BALLS</th></tr></thead><tbody id="resTable"></tbody></table>
-    <div class="unlock" id="resUnlock"></div>
-    <div class="row">
-      <button class="big" id="nextBtn" type="button">NEXT TRACK</button>
-      <button class="big alt" id="againBtn" type="button">RACE AGAIN</button>
-      <button class="big alt" id="resMenuBtn" type="button">MENU</button>
+<div id="options" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="optT">
+  <div class="card" style="--w:560px">
+    <h2 id="optT">Options</h2>
+    <div class="opts"><div class="opt"><span id="gfxL">Graphics</span><div class="seg" id="gfxSeg" role="group" aria-labelledby="gfxL"><button type="button" data-v="auto">Auto</button><button type="button" data-v="low">Low</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="high">High</button></div></div>
+    <div class="opt"><span id="motL">Camera shake and speed effects</span><div class="seg" id="motSeg" role="group" aria-labelledby="motL"><button type="button" data-v="full">Full</button><button type="button" data-v="calm">Reduced</button></div></div></div>
+    <ul class="how">
+      <li id="howKeys"><kbd>W</kbd> gas, <kbd>S</kbd> brake, <kbd>A</kbd> <kbd>D</kbd> steer (or the arrow keys)</li>
+      <li><b>Vacuum</b> to pull in balls. You drive slower while it's on.</li>
+      <li><b>Boost</b> with the charge from every ball. Hit a rival while boosting and they drop up to 3 balls.</li>
+      <li><b>Gold balls</b> count as 5. Ramps carry you over crates.</li>
+      <li><b>Three stars</b> per track: finish, finish first, and collect enough balls.</li>
+      <li id="howMore"><kbd>P</kbd> pause, <kbd>R</kbd> restart, <kbd>M</kbd> sound</li>
+    </ul>
+    <button class="big" id="optClose" type="button">Done</button>
+  </div>
+</div>
+
+<div id="results" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="resPlace">
+  <div class="card" style="--w:900px">
+    <div>
+      <h2 id="resPlace"></h2>
+      <p id="resLevel"></p>
+      <div class="starRow" id="resStars"></div>
+      <div class="resStats" id="resStats"></div>
+    </div>
+    <div class="podium" id="resTable"></div>
+    <div id="resUnlock"></div>
+    <div class="actions">
+      <button class="big" id="nextBtn" type="button">Next track</button>
+      <button class="big alt" id="againBtn" type="button">Race again</button>
+      <button class="big alt" id="resMenuBtn" type="button">Garage</button>
     </div>
   </div>
 </div>
 
-<div id="error" role="alert" hidden><div><h2 id="errTitle"></h2><p id="errText"></p><button class="big" id="errBtn" type="button">TRY AGAIN</button></div></div>
+<div id="error" role="alert" hidden><div><h2 id="errTitle"></h2><p id="errText"></p><button class="big" id="errBtn" type="button">Try again</button></div></div>
 <script>
 /* Startup problems: always take the poster away and say what is wrong, so nobody gets stuck on the title screen. */
 var ERRORS = {
@@ -294,8 +367,8 @@ document.getElementById('errBtn').addEventListener('click', function () { locati
 
 <script>
 /* =====================================================================
-   VACUUM RACER
-   Three tracks, three trucks (Dave, Rosie, Dasz), AI rivals, boost,
+   VACUUM RACERS
+   Four tracks, three trucks (Dave, Rosie, Dasz), AI rivals, boost,
    smashing, ramps, hazards, sound and saved progress.
    Units: 1 unit ≈ 1 metre. Y points up. Racers drive toward NEGATIVE Z.
    The road bends left and right: cx(z) gives the road centre at any z,
@@ -327,14 +400,14 @@ function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 
 /* ---------- 3. TRUCKS AND TRACKS ---------- */
 const TRUCKS = {
-  dave:  { name: 'Dave',  css: '#e8b02a', body: 0xd9a521, tank: 0xc98a26, band: 0xc2621f, trim: 0x3f9c94, sub: 'All-rounder',
+  dave:  { name: 'Dave',  css: '#e8b02a', body: 0xd9a521, tank: 0xc98a26, band: 0xc2621f, trim: 0x3f9c94, sub: 'Good at everything, easy to drive.',
            maxSpeed: 42, accel: 46, grip: 7,   turn: 2.4,  vacR: 11,   pull: 140, bars: [3, 3, 3, 3] },
-  rosie: { name: 'Rosie', css: '#f07ea0', body: 0xe8708f, tank: 0xf6b5c8, band: 0xffffff, trim: 0x8a4fd6, sub: 'Quick off the line, strong suction',
+  rosie: { name: 'Rosie', css: '#ff6fa8', body: 0xe8708f, tank: 0xf6b5c8, band: 0xffffff, trim: 0x8a4fd6, sub: 'Quick start and the strongest suction.',
            maxSpeed: 40, accel: 53, grip: 8.6, turn: 2.75, vacR: 12.5, pull: 165, bars: [2, 4, 4, 4] },
-  dasz:  { name: 'Dasz',  css: '#3fc7bb', body: 0x2e9e94, tank: 0x2b3432, band: 0xe8b02a, trim: 0xe8b02a, sub: 'Top speed king, weak suction',
+  dasz:  { name: 'Dasz',  css: '#b48cff', body: 0x2e9e94, tank: 0x2b3432, band: 0xe8b02a, trim: 0xe8b02a, sub: 'Fastest of the three, but the weakest suction.',
            maxSpeed: 46, accel: 42, grip: 6,   turn: 2.2,  vacR: 9.5,  pull: 125, bars: [5, 2, 2, 2] }
 };
-const STAT_NAMES = ['Top speed', 'Pick-up', 'Handling', 'Suction'];
+const STAT_NAMES = ['Top speed', 'Start', 'Handling', 'Suction'];
 
 const LEVELS = [
   { id: 1, dust: '#e6b27c', name: 'Dusty Dunes', sub: 'Sunset desert · gentle bends', length: 1200,
@@ -346,14 +419,14 @@ const LEVELS = [
     hemi: [0xb9c8f5, 0xb06a3c, 0.62], sun: [0xffdca8, 1.42], edge: [0xe8622a, 0xfff3d6], crate: 0xb5763c },
   { id: 2, dust: '#cf8f74', name: 'Canyon Twist', sub: 'Dusk canyon · tight bends, oil and boulders', length: 1500,
     curve: [[18, 1 / 50, 0.4], [5, 1 / 19, 2]], gap: [40, 54], rampEvery: 3, oil: 0.45, mover: 'boulder', moverEvery: 4,
-    aiSkill: 0.93, aiMistake: 0.12, gold: 0.3, twoBlock: 0.6, ballStar: 0.45,
+    aiSkill: 0.91, aiMistake: 0.12, gold: 0.3, twoBlock: 0.6, ballStar: 0.45,
     sky: [[0, '#2d2358'], [0.26, '#6a3f86'], [0.4, '#d8627a'], [0.5, '#ffac6e'], [1, '#ffac6e']], fog: 0xc9727a, fogNear: 70, fogFar: 380, ground: '#a9603f', ground2: '#83493c', shoulder: '#a8694c', road: '#4b4048', lines: '#fff0d2',
     rocks: [0x7d3a38, 0xa0523c, 0xb96d4a, 0xdc9f70], land: 3, horizon: 'mesa', ridges: ['#a5577f', '#93456a', '#7b3550'], clouds: ['#ff9f8a', '#b0588a', 0.7],
     orb: { at: [70, 62, -650], r: 40, color: 0xffe0a8, glow: 480, halo: 'rgba(255,150,90,.85)' }, night: false, accent: 0xf3b14a,
     hemi: [0xb3a0f0, 0x7a4468, 0.85], sun: [0xffc090, 1.25], edge: [0xfff0d2, 0xb5402c], crate: 0xa0643a },
   { id: 3, dust: '#6e688e', name: 'Scrapyard Night', sub: 'Neon night · sliding gates, big jumps, fast rivals', length: 1800,
     curve: [[15, 1 / 42, 1], [5, 1 / 17, 0.2]], gap: [36, 48], rampEvery: 3, oil: 0.5, mover: 'gate', moverEvery: 3,
-    aiSkill: 0.99, aiMistake: 0.05, gold: 0.35, twoBlock: 0.75, ballStar: 0.4,
+    aiSkill: 0.96, aiMistake: 0.05, gold: 0.35, twoBlock: 0.75, ballStar: 0.4,
     sky: [[0, '#04061a'], [0.28, '#12123a'], [0.43, '#3a2168'], [0.5, '#7a2f7e'], [1, '#7a2f7e']], fog: 0x2a1c4c, fogNear: 60, fogFar: 330, ground: '#2b2a3c', ground2: '#1e1f30', shoulder: '#33304a', road: '#2c2b3a', lines: '#6ff5ea',
     rocks: [0x35324a, 0x453f5c, 0x544a68, 0x655a78], land: 2, horizon: 'city', ridges: ['#3b2766', '#291c4e', '#1a1436'], clouds: null, neon: [0x27e0d4, 0xff3fa4],
     orb: { at: [-190, 205, -600], r: 24, color: 0xf3f0ff, glow: 260, halo: 'rgba(150,140,255,.5)' }, night: true, accent: 0xe8a02a,
@@ -361,7 +434,7 @@ const LEVELS = [
   // Stunt Peaks: a patchwork plank road on wooden stilts high above a snowy valley, with loop-the-loops
   { id: 4, dust: '#ffffff', name: 'Stunt Peaks', sub: 'Snowy peaks · plank road on stilts, loop-the-loops', length: 1700,
     curve: [[10, 1 / 64, 0.3], [3, 1 / 26, 1.1]], gap: [44, 58], rampEvery: 4, oil: 0, mover: null, moverEvery: 0,
-    aiSkill: 0.95, aiMistake: 0.1, gold: 0.35, twoBlock: 0.55, ballStar: 0.45,
+    aiSkill: 0.93, aiMistake: 0.1, gold: 0.35, twoBlock: 0.55, ballStar: 0.45,
     sky: [[0, '#2f6fc4'], [0.27, '#6fa8e0'], [0.43, '#bfdcf0'], [0.5, '#eef5f8'], [1, '#eef5f8']], fog: 0xd9e8f2, fogNear: 110, fogFar: 520, ground: '#eef4f9', ground2: '#cfdfee', shoulder: '#b8743f', road: '#b8743f', lines: '#fff8ea',
     rocks: [0x5a7090, 0x6d84a4, 0x7f95b3], horizon: 'peaks', ridges: ['#b9cfe4', '#9fbad6', '#88a6c8'], clouds: ['#ffffff', '#d3e2f0', 0.9],
     orb: { at: [170, 150, -620], r: 26, color: 0xffffff, glow: 360, halo: 'rgba(255,250,225,.8)' }, night: false, accent: 0xd8342c,
@@ -402,7 +475,7 @@ function latBounds(z) {
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
 catch (err) { showFatal('webgl'); throw err; }
-renderer.domElement.addEventListener('webglcontextlost', () => { if (state === 'racing' && !paused) togglePause(); showFatal('lost'); });
+renderer.domElement.addEventListener('webglcontextlost', () => { if (!paused) togglePause(); showFatal('lost'); });
 renderer.domElement.addEventListener('webglcontextrestored', () => { $('error').hidden = true; });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1269,14 +1342,15 @@ function loadTruckModels() {
 // What every truck gets, whichever body it has: boost flames at the back and a soft shadow where it meets the road
 function dress(m, tail) {
   m.flames = new THREE.Group(); m.flames.visible = false; m.model.add(m.flames); m.tail = tail;
-  for (const s of [-1, 1]) for (const [rad, len, c, o] of [[0.46, 3.4, 0xff5a1a, 0.75], [0.26, 2.2, 0xffe9a0, 0.95]]) {
+  for (const s of [-1, 1]) for (const [rad, len, c, o] of [[0.52, 4.2, 0xff5a1a, 0.9], [0.3, 2.7, 0xffdf90, 1]]) {
     const g = new THREE.ConeGeometry(rad, len, 10, 1, true); g.rotateZ(Math.PI / 2); g.translate(-len / 2, 0, 0);
-    const f = new THREE.Mesh(g, bmat({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set(tail[0], tail[1], s * tail[2]); m.flames.add(f);
+    const f = new THREE.Mesh(g, bmat({ color: c, map: FLAME, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false })); f.position.set(tail[0], tail[1], s * tail[2]); m.flames.add(f);
   }
   m.blob = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 5.6), bmat({ color: 0x0a0812, transparent: true, opacity: 0.62, depthWrite: false, alphaMap: BLOB, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.blob.rotation.x = -Math.PI / 2; m.group.add(m.blob);
   return m;
 }
+const FLAME = canvasTex(4, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#000'); gr.addColorStop(0.55, '#777'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
 const BLOB = canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.filter = 'blur(7px)'; g.fillStyle = '#fff'; g.fillRect(20, 15, w - 40, h - 30); });
 function buildGlbTruck(def, G) {
   const g = new THREE.Group(), model = new THREE.Group(); g.add(model);
@@ -1373,14 +1447,14 @@ function nameTag(text, color) {
     g.font = '900 34px "Nunito", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(text, w / 2, h / 2 + 2);
   });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false }));
-  s.scale.set(0.15, 0.0375, 1); s.position.set(0, 5.9, 0); s.renderOrder = 10; s.userData.tag = true;   // same size on screen however far away
+  s.scale.set(0.2, 0.05, 1); s.position.set(0, 5.9, 0); s.renderOrder = 10; s.userData.tag = true;   // same size on screen however far away
   return s;
 }
 
 /* ---------- 7. VACUUM EFFECT + PARTICLES ---------- */
 /* Suction: thin ribbons that spiral in along the road and up into the nozzle, inside a faint ring that marks the reach */
 const ribbonGeo = (() => {
-  const u = [], side = [], ph = [], ang = [], idx = [], N = 18, S = 12;
+  const u = [], side = [], ph = [], ang = [], idx = [], N = 30, S = 14;
   for (let i = 0; i < N; i++) for (let k = 0; k <= S; k++) for (const s of [-1, 1]) {
     u.push(k / S); side.push(s); ph.push((i * 0.618) % 1); ang.push(i / N * Math.PI * 2);
     if (k < S && s < 0) { const a = i * (S + 1) * 2 + k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -1393,8 +1467,8 @@ function makeSuction(strong) {
   const m = new THREE.Mesh(ribbonGeo, new THREE.ShaderMaterial({ ...blendOver, uniforms: { uT: { value: 0 }, uR: { value: 11 }, uY: { value: 1.3 }, uA: { value: 0 } },
     vertexShader: `attribute float aU, aSide, aPh, aAng; uniform float uT, uR, uY; varying float vA; varying float vS;
       vec3 path(float p) { float a = aAng + p * p * 2.6, r = uR * pow(1.0 - p, 1.3) + 0.1; return vec3(cos(a) * r, mix(0.14, uY, smoothstep(0.62, 1.0, p)), sin(a) * r); }
-      void main() { float head = fract(uT * 1.25 + aPh) * 1.3, p = clamp(head - aU * 0.3, 0.0, 1.0); vec3 q = path(p), d = path(min(p + 0.02, 1.0)) - path(max(p - 0.02, 0.0));
-        vec3 s = normalize(cross(d + vec3(1e-4, 0.0, 0.0), vec3(0.0, 1.0, 0.0)) + vec3(0.0, 1e-4, 0.0)); q += s * aSide * 0.17 * (1.0 - aU * 0.85);
+      void main() { float head = fract(uT * 1.15 + aPh) * 1.42, p = clamp(head - aU * 0.42, 0.0, 1.0); vec3 q = path(p), d = path(min(p + 0.02, 1.0)) - path(max(p - 0.02, 0.0));
+        vec3 s = normalize(cross(d + vec3(1e-4, 0.0, 0.0), vec3(0.0, 1.0, 0.0)) + vec3(0.0, 1e-4, 0.0)); q += s * aSide * 0.2 * (1.0 - aU * 0.9);
         vA = (1.0 - aU) * smoothstep(0.02, 0.2, p) * (1.0 - smoothstep(0.96, 1.0, p)); vS = p; gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 1.0); }`,
     fragmentShader: `uniform float uA; varying float vA; varying float vS; void main() { float a = vA * uA; gl_FragColor = vec4(mix(vec3(0.15, 0.78, 0.81), vec3(0.93, 1.0, 0.98), vS * vS) * a, a * 0.45); }` }));
   m.frustumCulled = false; m.visible = false; scene.add(m);
@@ -1408,7 +1482,7 @@ function updateSuction(dt) {
     U.uA.value = lerp(U.uA.value, on ? (r === player ? 0.95 : 0.4) : 0, Math.min(1, 12 * dt)); s.visible = !!r && U.uA.value > 0.02; if (!s.visible) return;
     const n = r.m.glb ? TRUCK_GLB[r.key].nozzle : [3.4, 1.5], f = n[0] + 0.1;   // the mouth of the real nozzle
     s.position.set(r.x + Math.cos(r.angle) * f, r.y, r.z + Math.sin(r.angle) * f); U.uT.value = time; U.uR.value = r.def.vacR; U.uY.value = n[1];
-    if (s.rings) { const R = r.def.vacR, t = (time * 1.1) % 1; s.rings[0].scale.setScalar(R); s.rings[0].material.opacity = 0.4 * U.uA.value; s.rings[1].scale.setScalar(Math.max(0.01, R * (1 - t))); s.rings[1].material.opacity = 0.42 * t * (1 - t) * 3 * U.uA.value; }
+    if (s.rings) { const R = r.def.vacR, t = (time * 1.1) % 1; s.rings[0].scale.setScalar(R); s.rings.forEach(o => o.position.y = 0.05 - r.y); s.rings[0].material.opacity = 0.2 * U.uA.value; s.rings[1].scale.setScalar(Math.max(0.01, R * (1 - t))); s.rings[1].material.opacity = 0.6 * t * (1 - t) * U.uA.value; }
   });
 }
 
@@ -1498,7 +1572,7 @@ function sweep(f0, f1, dur, vol, q = 1.2) {
 }
 const whoosh = () => { sweep(260, 2600, 0.7, 0.5); tone(70, 0.5, 'sawtooth', 0.12, 160); };
 const crunch = () => { thud(0.6, 900); for (const [f, d] of [[196, 0.22], [287, 0.16], [431, 0.12]]) tone(f, d, 'square', 0.07, f * 0.55); sweep(3000, 500, 0.3, 0.25, 0.6); };
-function setMuted(m) { save.muted = m; persist(); $('muteBtn').textContent = m ? '✕' : '♪'; if (SFX.master) SFX.master.gain.value = m ? 0 : 0.55; }
+function setMuted(m) { save.muted = m; persist(); document.querySelectorAll('.soundBtn').forEach(b => { b.classList.toggle('muted', m); b.setAttribute('aria-pressed', !m); }); if (SFX.master) SFX.master.gain.value = m ? 0 : 0.55; }
 function updateAudio(dt) {
   if (!SFX.ctx || !player) return;
   const t = SFX.ctx.currentTime;
@@ -1532,7 +1606,7 @@ function makeRacer(key, isAI, lat, z) {
   return r;
 }
 function clearRacers() {
-  racers.forEach(r => { scene.remove(r.m.group); r.m.group.traverse(o => { if (o.userData.shared) return; if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.userData.shared) return; if (m.map) m.map.dispose(); m.dispose(); }); }); });
+  racers.forEach(r => { scene.remove(r.m.group); r.m.group.traverse(o => { if (o.userData.shared) return; if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.userData.shared) return; if (m.map && m.map !== FLAME) m.map.dispose(); m.dispose(); }); }); });
   racers = []; player = null;
 }
 function setupRacers() {
@@ -1562,20 +1636,23 @@ function closeSplash() {
   setTimeout(() => sp.remove(), 500);
   tone(600, 0.08, 'triangle', 0.12);
 }
-if (isTouch) $('pressTxt').textContent = 'TAP TO START';
+if (isTouch) $('pressTxt').textContent = 'Tap to start';
 $('splash').addEventListener('click', () => { audioInit(); closeSplash(); });
 window.addEventListener('keydown', e => {
-  if (splashUp) { audioInit(); e.preventDefault(); e.stopImmediatePropagation(); closeSplash(); }
+  if (splashUp && !e.ctrlKey && !e.metaKey && !e.altKey && !/^F\d+$/.test(e.key)) { audioInit(); e.preventDefault(); e.stopImmediatePropagation(); closeSplash(); }
 }, true);
 
 window.addEventListener('keydown', e => {
   audioInit();
+  if (!$('options').hidden) { if (e.code === 'Escape') closeOptions(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   keys[e.code] = true;
   const driving = state !== 'menu' && state !== 'results' && !paused;   // in menus the keys work the buttons as usual
   if (driving && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if ((e.code === 'KeyP' || e.code === 'Escape') && (state === 'racing' || state === 'countdown')) togglePause();
   if (e.code === 'KeyM') setMuted(!save.muted);
   if (e.code === 'KeyR' && state !== 'menu') startRace();
+  if (state === 'menu' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { const k = Object.keys(TRUCKS), n = k.length; pickTruck(k[(k.indexOf(save.truck) + (e.code === 'ArrowRight' ? 1 : n - 1)) % n]); }
   if (e.code === 'Enter' && state === 'menu' && !document.activeElement.closest('button,summary')) startRace();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -1631,7 +1708,7 @@ function updateRacer(r, inp, dt) {
       r.loop = null; r.y = 0; r.vy = 0;
       const p = loopPoint(lp.z0, Math.PI * 2); r.x = p.x; r.z = lp.z0 - 0.5;
       r.vx = Math.cos(r.angle) * lp.speed; r.vz = Math.sin(r.angle) * lp.speed; r.fwd = lp.speed;
-      if (r === player) { toast('LOOP-THE-LOOP! +BOOST', 1.2, '#ffd23f'); r.boost = Math.min(100, r.boost + 18); tone(660, 0.2, 'triangle', 0.14, 990); }
+      if (r === player) { toast('Loop-the-loop! +boost', 1.2, '#ffd23f'); r.boost = Math.min(100, r.boost + 18); tone(660, 0.2, 'triangle', 0.14, 990); }
     } else {
       const p = loopPoint(lp.z0, lp.th); r.x = p.x; r.y = p.y; r.z = p.z;
       r.angle = roadAngle(r.z); r.vx = 0; r.vz = 0; r.fwd = lp.speed; r.vacuum = inp.vacuum;
@@ -1691,14 +1768,14 @@ function updateRacer(r, inp, dt) {
   if (ramp && r.y <= ramp.h + 0.4) {
     r.y = ramp.h; r.vy = Math.max(0, fwd) * ramp.k * 1.35; r.onRamp = true;
   } else {
-    if (r.onRamp && r.vy > 3 && r === player) { toast('AIR!', 0.7, '#4fd1c5'); tone(520, 0.15, 'triangle', 0.12, 880); }
+    if (r.onRamp && r.vy > 3 && r === player) { toast('Air!', 0.7, '#8ff2ee'); tone(520, 0.15, 'triangle', 0.12, 880); }
     r.onRamp = false;
     if (r.y > 0 || r.vy > 0) {
       r.vy -= GRAVITY * dt; r.y += r.vy * dt; r.airTime += dt;
       if (r.y <= 0) {
         if (r.vy < -7) {
           for (let i = 0; i < 14; i++) dust(r.x + random(-2, 2), 0.3, r.z + random(-2, 2), random(-8, 8), random(0.5, 2.5), random(-8, 8), 1.2);
-          if (r === player) { shake = Math.max(shake, 0.5); thud(0.35, 220); if (r.airTime > 0.8) { toast('BIG AIR! +BOOST', 1, '#ffd23f'); r.boost = Math.min(100, r.boost + 12); } }
+          if (r === player) { shake = Math.max(shake, 0.5); thud(0.35, 220); if (r.airTime > 0.8) { toast('Big air! +boost', 1, '#ffd23f'); r.boost = Math.min(100, r.boost + 12); } }
         }
         r.y = 0; r.vy = 0; r.airTime = 0;
       }
@@ -1710,7 +1787,7 @@ function updateRacer(r, inp, dt) {
     if (Math.abs(o.z - r.z) > 4.5) continue;
     if (Math.abs(latOf(r.x, r.z) - o.lat) < o.r) {
       r.slip = 1.3; r.vx *= 0.82; r.vz *= 0.82;
-      if (r === player) { toast('OIL SLICK!', 1, '#c79bff'); tone(300, 0.4, 'sine', 0.15, 120); }
+      if (r === player) { toast('Oil slick!', 1, '#c79bff'); tone(300, 0.4, 'sine', 0.15, 120); }
       break;
     }
   }
@@ -1961,8 +2038,8 @@ function collect(r, b, i) {
   r.combo = (time - r.lastCollect < 1.3) ? r.combo + 1 : 1;
   r.lastCollect = time;
   tone(523 * Math.pow(2, PENTA[Math.min(r.combo - 1, PENTA.length - 1)] / 12), 0.12, 'triangle', 0.17); tone(1046 * Math.pow(2, PENTA[Math.min(r.combo - 1, PENTA.length - 1)] / 12), 0.07, 'sine', 0.06);
-  if (b.gold) { toast('GOLD BALL +5', 1.2, '#ffcc33'); tone(990, 0.25, 'sine', 0.18, 1480, 0.05); }
-  if (r.combo > 0 && r.combo % 10 === 0) { toast(r.combo + ' COMBO! +BOOST', 1.2, '#4fd1c5'); r.boost = Math.min(100, r.boost + 20); tone(1200, 0.3, 'square', 0.08, 1800); }
+  if (b.gold) { toast('Gold ball +5', 1.2, '#ffcc33'); tone(990, 0.25, 'sine', 0.18, 1480, 0.05); }
+  if (r.combo > 0 && r.combo % 10 === 0) { toast(r.combo + ' in a row! +boost', 1.2, '#8ff2ee'); r.boost = Math.min(100, r.boost + 20); tone(1200, 0.3, 'square', 0.08, 1800); }
   ballsEl.classList.add('bump'); setTimeout(() => ballsEl.classList.remove('bump'), 110);
 }
 
@@ -2021,18 +2098,17 @@ function showResults() {
   if (id < LEVELS.length && save.unlocked < id + 1) { save.unlocked = id + 1; unlockedNow = true; }
   persist();
 
-  $('resPlace').textContent = place === 1 ? '1ST PLACE!' : place === 2 ? '2ND PLACE' : '3RD PLACE';
-  $('resPlace').style.color = place === 1 ? '#e8b02a' : place === 2 ? '#d9dde4' : '#d08a55';
-  $('resLevel').textContent = 'Track ' + id + ' · ' + L.name + ' · driving ' + player.def.name;
-  const labels = ['Finish the race', 'Finish 1st', 'Collect ' + Math.round(L.ballStar * 100) + '% of balls'];
-  $('resStars').innerHTML = stars.map((s, i) => `<div class="starItem ${s ? 'got' : ''}" style="animation-delay:${i * 0.25}s"><span class="s" style="animation-delay:${i * 0.25}s">★</span>${labels[i]}</div>`).join('');
-  $('resStats').innerHTML = `<div><b>${formatTime(raceTime)}</b><span>${newBest ? 'NEW BEST TIME!' : 'best ' + formatTime(save.best[id].time)}</span></div>
-    <div><b>${player.balls} / ${TOTAL_BALLS}</b><span>balls (${Math.round(pct * 100)}%)</span></div>
-    <div><b>${nStars} / 3</b><span>stars this race</span></div>`;
-  $('resTable').innerHTML = order.map((r, i) => `<tr class="${r === player ? 'me' : ''}"><td>${i + 1}</td><td><span style="color:${r.def.css}">●</span> ${r.def.name}${r === player ? ' (you)' : ''}</td><td>${formatTime(finishOf(r))}${r.finished ? '' : '*'}</td><td>${r.balls}</td></tr>`).join('');
-  $('resUnlock').textContent = unlockedNow ? 'New track unlocked: ' + LEVELS[id].name + '!' : '';
+  $('resPlace').textContent = ['1st place!', '2nd place', '3rd place'][place - 1];
+  $('resPlace').style.color = ['#e8b02a', '#dfe4f2', '#e39a66'][place - 1];
+  $('resLevel').textContent = L.name + ', driving ' + player.def.name;
+  const labels = ['Finished', 'Finished 1st', Math.ceil(L.ballStar * TOTAL_BALLS) + ' balls'];
+  $('resStars').innerHTML = stars.map((s, i) => `<div class="starItem ${s ? 'got' : ''}"><span class="s" style="animation-delay:${i * 0.2}s">★</span>${labels[i]}</div>`).join('');
+  $('resStats').innerHTML = `<div><b>${formatTime(raceTime)}</b><span class="${newBest ? 'new' : ''}">${newBest ? 'New best time!' : 'Your best is ' + formatTime(save.best[id].time)}</span></div>
+    <div><b>${player.balls}</b><span>of ${TOTAL_BALLS} balls</span></div>`;
+  $('resTable').innerHTML = order.map((r, i) => `<div class="p${i + 1} ${r === player ? 'me' : ''}" style="--c:${r.def.css}"><img src="img/truck-${r.key}.webp" alt=""><p><i>${i + 1}</i><b>${r.def.name}</b>${r.finished ? '' : 'about '}${formatTime(finishOf(r))}<br>${r.balls} balls</p></div>`).join('');
+  $('resUnlock').textContent = unlockedNow ? 'New track unlocked: ' + LEVELS[id].name : '';
   $('nextBtn').hidden = !(id < LEVELS.length && save.unlocked >= id + 1);
-  $('results').hidden = false;
+  $('results').hidden = false; setTimeout(() => { if (state === 'results') ($('nextBtn').hidden ? $('againBtn') : $('nextBtn')).focus({ preventScroll: true }); }, 350);
   $('hud').classList.add('off');
   state = 'results';
   if (place === 1) for (let i = 0; i < 3; i++) tone(784 + i * 196, 0.2, 'triangle', 0.12, null, 0.3 + i * 0.25);
@@ -2042,19 +2118,19 @@ let modelsReady = false;
 function startRace() {
   if (!modelsReady) return;
   audioInit();
-  $('menu').hidden = true; $('results').hidden = true; $('pause').hidden = true; paused = false;
+  $('menu').hidden = true; $('results').hidden = true; $('pause').hidden = true; $('options').hidden = true; paused = false; showroom.visible = false; camera.clearViewOffset(); if (document.activeElement) document.activeElement.blur();
   save.level = levelIndex + 1; persist();
   buildLevel(LEVELS[levelIndex]);
   setupRacers();
   state = 'countdown'; countdown = 3; raceTime = 0; shake = 0; resultsTimer = 0; flashA = 0;
   toastTimer = 0; toastEl.textContent = ''; for (const p of pData) p.life = 0;
   buildProgressBar();
-  $('hud').classList.remove('off');
+  $('hud').classList.remove('off'); $('keysHint').hidden = Object.keys(save.best).length > 0;
   showMessage('', 0); setStartBoard(3); tone(440, 0.15, 'square', 0.12);
   updateCamera(0, true);
 }
 function goMenu() {
-  $('results').hidden = true; $('pause').hidden = true; paused = false;
+  $('results').hidden = true; $('pause').hidden = true; paused = false; showT = 0;
   $('hud').classList.add('off');
   state = 'menu';
   buildLevel(LEVELS[levelIndex]); setupRacers();
@@ -2064,24 +2140,32 @@ function togglePause() {
   if (state !== 'racing' && state !== 'countdown') return;
   paused = !paused; $('pause').hidden = !paused;
   for (const k in keys) keys[k] = false;
+  $('options').hidden = true;
   if (paused) $('resumeBtn').focus();
 }
 
 /* ---------- 17. CAMERA ---------- */
+// the plate the chosen truck turns on in the garage
+let showT = 9; const showroom = new THREE.Group(); showroom.visible = false; scene.add(showroom);
+{ const k = new Kit(); k.cyl(6.2, 6.5, 0.38, 0x2a3350, at(0, 0.19, 0), 48).cyl(5.7, 5.7, 0.06, 0x3a4570, at(0, 0.39, 0), 48); const p = new THREE.Mesh(k.build(0), smat({ color: 0xffffff, vertexColors: true, roughness: 0.4 })); p.receiveShadow = true; const g = new THREE.TorusGeometry(6.05, 0.09, 6, 64); g.rotateX(Math.PI / 2); g.translate(0, 0.4, 0); showroom.add(p, new THREE.Mesh(g, bmat({ color: 0xffffff }))); }
 const camTarget = new THREE.Vector3();
 const SUN_Z = new THREE.Vector3(44, 62, 30).normalize(), SUN_X = new THREE.Vector3(0, 1, 0).cross(SUN_Z).normalize(), SUN_Y = SUN_Z.clone().cross(SUN_X);
 function updateCamera(dt, snap) {
   if (!player) return;
   if (state === 'menu') {
-    const a = time * 0.25;
-    camera.position.set(player.x + Math.sin(a) * 13, 5 + Math.sin(time * 0.4) * 1.2, player.z + Math.cos(a) * 13);
-    camera.lookAt(player.x, 2.2, player.z);
-    camera.fov = 55; camera.updateProjectionMatrix();
+    showT += dt; const W = innerWidth, H = innerHeight, tall = H > W, pop = 1 + 0.12 * Math.exp(-7 * showT) * Math.cos(showT * 16);
+    racers.forEach(r => { r.m.group.visible = r === player; });
+    player.m.group.rotation.y = -0.95 + (calm() ? 0 : showT * 0.45); player.m.group.position.y = 0.42; player.m.model.scale.setScalar(pop); player.m.blob.position.y = 0.02;
+    showroom.visible = true; showroom.position.set(player.x, 0, player.z); showroom.children[1].material.color.copy(lin(player.def.css));
+    camera.position.set(player.x, tall ? 6 : 4.3, player.z + (tall ? 31 : 15.5)); camera.lookAt(player.x, 2.5, player.z);
+    camera.setViewOffset(W, H, W * (tall ? 0 : 0.008), H * (tall ? 0.31 : 0.085), W, H);
+    camera.fov = 44; camera.updateProjectionMatrix();
   } else {
     const ra = roadAngle(player.z);
     const camAngle = ra + (player.angle - ra) * 0.35;
     const fx = Math.cos(camAngle), fz = Math.sin(camAngle);
-    const desired = new THREE.Vector3(player.x - fx * 11, 5.5 + player.y * 0.6, player.z - fz * 11);
+    const back = camera.aspect < 1 ? 17 : 11;   // stand further back on an upright phone, so the road still fits
+    const desired = new THREE.Vector3(player.x - fx * back, back / 2 + player.y * 0.6, player.z - fz * back);
     if (player.loop) desired.set(cx(player.loop.z0) - 34, LOOP_R * 1.05, player.loop.z0 + 6);   // swing out to the side to watch the loop
     const k = snap ? 1 : 1 - Math.exp(-6 * dt);
     if (!snap && !player.loop) { camera.position.x += player.vx * dt * 0.62; camera.position.z += player.vz * dt * 0.62; }   // travel with the truck, so boosting doesn't leave the camera far behind
@@ -2107,7 +2191,8 @@ function updateCamera(dt, snap) {
 
 /* ---------- 18. HUD ---------- */
 const timerEl = $('timer'), speedEl = $('speed'), vacEl = $('vacState'), fillEl = $('progressFill'), progressEl = $('progress');
-const placeEl = $('place'), comboEl = $('combo'), boostFill = $('boostFill'), boostBar = $('boostBar'), speedlines = $('speedlines'), flashEl = $('flash');
+const placeEl = $('place'), comboEl = $('combo'), boostFill = $('boostFill'), dash = $('dash'), tBoost = $('tBoost'), speedlines = $('speedlines'), flashEl = $('flash');
+const shown = {}, put = (el, key, html) => { if (shown[key] !== html) { shown[key] = html; el.innerHTML = html; } };   // only touch the page when something changed
 let dots = [];
 function buildProgressBar() {
   progressEl.querySelectorAll('.tick,.dot').forEach(e => e.remove());
@@ -2117,15 +2202,16 @@ function buildProgressBar() {
 }
 function updateHUD(dt) {
   if (!player) return;
-  timerEl.textContent = formatTime(raceTime);
-  placeEl.innerHTML = player.place + '<small>' + ordinal(player.place).slice(-2) + ' / ' + racers.length + '</small>';
-  ballsEl.innerHTML = '★ ' + player.balls + ' <small>/ ' + TOTAL_BALLS + '</small>';
+  put(timerEl, 'time', formatTime(raceTime));
+  put(placeEl, 'place', player.place + '<small>' + ordinal(player.place).slice(-2) + '</small>'); placeEl.classList.toggle('first', player.place === 1);
+  const goal = Math.ceil(L.ballStar * TOTAL_BALLS);
+  put(ballsEl, 'balls', player.balls >= goal ? player.balls + ' <small>star earned</small>' : player.balls + ' <small>/ ' + goal + ' for a star</small>');
   const showCombo = player.combo >= 2 && time - player.lastCollect < 1.3;
-  comboEl.classList.toggle('on', showCombo); if (showCombo) comboEl.textContent = 'x' + player.combo;
-  boostFill.style.width = player.boost + '%';
-  boostBar.classList.toggle('ready', player.boost > 25);
-  speedEl.innerHTML = Math.round((player.loop ? player.loop.speed : Math.hypot(player.vx, player.vz)) * 3.6) + '<small>km/h</small>';
-  vacEl.textContent = player.vacuum ? 'VACUUM ON' : 'VACUUM OFF'; vacEl.classList.toggle('on', player.vacuum);
+  comboEl.classList.toggle('on', showCombo); if (showCombo) put(comboEl, 'combo', player.combo + ' in a row');
+  boostFill.style.transform = 'scaleX(' + (player.boost / 100).toFixed(3) + ')'; tBoost.style.setProperty('--charge', Math.round(player.boost));
+  dash.classList.toggle('ready', player.boost > 25);
+  put(speedEl, 'speed', Math.round((player.loop ? player.loop.speed : Math.hypot(player.vx, player.vz)) * 3.6) + '<small>km/h</small>');
+  vacEl.classList.toggle('on', player.vacuum);
   fillEl.style.width = (clamp(player.z / FINISH_Z, 0, 1) * 100) + '%';
   racers.forEach((r, i) => { if (dots[i]) dots[i].style.left = (clamp(r.z / FINISH_Z, 0, 1) * 100) + '%'; });
   speedlines.style.opacity = player.boosting && !calm() ? 0.55 : 0;
@@ -2135,30 +2221,34 @@ function updateHUD(dt) {
 }
 
 /* ---------- 19. MENU ---------- */
-function bars(n) { return `<span class="bars">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; }
+const bars = n => `<span class="bars" role="img" aria-label="${n} of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 function renderMenu() {
   const f = document.activeElement, keep = f && f.dataset ? (f.dataset.truck ? `[data-truck="${f.dataset.truck}"]` : f.dataset.level ? `[data-level="${f.dataset.level}"]` : '') : '';
-  $('truckCards').innerHTML = Object.entries(TRUCKS).map(([k, t]) => `
-    <button class="pick" type="button" data-truck="${k}" aria-pressed="${save.truck === k}">
-      <span class="nm"><span class="swatch" style="background:${t.css}"></span>${t.name}</span>
-      <span class="sub">${t.sub}</span>
-      ${t.bars.map((b, i) => `<span class="stat">${STAT_NAMES[i]}${bars(b)}</span>`).join('')}
-    </button>`).join('');
+  const T = TRUCKS[save.truck]; $('menu').style.setProperty('--truck', T.css);
+  $('truckCards').innerHTML = Object.entries(TRUCKS).map(([k, t]) => `<button class="truck" type="button" data-truck="${k}" aria-pressed="${save.truck === k}" style="--c:${t.css}"><img src="img/truck-${k}.webp" alt=""><b>${t.name}</b></button>`).join('');
+  $('stats').innerHTML = `<h2>${T.name}</h2><p>${T.sub}</p>` + T.bars.map((b, i) => `<div class="stat">${STAT_NAMES[i]}${bars(b)}</div>`).join('');
   $('levelCards').innerHTML = LEVELS.map((l, i) => {
-    const locked = l.id > save.unlocked, b = save.best[l.id] || {};
-    const st = b.stars || 0;
-    return `<button class="pick" type="button" data-level="${i}" aria-pressed="${levelIndex === i}" ${locked ? 'disabled' : ''}>
-      ${locked ? '<span class="lock">🔒 Finish track ' + (l.id - 1) + '</span>' : ''}
-      <span class="nm">${l.id}. ${l.name}</span>
-      <span class="sub">${l.sub} · ${(l.length / 1000).toFixed(1)} km</span>
-      <span class="stars">${[0, 1, 2].map(k => k < st ? '<b>★</b>' : '★').join('')}</span>
-      <span class="best">${b.time ? 'Best ' + formatTime(b.time) + ' · ' + (b.balls || 0) + ' balls' : 'Not raced yet'}</span>
-    </button>`;
+    const locked = l.id > save.unlocked, b = save.best[l.id] || {}, st = b.stars || 0;
+    return `<button class="track" type="button" data-level="${i}" aria-pressed="${levelIndex === i}" ${locked ? 'disabled' : ''}><img src="img/track-${l.id}.jpg" alt="">
+      ${locked ? `<span class="lock"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Finish ${LEVELS[i - 1].name}</span>` : ''}
+      <span class="tx"><span class="nm">${l.name}</span><span>${b.time ? 'Best ' + formatTime(b.time) : (l.length / 1000).toFixed(1) + ' km'}</span><span class="stars" role="img" aria-label="${st} of 3 stars">${[0, 1, 2].map(k => k < st ? '<b>★</b>' : '★').join('')}</span></span></button>`;
   }).join('');
-  if (keep) { const b = document.querySelector(keep); if (b) b.focus(); }   // keep the keyboard place after redrawing
+  $('starTotal').innerHTML = `<b>★</b>${LEVELS.reduce((s, l) => s + ((save.best[l.id] || {}).stars || 0), 0)} / ${LEVELS.length * 3}`;
+  if (keep) { const b = document.querySelector(keep); if (b) b.focus({ preventScroll: true }); }   // keep the keyboard place after redrawing
 }
-$('truckCards').addEventListener('click', e => { const b = e.target.closest('[data-truck]'); if (!b) return; audioInit(); save.truck = b.dataset.truck; persist(); renderMenu(); setupRacers(); tone(600, 0.08, 'triangle', 0.12); });
+function pickTruck(k) { audioInit(); save.truck = k; persist(); renderMenu(); setupRacers(); showT = 0; tone(600, 0.08, 'triangle', 0.12); }
+$('truckCards').addEventListener('click', e => { const b = e.target.closest('[data-truck]'); if (b) pickTruck(b.dataset.truck); });
 $('levelCards').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (!b || b.disabled) return; audioInit(); levelIndex = +b.dataset.level; renderMenu(); buildLevel(LEVELS[levelIndex]); setupRacers(); tone(500, 0.08, 'triangle', 0.12); });
+/* Options, from the garage or while paused */
+function renderOptions() { document.querySelectorAll('#gfxSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === save.gfx)); document.querySelectorAll('#motSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (calm() ? 'calm' : 'full'))); }
+let optFrom = null;
+function openOptions(e) { optFrom = e.currentTarget; $('pause').hidden = true; renderOptions(); $('options').hidden = false; $('gfxSeg').querySelector('[aria-pressed=true]').focus(); }
+function closeOptions() { $('options').hidden = true; $('pause').hidden = !paused; if (optFrom) optFrom.focus(); }
+$('optBtn').addEventListener('click', openOptions); $('pauseOpt').addEventListener('click', openOptions); $('optClose').addEventListener('click', closeOptions);
+$('options').addEventListener('click', e => { if (e.target === e.currentTarget) closeOptions(); });
+$('gfxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; save.gfx = b.dataset.v; persist(); applyQuality(true); renderOptions(); });
+$('motSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; save.motion = b.dataset.v; persist(); renderOptions(); });
+if (isTouch) { $('howKeys').innerHTML = '<b>Steer</b> with the arrows on the left. The gas is always on.'; $('howMore').hidden = true; }
 $('raceBtn').addEventListener('click', startRace);
 $('againBtn').addEventListener('click', startRace);
 $('nextBtn').addEventListener('click', () => { levelIndex = Math.min(LEVELS.length - 1, levelIndex + 1); startRace(); });
@@ -2167,7 +2257,7 @@ $('menuBtn').addEventListener('click', goMenu);
 $('resumeBtn').addEventListener('click', togglePause);
 $('restartBtn').addEventListener('click', startRace);
 $('pauseBtn').addEventListener('click', togglePause);
-$('muteBtn').addEventListener('click', () => { audioInit(); setMuted(!save.muted); });
+document.querySelectorAll('.soundBtn').forEach(b => b.addEventListener('click', () => { audioInit(); setMuted(!save.muted); }));
 setMuted(save.muted);
 
 /* ---------- 20. GAME LOOP ---------- */
@@ -2218,8 +2308,8 @@ setupRacers();
 renderMenu();
 updateCamera(0, true);
 requestAnimationFrame(frame);
-$('raceBtn').disabled = true; $('raceBtn').textContent = 'LOADING…';
-loadTruckModels().then(() => { modelsReady = true; $('raceBtn').disabled = false; $('raceBtn').textContent = 'RACE!'; setupRacers(); });
+$('raceBtn').disabled = true; $('raceBtn').firstChild.textContent = 'Loading…';
+loadTruckModels().then(() => { modelsReady = true; $('raceBtn').disabled = false; $('raceBtn').firstChild.textContent = 'RACE!'; setupRacers(); });
 </script>
 <script>
 /* Offline play and "Add to Home Screen": GitHub Pages serves over HTTPS, so the service worker can cache the game. */
