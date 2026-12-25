@@ -23,10 +23,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://magwima.github.io/Vaccum-Racer/og-image.jpg">
 <link rel="preload" href="poster.jpg" as="image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/bungee.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:"Bungee";src:url(fonts/bungee.woff2) format("woff2");font-display:swap}
+  @font-face{font-family:"Nunito";src:url(fonts/nunito.woff2) format("woff2");font-weight:200 1000;font-display:swap}
   :root{
     --ink:#1b1b1f; --panel:rgba(22,20,26,.78); --gold:#e8b02a; --gold-dark:#8a5d10; --teal:#4fd1c5; --cream:#fff3d6;
     --rose:#f07ea0; --dasz:#3fc7bb; --red:#ff5d5d;
@@ -144,7 +144,9 @@
   .big{font-family:var(--display);font-size:22px;padding:14px 34px;border:3px solid var(--ink);border-radius:14px;background:var(--gold);color:var(--ink);box-shadow:0 6px 0 var(--gold-dark);letter-spacing:.04em}
   .big:hover{filter:brightness(1.08)}
   .big:active{transform:translateY(3px);box-shadow:0 3px 0 var(--gold-dark)}
+  .big:disabled{opacity:.55;cursor:progress}
   .big.alt{background:#ece2cc;box-shadow:0 6px 0 #7d735f}
+  :focus-visible{outline:3px solid #fff;outline-offset:3px}
   .big.small{font-size:16px;padding:10px 20px}
   .howto{margin-top:18px;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;font-weight:700;color:#ddd;font-size:14px}
   .howto summary{cursor:pointer;font-weight:900;color:#fff}
@@ -170,7 +172,10 @@
   .unlock{text-align:center;color:var(--teal);font-weight:900;margin-top:10px}
   #pause .card{width:min(420px,100%);text-align:center}
   #pause .row{flex-direction:column;align-items:stretch}
-  #error{display:none;position:fixed;inset:0;align-items:center;justify-content:center;color:#fff;text-align:center;padding:30px;font-size:18px}
+  #error{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px;background:#182034;color:var(--cream);overflow:auto}
+  #error>div{max-width:520px;text-align:center;font-weight:700;line-height:1.5}
+  #error h2{font-family:var(--display);font-weight:400;font-size:clamp(24px,5vw,36px);line-height:1.1;color:var(--gold);margin:0 0 12px}
+  #error p{margin:0 0 20px}
 </style>
 </head>
 <body>
@@ -264,7 +269,23 @@
   </div>
 </div>
 
-<div id="error">Couldn't load the 3D library.<br>Check that three.min.js is in the same folder as this page, or connect to the internet and reload.</div>
+<div id="error" role="alert" hidden><div><h2 id="errTitle"></h2><p id="errText"></p><button class="big" id="errBtn" type="button">TRY AGAIN</button></div></div>
+<script>
+/* Startup problems: always take the poster away and say what is wrong, so nobody gets stuck on the title screen. */
+var ERRORS = {
+  library: ['The game didn\u2019t load', 'Part of the game is missing, usually because the connection dropped. Check your internet and try again.'],
+  webgl: ['3D graphics are off', 'Vacuum Racers needs 3D graphics (WebGL). Turn on hardware acceleration in your browser settings, or open the game in an up-to-date Chrome, Edge, Firefox or Safari.'],
+  lost: ['The graphics stopped', 'Your device paused the 3D graphics. The game usually comes back by itself in a moment. If it doesn\u2019t, try again. Your saved progress is safe.']
+};
+function showFatal(kind) {
+  var e = document.getElementById('error'), s = document.getElementById('splash');
+  if (s && kind !== 'lost') s.remove();
+  document.getElementById('errTitle').textContent = ERRORS[kind][0];
+  document.getElementById('errText').textContent = ERRORS[kind][1];
+  e.hidden = false; document.getElementById('errBtn').focus();
+}
+document.getElementById('errBtn').addEventListener('click', function () { location.reload(); });
+</script>
 
 <!-- Three.js: free library that draws 3D graphics in the browser -->
 <script src="three.min.js"></script>
@@ -281,7 +302,7 @@
    and "lat" means sideways distance from that centre.
    ===================================================================== */
 if (typeof THREE === 'undefined') {
-  document.getElementById('error').style.display = 'flex';
+  showFatal('library');
   throw new Error('Three.js failed to load');
 }
 
@@ -374,7 +395,11 @@ function latBounds(z) {
 }
 
 /* ---------- 4. 3D SETUP ---------- */
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+catch (err) { showFatal('webgl'); throw err; }
+renderer.domElement.addEventListener('webglcontextlost', () => { if (state === 'racing' && !paused) togglePause(); showFatal('lost'); });
+renderer.domElement.addEventListener('webglcontextrestored', () => { $('error').hidden = true; });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
@@ -399,7 +424,13 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, ...extra });
+/* three.js r128 reads plain colours as linear light, so a colour picked by eye comes out washed out.
+   Every colour in the game goes through lin() (or the material helpers below) to look the way it was chosen. */
+const lin = c => new THREE.Color(c).convertSRGBToLinear();
+const linAll = o => { for (const k of ['color', 'emissive']) if (o[k] !== undefined) o[k] = lin(o[k]); return o; };
+const smat = o => new THREE.MeshStandardMaterial(linAll(o));
+const bmat = o => new THREE.MeshBasicMaterial(linAll(o));
+const mat = (color, extra = {}) => smat({ color, roughness: 0.82, ...extra });
 const dummy = new THREE.Object3D();
 let world = new THREE.Group();
 scene.add(world);
@@ -484,10 +515,10 @@ function buildLevel(level) {
     gr.addColorStop(0, L.sky[0]); gr.addColorStop(0.55, L.sky[1]); gr.addColorStop(1, L.sky[1]);
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   });
-  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 16), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }));
+  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(700, 24, 16), bmat({ map: skyTex, side: THREE.BackSide, fog: false, depthWrite: false }));
   world.add(skyMesh);
   // A big low sun or moon
-  const orb = new THREE.Mesh(new THREE.CircleGeometry(L.night ? 26 : 46, 40), new THREE.MeshBasicMaterial({ color: L.night ? 0xf3f0ff : 0xfff1c9, fog: false, transparent: true, opacity: L.night ? 0.95 : 0.85 }));
+  const orb = new THREE.Mesh(new THREE.CircleGeometry(L.night ? 26 : 46, 40), bmat({ color: L.night ? 0xf3f0ff : 0xfff1c9, fog: false, transparent: true, opacity: L.night ? 0.95 : 0.85 }));
   orb.userData.skyOffset = new THREE.Vector3(L.night ? -160 : 120, L.night ? 210 : 70, -640);
   skyMesh.userData.orb = orb; world.add(orb);
   if (L.night) {
@@ -496,13 +527,13 @@ function buildLevel(level) {
     starField = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false }));
     world.add(starField);
   } else starField = null;
-  hemi.color.setHex(L.hemi[0]); hemi.groundColor.setHex(L.hemi[1]); hemi.intensity = L.hemi[2];
-  sun.color.setHex(L.sun[0]); sun.intensity = L.sun[1];
+  hemi.color.copy(lin(L.hemi[0])); hemi.groundColor.copy(lin(L.hemi[1])); hemi.intensity = L.hemi[2] * 1.15;
+  sun.color.copy(lin(L.sun[0])); sun.intensity = L.sun[1] * 1.7;
 
   // Ground
   const groundTex = canvasTex(256, 256, (g, w, h) => noise(g, w, h, L.ground, 0.12, 2600), true);
   groundTex.repeat.set(90, 90);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, L.length + 900), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 1 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, L.length + 900), smat({ map: groundTex, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.position.set(0, L.stunt ? L.valley : -0.05, FINISH_Z / 2); ground.receiveShadow = true;
   world.add(ground);
 
@@ -521,14 +552,14 @@ function buildLevel(level) {
     g.fillRect(6, 0, 7, h); g.fillRect(w - 13, 0, 7, h);
     g.fillRect(w / 3 - 3, 0, 6, h * 0.5); g.fillRect(w * 2 / 3 - 3, 0, 6, h * 0.5);
   }, true);
-  const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.9 });
-  if (L.night) { roadMat.emissiveMap = roadTex; roadMat.emissive = new THREE.Color(0x6a6a7a); }
+  const roadMat = smat({ map: roadTex, roughness: 0.9 });
+  if (L.night) { roadMat.emissiveMap = roadTex; roadMat.emissive = lin(0x6a6a7a); }
   const road = new THREE.Mesh(stripGeo(30, END, 3, ROAD_HALF, 14), roadMat);
   road.position.y = 0.01; road.receiveShadow = true; world.add(road);
   // Kerb strips just outside the road
   const kerbMat = L.stunt
-    ? new THREE.MeshStandardMaterial({ map: canvasTex(64, 64, (g, w, h) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#d8342c' : '#f5f2ea'; g.fillRect(i * 16, j * 16, 16, 16); } }, true), roughness: 0.9 })
-    : new THREE.MeshStandardMaterial({ color: L.night ? 0x2b2938 : 0xc9a27a, roughness: 1 });
+    ? smat({ map: canvasTex(64, 64, (g, w, h) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = (i + j) % 2 ? '#d8342c' : '#f5f2ea'; g.fillRect(i * 16, j * 16, 16, 16); } }, true), roughness: 0.9 })
+    : smat({ color: L.night ? 0x2b2938 : 0xc9a27a, roughness: 1 });
   for (const s of [-1, 1]) {
     const k = new THREE.Mesh(stripGeo(30, END, 3, 2.2, 14), kerbMat);
     k.position.set(s * (ROAD_HALF + 2.2), 0.005, 0); k.receiveShadow = true; world.add(k);
@@ -568,7 +599,7 @@ function buildScenery(END) {
   if (L.stunt) return;   // Stunt Peaks builds its own valley in buildStunt
   // Rocks
   const rockGeo = new THREE.DodecahedronGeometry(1, 0);
-  const rockMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true });
+  const rockMat = smat({ color: 0xffffff, roughness: 0.95, flatShading: true });
   const rockData = [];
   for (let z = 30; z > END - 40; z -= 13) for (const s of [-1, 1]) {
     const sc = random(4, 10);
@@ -580,12 +611,12 @@ function buildScenery(END) {
   rockData.forEach(([x, z, sc], i) => {
     dummy.position.set(x, sc * 0.6, z); dummy.rotation.set(random(0, 1), random(0, Math.PI), random(0, 1));
     dummy.scale.set(sc * random(0.8, 1.5), sc * random(0.9, 2.4), sc * random(0.8, 1.5)); dummy.updateMatrix();
-    rocks.setMatrixAt(i, dummy.matrix); rocks.setColorAt(i, col.setHex(pick(L.rocks)));
+    rocks.setMatrixAt(i, dummy.matrix); rocks.setColorAt(i, col.copy(lin(pick(L.rocks))));
   });
   rocks.castShadow = rocks.receiveShadow = true; world.add(rocks);
 
   // Far canyon walls
-  const wallMat = new THREE.MeshStandardMaterial({ color: L.rocks[1], roughness: 1, flatShading: true });
+  const wallMat = smat({ color: L.rocks[1], roughness: 1, flatShading: true });
   for (const s of [-1, 1]) for (let z = 40; z > END - 100; z -= 60) {
     const h = random(35, 70);
     const w = addTo(world, new THREE.BoxGeometry(30, h, 64), wallMat, cx(z) + s * random(L.wall[0], L.wall[1]), h / 2 - 2, z, false);
@@ -618,7 +649,7 @@ function buildScenery(END) {
       const grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = rotY(z) + random(-0.15, 0.15); world.add(grp);
       addTo(grp, new THREE.BoxGeometry(w, h, d), pick(woods), 0, h / 2, 0);
       addTo(grp, new THREE.BoxGeometry(w + 1, 0.8, d + 1), roofM, 0, h + 0.4, 0).rotation.z = random(-0.08, 0.08);
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, w * 0.2), new THREE.MeshBasicMaterial({ map: textTex(pick(words), '#c9a26b', '#fff3d6') }));
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, w * 0.2), bmat({ map: textTex(pick(words), '#c9a26b', '#fff3d6') }));
       sign.position.set(0, h * 0.75, d / 2 + 0.05); grp.add(sign);
     }
   }
@@ -627,23 +658,23 @@ function buildScenery(END) {
   if (L.scrap) {
     const jd = [];
     for (let z = 20; z > END; z -= 9) for (const s of [-1, 1]) if (Math.random() < 0.6) jd.push([cx(z) + s * random(ROAD_HALF + 5, ROAD_HALF + 30), z + random(-4, 4)]);
-    const junk = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, metalness: 0.3 }), jd.length);
+    const junk = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), smat({ color: 0xffffff, roughness: 0.7, metalness: 0.3 }), jd.length);
     const jc = [0x7a2f2f, 0x2f5a7a, 0x6a6a72, 0x8a6a2a, 0x3f6a3f, 0x5a3f6a];
     jd.forEach(([x, z], i) => {
       const sx = random(2, 5), sy = random(1.2, 4), sz = random(2, 6);
       dummy.position.set(x, sy / 2, z); dummy.rotation.set(random(-0.15, 0.15), random(0, 3), random(-0.15, 0.15)); dummy.scale.set(sx, sy, sz); dummy.updateMatrix();
-      junk.setMatrixAt(i, dummy.matrix); junk.setColorAt(i, col.setHex(pick(jc)));
+      junk.setMatrixAt(i, dummy.matrix); junk.setColorAt(i, col.copy(lin(pick(jc))));
     });
     junk.castShadow = junk.receiveShadow = true; world.add(junk);
     const lp = []; for (let z = 0; z > END; z -= 32) for (const s of [-1, 1]) lp.push([cx(z) + s * (ROAD_HALF + 3.5), z, s]);
     const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.25, 9, 6), mat(0x22202a), lp.length);
-    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.55, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), lp.length);
-    const halo = new THREE.InstancedMesh(new THREE.CircleGeometry(4, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false }), lp.length);
+    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.55, 12, 8), bmat({ color: 0xffffff }), lp.length);
+    const halo = new THREE.InstancedMesh(new THREE.CircleGeometry(4, 20), bmat({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false }), lp.length);
     lp.forEach(([x, z, s], i) => {
       dummy.rotation.set(0, 0, 0); dummy.scale.set(1, 1, 1);
       dummy.position.set(x, 4.5, z); dummy.updateMatrix(); poles.setMatrixAt(i, dummy.matrix);
       dummy.position.set(x - s * 0.8, 9, z); dummy.updateMatrix(); bulbs.setMatrixAt(i, dummy.matrix);
-      const c2 = i % 4 < 2 ? 0x3fe0d0 : 0xff5fb4; bulbs.setColorAt(i, col.setHex(c2)); halo.setColorAt(i, col.setHex(c2));
+      const c2 = i % 4 < 2 ? 0x3fe0d0 : 0xff5fb4; bulbs.setColorAt(i, col.copy(lin(c2))); halo.setColorAt(i, col.copy(lin(c2)));
       dummy.position.set(x - s * 2, 0.06, z); dummy.rotation.set(-Math.PI / 2, 0, 0); dummy.updateMatrix(); halo.setMatrixAt(i, dummy.matrix);
     });
     world.add(poles, bulbs, halo);
@@ -682,13 +713,13 @@ function buildStunt(END) {
   tz.forEach(z => { for (const s of [-1, 1]) { dummy.position.set(cx(z) + s * (ROAD_HALF + 2.3), 0.95, z); dummy.rotation.set(0, rotY(z) + Math.PI / 2, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); tyres.setMatrixAt(n++, dummy.matrix); } });
   tyres.castShadow = true; world.add(tyres);
   // snowy mountains round the valley
-  const rockM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, flatShading: true }), snowM = mat(0xf7fbff, { flatShading: true });
+  const rockM = smat({ color: 0xffffff, roughness: 0.95, flatShading: true }), snowM = mat(0xf7fbff, { flatShading: true });
   const peaks = []; for (let z = 60; z > END - 200; z -= random(55, 90)) for (const s of [-1, 1]) peaks.push([cx(z) + s * random(140, 330), z, random(70, 140), random(90, 210)]);
   const rockIM = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 6), rockM, peaks.length), capIM = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 6), snowM, peaks.length);
   const col = new THREE.Color();
   peaks.forEach(([x, z, r, h], i) => {
     const ry = random(0, 3);
-    dummy.position.set(x, V + h / 2, z); dummy.rotation.set(0, ry, 0); dummy.scale.set(r, h, r); dummy.updateMatrix(); rockIM.setMatrixAt(i, dummy.matrix); rockIM.setColorAt(i, col.setHex(pick(L.rocks)));
+    dummy.position.set(x, V + h / 2, z); dummy.rotation.set(0, ry, 0); dummy.scale.set(r, h, r); dummy.updateMatrix(); rockIM.setMatrixAt(i, dummy.matrix); rockIM.setColorAt(i, col.copy(lin(pick(L.rocks))));
     dummy.position.set(x, V + h * 0.83, z); dummy.scale.set(r * 0.36, h * 0.35, r * 0.36); dummy.updateMatrix(); capIM.setMatrixAt(i, dummy.matrix);
   });
   world.add(rockIM, capIM);
@@ -698,7 +729,7 @@ function buildStunt(END) {
     for (let y = 0; y < h; y += 32) for (let x = 0; x < w; x += 128) { g.fillStyle = cols[((x >> 7) + (y >> 5) * 3) % cols.length]; g.fillRect(x, y, 128, 32); g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(x, y, 128, 2); g.fillRect(x, y, 2, 32); }
   }, true);
   plankTex.repeat.set(1, 1);
-  const loopMat = new THREE.MeshStandardMaterial({ map: plankTex, roughness: 0.85, side: THREE.DoubleSide });
+  const loopMat = smat({ map: plankTex, roughness: 0.85, side: THREE.DoubleSide });
   const railMats = [mat(0xd8342c), mat(0xf5f2ea)];
   for (const z0 of L.loops) {
     const N = 120, pos = [], uv = [], idx = [], half = 7;
@@ -728,15 +759,15 @@ function buildStunt(END) {
     rails.forEach((r, k) => { r.count = rc[k]; world.add(r); });
     // a wooden frame holding the loop up
     const frameM = mat(0x6b4a30);
-    for (const s of [-1, 1]) for (const dz of [-LOOP_R, 0, LOOP_R]) {   // posts stand outside the tyre walls, clear of the road
+    for (const s of [1]) for (const dz of [-LOOP_R, 0, LOOP_R]) {   // posts stand outside the tyre walls, on the side away from the loop camera
       const z = z0 + dz, h = dz === 0 ? 2 * LOOP_R + 3.2 : LOOP_R + 1;
       addTo(world, new THREE.BoxGeometry(1.4, h - V, 1.4), frameM, cx(z) + s * (ROAD_HALF + 4), (h + V) / 2, z);
     }
-    addTo(world, new THREE.BoxGeometry(2 * ROAD_HALF + 9.5, 1.3, 1.6), frameM, cx(z0), 2 * LOOP_R + 2.6, z0).rotation.y = rotY(z0);   // beam over the top
+    addTo(world, new THREE.BoxGeometry(ROAD_HALF + 8, 1.3, 1.6), frameM, cx(z0) + (ROAD_HALF + 4) / 2, 2 * LOOP_R + 2.6, z0).rotation.y = rotY(z0);   // arm over the top
     // the barrier that closes the left half before the loop, and the MAKE WAY arch
     const bz2 = []; for (let z = z0 + 1; z < z0 + LOOP_R + 70; z += 3) bz2.push(z);
     const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 1.6, 3), mat(0xffffff), bz2.length);
-    bz2.forEach((z, i) => { const [lo] = latBounds(z); dummy.position.set(cx(z) + lo - 1, 0.8, z); dummy.rotation.set(0, rotY(z) + (z > z0 + LOOP_R + 20 ? 0.2 : 0), 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); wall.setMatrixAt(i, dummy.matrix); wall.setColorAt(i, col.setHex(i % 2 ? 0xd8342c : 0xf5f2ea)); });
+    bz2.forEach((z, i) => { const [lo] = latBounds(z); dummy.position.set(cx(z) + lo - 1, 0.8, z); dummy.rotation.set(0, rotY(z) + (z > z0 + LOOP_R + 20 ? 0.2 : 0), 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); wall.setMatrixAt(i, dummy.matrix); wall.setColorAt(i, col.copy(lin(i % 2 ? 0xd8342c : 0xf5f2ea))); });
     world.add(wall);
     addGate(z0 + LOOP_R + 24, 'MAKE WAY', false);
   }
@@ -749,9 +780,9 @@ function addGate(z, text, checkered) {
   addTo(grp, postGeo, postM, -ROAD_HALF - 2, 5, 0); addTo(grp, postGeo, postM, ROAD_HALF + 2, 5, 0);
   addTo(grp, new THREE.BoxGeometry(ROAD_WIDTH + 5.5, 1, 1), barM, 0, 10, 0);
   const banner = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH * 0.75, ROAD_WIDTH * 0.75 / 4),
-    new THREE.MeshBasicMaterial({ map: textTex(text, '#3f9c94', checkered ? '#e8b02a' : '#ffffff', checkered), side: THREE.DoubleSide }));
+    bmat({ map: textTex(text, '#3f9c94', checkered ? '#e8b02a' : '#ffffff', checkered), side: THREE.DoubleSide }));
   banner.position.set(0, 7.3, 0.6); grp.add(banner);
-  const line = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 2), new THREE.MeshBasicMaterial({ map: textTex('', '#fff', '#fff', true) }));
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_WIDTH, 2), bmat({ map: textTex('', '#fff', '#fff', true) }));
   line.rotation.x = -Math.PI / 2; line.position.y = 0.04; grp.add(line);
 }
 
@@ -788,12 +819,12 @@ function addRamp(lat, z0, len = 9, h = 1.9) {
     for (let y = -32; y < hh; y += 64) { gg.beginPath(); gg.moveTo(16, y + 48); gg.lineTo(w / 2, y + 12); gg.lineTo(w - 16, y + 48); gg.lineTo(w - 16, y + 64); gg.lineTo(w / 2, y + 28); gg.lineTo(16, y + 64); gg.fill(); }
   });
   const ang = Math.atan2(h, len), slopeLen = Math.hypot(h, len);
-  const top = addTo(g, new THREE.BoxGeometry(7, 0.35, slopeLen), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }), 0, h / 2, -len / 2);
+  const top = addTo(g, new THREE.BoxGeometry(7, 0.35, slopeLen), smat({ map: tex, roughness: 0.7 }), 0, h / 2, -len / 2);
   top.rotation.x = ang;
   const sideM = mat(0x55504a);
   const tri = new THREE.Shape(); tri.moveTo(0, 0); tri.lineTo(len, 0); tri.lineTo(len, h); tri.lineTo(0, 0);
   const sg = new THREE.ShapeGeometry(tri);
-  for (const s of [-1, 1]) { const m = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: 0x55504a, side: THREE.DoubleSide })); m.rotation.y = Math.PI / 2; m.position.set(s * 3.45, 0, 0); g.add(m); }
+  for (const s of [-1, 1]) { const m = new THREE.Mesh(sg, smat({ color: 0x55504a, side: THREE.DoubleSide })); m.rotation.y = Math.PI / 2; m.position.set(s * 3.45, 0, 0); g.add(m); }
   addTo(g, new THREE.BoxGeometry(7, h, 0.3), sideM, 0, h / 2, -len);
   placeOnRoad(g, lat, z0);
   ramps.push({ lat, z0, len, h, hw: 3.5 });
@@ -806,14 +837,14 @@ function addOil(lat, z) {
     g.strokeStyle = 'rgba(120,200,255,.35)'; g.lineWidth = 3; g.beginPath(); g.arc(w * 0.45, w * 0.42, w * 0.18, 0.3, 2.2); g.stroke();
     g.strokeStyle = 'rgba(255,120,220,.3)'; g.beginPath(); g.arc(w * 0.55, w * 0.55, w * 0.25, 3.5, 5); g.stroke();
   });
-  const m = new THREE.Mesh(new THREE.CircleGeometry(3.6, 32), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.15, metalness: 0.4, depthWrite: false }));
+  const m = new THREE.Mesh(new THREE.CircleGeometry(3.6, 32), smat({ map: tex, transparent: true, roughness: 0.15, metalness: 0.4, depthWrite: false }));
   m.rotation.x = -Math.PI / 2; m.scale.set(1, random(1.2, 1.7), 1);
   m.position.set(cx(z) + lat, 0.03, z); world.add(m);
   oils.push({ lat, z, r: 3.4 });
 }
 function addMover(z) {
   if (L.mover === 'boulder') {
-    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3, 1), new THREE.MeshStandardMaterial({ color: 0xa0522d, roughness: 0.9, flatShading: true }));
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3, 1), smat({ color: 0xa0522d, roughness: 0.9, flatShading: true }));
     m.castShadow = true; world.add(m);
     movers.push({ type: 'boulder', z, amp: 9.5, speed: random(0.9, 1.3), phase: random(0, 6), r: 2.3, mesh: m, lat: 0 });
   } else {
@@ -836,7 +867,7 @@ let ballMats = [], goldMat = null;
 
 function buildCourse() {
   const bc = [0x4fd1c5, 0xe07a2e, 0x9b6bd6, 0xf2d16b];
-  ballMats = bc.map(c => mat(c, { emissive: c, emissiveIntensity: L.night ? 0.7 : 0.25, roughness: 0.35 }));
+  ballMats = bc.map(c => { const m = mat(c, { emissive: c, emissiveIntensity: L.night ? 0.7 : 0.35, roughness: 0.35 }); m.userData.css = '#' + c.toString(16).padStart(6, '0'); return m; });
   goldMat = mat(0xffcc33, { emissive: 0xffaa00, emissiveIntensity: L.night ? 0.9 : 0.45, roughness: 0.2, metalness: 0.6 });
   ballMats.forEach(m => world.add(new THREE.Mesh(new THREE.BufferGeometry(), m))); // keeps materials disposable with the level
   world.add(new THREE.Mesh(new THREE.BufferGeometry(), goldMat));
@@ -923,7 +954,7 @@ function buildGlbTruck(def, G) {
   model.add(body);
   // Nozzle glow: an invisible ring at the mouth that lights up while vacuuming
   const [nx, ny, nz, nr] = G.nozzle;
-  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x4fd1c5, emissive: 0x000000, side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false });
+  const nozzleMat = smat({ color: 0x4fd1c5, emissive: 0x000000, side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false });
   const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(nr * 1.15, nr * 0.8, 0.5, 22, 1, true), nozzleMat);
   nozzle.position.set(nx - 0.15, ny, nz); nozzle.rotation.z = -Math.PI / 2; model.add(nozzle);
   // Wheels: steer group → spin group → tyre, rim and hub (the bar on the hub shows the spin)
@@ -934,8 +965,8 @@ function buildGlbTruck(def, G) {
     if (!G.wheelMats) {   // made once and shared by every race, so the cleanup keeps them
       const tl = new THREE.TextureLoader(), tread = tl.load('models/mini-tread.jpg'), rimTex = tl.load('models/mini-wheel.png');
       tread.wrapS = tread.wrapT = THREE.RepeatWrapping; tread.repeat.set(6, 1);
-      const face = new THREE.MeshStandardMaterial({ map: rimTex, transparent: true, alphaTest: 0.4, roughness: 0.6, metalness: 0.2 });
-      G.wheelMats = [new THREE.MeshStandardMaterial({ map: tread, roughness: 0.9 }), face, face];
+      const face = smat({ map: rimTex, transparent: true, alphaTest: 0.4, roughness: 0.6, metalness: 0.2 });
+      G.wheelMats = [smat({ map: tread, roughness: 0.9 }), face, face];
       G.wheelMats.forEach(m => m.userData.shared = true);
     }
     wMat = G.wheelMats;
@@ -971,7 +1002,7 @@ function buildTruck(def) {
   // Exhaust pipe (boost flames come out here)
   P(new THREE.CylinderGeometry(0.18, 0.18, 1.6, 8), mat(0x777777, { metalness: 0.8, roughness: 0.3 }), 0.6, 3.6, -1.2);
   // Nozzle at the front
-  const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1c, emissive: 0x000000, side: THREE.DoubleSide, roughness: 0.5 });
+  const nozzleMat = smat({ color: 0x3b2a1c, emissive: 0x000000, side: THREE.DoubleSide, roughness: 0.5 });
   const nozzle = P(new THREE.CylinderGeometry(1.3, 0.55, 1.8, 22, 1, true), nozzleMat, 3.4, 1.5, 0);
   nozzle.rotation.z = -Math.PI / 2;
   // Eyes
@@ -1016,7 +1047,7 @@ function nameTag(text, color) {
 }
 
 /* ---------- 7. VACUUM EFFECT + PARTICLES ---------- */
-const fxMat = o => new THREE.MeshBasicMaterial({ color: 0x4fd1c5, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
+const fxMat = o => bmat({ color: 0x4fd1c5, transparent: true, opacity: o, depthWrite: false, side: THREE.DoubleSide });
 const vacuumFx = new THREE.Group();
 const vacDisc = new THREE.Mesh(new THREE.CircleGeometry(1, 48), fxMat(0.12)); vacDisc.rotation.x = -Math.PI / 2; vacuumFx.add(vacDisc);
 const pulseRings = [];
@@ -1025,9 +1056,9 @@ vacuumFx.position.y = 0.07; vacuumFx.visible = false; scene.add(vacuumFx);
 
 const MAXP = 700;
 const pGeo = new THREE.BufferGeometry();
-const pPos = new Float32Array(MAXP * 3), pCol = new Float32Array(MAXP * 3);
+const pPos = new Float32Array(MAXP * 3).fill(-99), pCol = new Float32Array(MAXP * 4);
 pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 4));   // 4th number = opacity, so puffs fade out instead of turning black
 const dotTex = canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
 const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.9, vertexColors: true, map: dotTex, transparent: true, depthWrite: false }));
 particles.frustumCulled = false; scene.add(particles);
@@ -1036,7 +1067,7 @@ let pNext = 0;
 const tmpC = new THREE.Color();
 function spawn(x, y, z, vx, vy, vz, color, life, grav = 0) {
   const p = pData[pNext]; pNext = (pNext + 1) % MAXP;
-  tmpC.set(color); Object.assign(p, { x, y, z, vx, vy, vz, life, max: life, g: grav, r: tmpC.r, gr: tmpC.g, b: tmpC.b });
+  tmpC.set(color).convertSRGBToLinear(); Object.assign(p, { x, y, z, vx, vy, vz, life, max: life, g: grav, r: tmpC.r, gr: tmpC.g, b: tmpC.b });
 }
 function burst(x, y, z, color, n, speed = 8, life = 0.7, grav = 12) {
   for (let i = 0; i < n; i++) spawn(x, y, z, random(-1, 1) * speed, random(0.2, 1.2) * speed, random(-1, 1) * speed, color, life * random(0.6, 1.2), grav);
@@ -1049,7 +1080,7 @@ function updateParticles(dt) {
       if (p.y < 0.05 && p.g > 0) { p.y = 0.05; p.vy *= -0.3; }
       const f = Math.max(0, p.life / p.max);
       pPos[i * 3] = p.x; pPos[i * 3 + 1] = p.life > 0 ? p.y : -99; pPos[i * 3 + 2] = p.z;
-      pCol[i * 3] = p.r * f; pCol[i * 3 + 1] = p.gr * f; pCol[i * 3 + 2] = p.b * f;
+      pCol[i * 4] = p.r; pCol[i * 4 + 1] = p.gr; pCol[i * 4 + 2] = p.b; pCol[i * 4 + 3] = f;
     } else if (pPos[i * 3 + 1] !== -99) pPos[i * 3 + 1] = -99;
   }
   pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
@@ -1166,11 +1197,12 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keydown', e => {
   audioInit();
   keys[e.code] = true;
-  if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  const driving = state !== 'menu' && state !== 'results' && !paused;   // in menus the keys work the buttons as usual
+  if (driving && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if ((e.code === 'KeyP' || e.code === 'Escape') && (state === 'racing' || state === 'countdown')) togglePause();
   if (e.code === 'KeyM') setMuted(!save.muted);
   if (e.code === 'KeyR' && state !== 'menu') startRace();
-  if (e.code === 'Enter' && state === 'menu') startRace();
+  if (e.code === 'Enter' && state === 'menu' && !document.activeElement.closest('button,summary')) startRace();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (state === 'racing' && !paused) togglePause(); });
@@ -1321,12 +1353,13 @@ function updateRacer(r, inp, dt) {
   }
 
   r.z = clamp(r.z, FINISH_Z - TRACK_EXTRA + 6, 24);
-  r.bonkCd -= dt; r.smashCd -= dt;
+  r.bonkCd -= dt; r.smashCd -= dt; if (r.ghost > 0) r.ghost -= dt;
   return inp.steer;
 }
 
 /* Collisions with crates, barriers and moving hazards (worked out in "road space") */
 function collideStatic(r) {
+  if (r.ghost > 0) return;
   const fx = Math.cos(r.angle), fz = Math.sin(r.angle);
   const cxw = r.x + fx * 1.4, czw = r.z + fz * 1.4;
   const cl = latOf(cxw, czw);
@@ -1401,6 +1434,7 @@ function dropBall(x, z) {
   balls.push({ mesh: m, x, z, y: 2.5, baseY: 1.4, vx: Math.cos(a) * s, vy: random(6, 10), vz: Math.sin(a) * s - 6, radius: 0.7, phase: Math.random() * 6, lift: 0, value: 1, gold: false, dropped: true, air: false, bouncing: true });
 }
 
+const VAC_COLOR = lin(0x4fd1c5), BLACK = lin(0);
 function syncModel(r, steer, dt) {
   const g = r.m.group;
   g.position.set(r.x, r.y, r.z);
@@ -1413,7 +1447,7 @@ function syncModel(r, steer, dt) {
   r.wheelRot -= r.fwd * dt / 0.85;
   r.m.wheels.forEach(w => { w.spin.rotation.z = r.wheelRot; if (w.front) w.steer.rotation.y = -r.steerVis * 0.4; });
   const on = r.vacuum;
-  r.m.nozzleMat.emissive.setHex(on ? 0x4fd1c5 : 0x000000); r.m.nozzleMat.emissiveIntensity = on ? 0.7 : 0;
+  r.m.nozzleMat.emissive.copy(on ? VAC_COLOR : BLACK); r.m.nozzleMat.emissiveIntensity = on ? 0.7 : 0;
   if (r.m.glb) r.m.nozzleMat.opacity = on ? 0.75 : 0;
   const s = on ? 1 + Math.sin(time * 25) * 0.06 : 1; r.m.nozzle.scale.set(s, 1, s);
   const look = on ? 0.06 : 0; r.m.pupils.forEach(p => { p.position.x = 2.95 + look; });
@@ -1427,7 +1461,7 @@ function chooseLane(r, lat) {
   for (const opt of opts) {
     let s = -Math.abs(opt - lat) * 0.25;
     for (const o of obstacles) if (o.z < near && o.z > far && Math.abs(o.lat - opt) < o.hx + 2.8) s -= 120;
-    for (const m of movers) if (m.z < near + 4 && m.z > far) s -= Math.abs(m.lat - opt) < 6 ? 70 : 8;
+    for (const m of movers) if (m.z < near + 4 && m.z > far) { const at = Math.sin((time + Math.max(0, r.z - m.z) / Math.max(10, r.fwd)) * m.speed + m.phase) * m.amp; s -= Math.abs(at - opt) < 7 ? 70 : 4; }   // aim for where the hazard will be on arrival
     for (const o of oils) if (o.z < near && o.z > far && Math.abs(o.lat - opt) < o.r + 1.5) s -= 15;
     for (const p of ramps) if (p.z0 < near + 6 && p.z0 > far && Math.abs(p.lat - opt) < 2) s += 5;
     for (const b of balls) if (b.z < near + 4 && b.z > far - 10 && !b.air) { const bl = latOf(b.x, b.z); if (Math.abs(bl - opt) < 3) s += b.gold ? 12 : 2.5; }
@@ -1441,18 +1475,39 @@ function chooseLane(r, lat) {
   if (Math.random() < L.aiMistake * 0.5) best = pick(LANES);
   return best;
 }
+// The nearest lane with nothing in it for the next stretch of road (sliding hazards count where they will be in a moment)
+function freeLane(r, lat) {
+  const near = r.z + 2, far = r.z - 24;
+  let best = lat, score = 1e9;
+  for (const opt of [-8, -4, 0, 4, 8]) {
+    let s = Math.abs(opt - lat);
+    for (const o of obstacles) if (o.z < near && o.z > far && Math.abs(o.lat - opt) < o.hx + 2.5) s += 100;
+    for (const m of movers) if (m.z < near && m.z > far) s += Math.max(0, 9 - Math.abs(Math.sin((time + 0.8) * m.speed + m.phase) * m.amp - opt)) * 6;
+    if (s < score) { score = s; best = opt; }
+  }
+  return best;
+}
 function aiInput(r, dt) {
   if (state !== 'racing' && state !== 'finished') return { throttle: 0, brake: 0, steer: 0, vacuum: false, boost: false };
   const a = r.ai, lat = latOf(r.x, r.z);
-  // Stuck against something? Back up, then pick a new lane
-  if (state === 'racing' && !r.finished && r.fwd < 4 && r.y < 0.2) a.stuck = (a.stuck || 0) + dt; else a.stuck = 0;
-  if (a.stuck > 0.9) { a.reverse = 0.8; a.stuck = 0; a.target = pick(LANES.filter(x => Math.abs(x - lat) > 3)); a.think = 1.2; }
-  if (a.reverse > 0) { a.reverse -= dt; return { throttle: 0, brake: 1, steer: clamp((lat - a.target) * 0.3, -1, 1), vacuum: false, boost: false }; }
+  // Stuck behind something? Pick the lane that is really free there, back up far enough to turn into it, and hold it until past
+  if (state === 'racing' && !r.finished && !r.loop) {
+    if (a.bestZ === undefined || r.z < a.bestZ - 2) { a.bestZ = r.z; a.noGain = 0; } else a.noGain += dt;
+    if (r.fwd < 4 && r.y < 0.2 && !(a.reverse > 0)) a.stuck = (a.stuck || 0) + dt; else a.stuck = 0;
+    if (a.stuck > 0.45) { a.stuck = 0; a.reverse = 1.2; a.backTo = r.z + 13; a.hold = freeLane(r, lat); a.holdZ = r.z - 11; }
+    if (a.noGain > 4) { a.noGain = 0; r.ghost = 1.3; a.reverse = 0; }          // last resort: slip through whatever is in the way
+  }
+  if (a.reverse > 0) {
+    a.reverse -= dt; if (r.z > a.backTo || r.z > 22) a.reverse = 0;
+    const want = roadAngle(r.z) + clamp((a.hold - lat) * 0.12, -0.8, 0.8);
+    return { throttle: 0, brake: 1, steer: clamp((r.angle - want) * 4, -1, 1), vacuum: false, boost: false };   // steering works the other way round in reverse
+  }
+  if (a.hold !== undefined && r.z < a.holdZ) a.hold = undefined;
   a.think -= dt;
-  if (a.think <= 0) { a.think = random(0.15, 0.3); a.target = chooseLane(r, lat); }
+  if (a.think <= 0) { a.think = random(0.15, 0.3); a.target = a.hold !== undefined ? (a.hold = freeLane(r, lat)) : chooseLane(r, lat); }
   { const [lo, hi] = latBounds(r.z - 25 - Math.max(0, r.fwd) * 0.6); a.target = clamp(a.target, lo + 2.5, hi - 1); }   // stay out of closed lanes
   const ra = roadAngle(r.z - Math.max(4, r.fwd * 0.3));
-  const desired = ra + clamp((a.target - lat) * 0.085, -0.5, 0.5);
+  const desired = ra + (a.hold !== undefined ? clamp((a.target - lat) * 0.16, -0.9, 0.9) : clamp((a.target - lat) * 0.085, -0.5, 0.5));
   const steer = clamp((desired - r.angle) * 4.5, -1, 1);
   // Rubber band so races stay close
   const gap = player.z - r.z;
@@ -1523,7 +1578,7 @@ function collect(r, b, i) {
   balls.splice(i, 1);
   r.balls += b.value;
   r.boost = Math.min(100, r.boost + (b.gold ? 30 : 7));
-  const col = b.gold ? '#ffcc33' : '#' + b.mesh.material.color.getHexString();
+  const col = b.gold ? '#ffcc33' : b.mesh.material.userData.css;
   burst(b.x, b.y, b.z, col, b.gold ? 22 : 7, b.gold ? 9 : 5, 0.45, 6);
   if (r !== player) return;
   r.combo = (time - r.lastCollect < 1.3) ? r.combo + 1 : 1;
@@ -1606,13 +1661,16 @@ function showResults() {
   if (place === 1) for (let i = 0; i < 3; i++) tone(784 + i * 196, 0.2, 'triangle', 0.12, null, 0.3 + i * 0.25);
 }
 
+let modelsReady = false;
 function startRace() {
+  if (!modelsReady) return;
   audioInit();
   $('menu').hidden = true; $('results').hidden = true; $('pause').hidden = true; paused = false;
   save.level = levelIndex + 1; persist();
   buildLevel(LEVELS[levelIndex]);
   setupRacers();
-  state = 'countdown'; countdown = 3; raceTime = 0; shake = 0; resultsTimer = 0;
+  state = 'countdown'; countdown = 3; raceTime = 0; shake = 0; resultsTimer = 0; flashA = 0;
+  toastTimer = 0; toastEl.textContent = ''; for (const p of pData) p.life = 0;
   buildProgressBar();
   $('hud').classList.remove('off');
   showMessage('3', 1); tone(440, 0.15, 'square', 0.15);
@@ -1648,6 +1706,7 @@ function updateCamera(dt, snap) {
     const desired = new THREE.Vector3(player.x - fx * 11, 5.5 + player.y * 0.6, player.z - fz * 11);
     if (player.loop) desired.set(cx(player.loop.z0) - 34, LOOP_R * 1.05, player.loop.z0 + 6);   // swing out to the side to watch the loop
     const k = snap ? 1 : 1 - Math.exp(-6 * dt);
+    if (!snap && !player.loop) { camera.position.x += player.vx * dt * 0.62; camera.position.z += player.vz * dt * 0.62; }   // travel with the truck, so boosting doesn't leave the camera far behind
     camera.position.lerp(desired, k);
     if (shake > 0) { camera.position.x += (Math.random() - 0.5) * shake * 0.8; camera.position.y += (Math.random() - 0.5) * shake * 0.8; shake = Math.max(0, shake - dt * 3); }
     camTarget.set(player.x + fx * 16, 1.5 + player.y * 0.5, player.z + fz * 16);
@@ -1683,7 +1742,7 @@ function updateHUD(dt) {
   comboEl.classList.toggle('on', showCombo); if (showCombo) comboEl.textContent = 'x' + player.combo;
   boostFill.style.width = player.boost + '%';
   boostBar.classList.toggle('ready', player.boost > 25);
-  speedEl.innerHTML = Math.round(Math.hypot(player.vx, player.vz) * 3.6) + '<small>km/h</small>';
+  speedEl.innerHTML = Math.round((player.loop ? player.loop.speed : Math.hypot(player.vx, player.vz)) * 3.6) + '<small>km/h</small>';
   vacEl.textContent = player.vacuum ? 'VACUUM ON' : 'VACUUM OFF'; vacEl.classList.toggle('on', player.vacuum);
   fillEl.style.width = (clamp(player.z / FINISH_Z, 0, 1) * 100) + '%';
   racers.forEach((r, i) => { if (dots[i]) dots[i].style.left = (clamp(r.z / FINISH_Z, 0, 1) * 100) + '%'; });
@@ -1702,6 +1761,7 @@ function updateHUD(dt) {
 /* ---------- 19. MENU ---------- */
 function bars(n) { return `<span class="bars">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; }
 function renderMenu() {
+  const f = document.activeElement, keep = f && f.dataset ? (f.dataset.truck ? `[data-truck="${f.dataset.truck}"]` : f.dataset.level ? `[data-level="${f.dataset.level}"]` : '') : '';
   $('truckCards').innerHTML = Object.entries(TRUCKS).map(([k, t]) => `
     <button class="pick" type="button" data-truck="${k}" aria-pressed="${save.truck === k}">
       <span class="nm"><span class="swatch" style="background:${t.css}"></span>${t.name}</span>
@@ -1719,6 +1779,7 @@ function renderMenu() {
       <span class="best">${b.time ? 'Best ' + formatTime(b.time) + ' · ' + (b.balls || 0) + ' balls' : 'Not raced yet'}</span>
     </button>`;
   }).join('');
+  if (keep) { const b = document.querySelector(keep); if (b) b.focus(); }   // keep the keyboard place after redrawing
 }
 $('truckCards').addEventListener('click', e => { const b = e.target.closest('[data-truck]'); if (!b) return; audioInit(); save.truck = b.dataset.truck; persist(); renderMenu(); setupRacers(); tone(600, 0.08, 'triangle', 0.12); });
 $('levelCards').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (!b || b.disabled) return; audioInit(); levelIndex = +b.dataset.level; renderMenu(); buildLevel(LEVELS[levelIndex]); setupRacers(); tone(500, 0.08, 'triangle', 0.12); });
@@ -1779,7 +1840,8 @@ setupRacers();
 renderMenu();
 updateCamera(0, true);
 requestAnimationFrame(frame);
-loadTruckModels().then(() => { if (state === 'menu') setupRacers(); });
+$('raceBtn').disabled = true; $('raceBtn').textContent = 'LOADING…';
+loadTruckModels().then(() => { modelsReady = true; $('raceBtn').disabled = false; $('raceBtn').textContent = 'RACE!'; setupRacers(); });
 </script>
 <script>
 /* Offline play and "Add to Home Screen": GitHub Pages serves over HTTPS, so the service worker can cache the game. */
