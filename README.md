@@ -26,6 +26,7 @@ Play: https://magwima.github.io/Vaccum-Racer/
 | `poster.jpg`, `og-image.jpg` | The poster on the title screen, and its crop for link previews |
 | `sw.js` | Lets the game work offline after the first visit |
 | `manifest.webmanifest`, icons | App name and icons for installing |
+| `DESIGN-RULES.md` | The look and the rules to keep when changing the game |
 | `.nojekyll` | Tells GitHub Pages to publish the files exactly as they are |
 
 The scenery isn't in files. It is built in code from bevelled parts (section 5 of `index.html`), so it adds nothing to the download.
