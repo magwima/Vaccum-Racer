@@ -1,6 +1,6 @@
 /* Vacuum Racers offline cache. Change VERSION whenever you upload a new index.html, so players get the update. */
-const VERSION = 'vacuum-racer-v7';
-const CORE = ['./', 'index.html', 'three.min.js', 'GLTFLoader.js', 'models/mini.glb', 'models/mini-wheel.png', 'models/mini-tread.jpg', 'models/rosie.glb', 'models/dasz.glb', 'models/dasz-wheel.glb', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'poster.jpg', 'fonts/bungee.woff2', 'fonts/nunito.woff2', 'img/track-1.jpg', 'img/track-2.jpg', 'img/track-3.jpg', 'img/track-4.jpg', 'img/truck-dave.webp', 'img/truck-rosie.webp', 'img/truck-dasz.webp'];
+const VERSION = 'vacuum-racer-v8';
+const CORE = ['./', 'index.html', 'three.min.js', 'GLTFLoader.js', 'models/mini.glb', 'models/mini-wheel.png', 'models/mini-tread.jpg', 'models/rosie.glb', 'models/dasz.glb', 'models/dasz-wheel.glb', 'models/citrus.glb', 'models/sunset.glb', 'models/mantis.glb', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'poster.jpg', 'fonts/bungee.woff2', 'fonts/nunito.woff2', 'img/track-1.jpg', 'img/track-2.jpg', 'img/track-3.jpg', 'img/track-4.jpg', 'img/truck-dave.webp', 'img/truck-rosie.webp', 'img/truck-dasz.webp', 'img/truck-citrus.webp', 'img/truck-sunset.webp', 'img/truck-mantis.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

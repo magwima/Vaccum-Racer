@@ -9,3 +9,5 @@
 - Keep Dave, Rosie and Dasz as they are: bodies, wheel positions and nozzle points in `TRUCK_GLB`.
 - Saves live under `vacuumRacer-v2`. Add fields, never rename or remove them.
 - After any change: raise `VERSION` in `sw.js` and list new files in `CORE`.
+- Hover cars (`hover: true` in `TRUCKS`) have no wheels: they float on a spring in `syncModel`, skip oil, steer in the air and are lighter (`mass`). Citrus Zing stays the fastest with the best control.
+- Upgrades only change the player's own copy of a vehicle (`tuned()`), never `TRUCKS` itself or the rivals.
