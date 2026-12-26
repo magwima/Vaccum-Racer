@@ -8,7 +8,7 @@ const pt = (x, y, s) => { W0(x, y, -s, _w1); return [_w1.x, _w1.y, _w1.z]; };
 function itemMatrix(o, out) {
   const s = o.s === undefined ? 1 : o.s, a = Array.isArray(s);
   if (o.w) return out.copy(at(o.x, o.y || 0, o.z, o.rx || 0, o.ry || 0, o.rz || 0, a ? s[0] : s, a ? s[1] : s, a ? s[2] : s));
-  frameQuat(o.z); _w4.copy(_fq); W0(o.x, o.y || 0, o.z, _w1); _w3.compose(_w1, _w4, _w1.clone().set(1, 1, 1));
+  _w4.copy(frameQuat(o.z, o.x)); W0(o.x, o.y || 0, o.z, _w1); _w3.compose(_w1, _w4, _w1.clone().set(1, 1, 1));
   return out.multiplyMatrices(_w3, at(0, 0, 0, o.rx || 0, o.ry || 0, o.rz || 0, a ? s[0] : s, a ? s[1] : s, a ? s[2] : s));
 }
 function placeWorld(geo, items, { material, shadow, receive }) {
@@ -123,7 +123,7 @@ function buildCircuit() {
   if (L.night) { roadMat.emissiveMap = roadTexture(true); roadMat.emissive = lin(0xffffff); roadMat.emissiveIntensity = 0.8; }
   roadStrip(() => -12, () => 12, 0, N, roadMat); const v = N / Math.round(N / 28); roadMat.map.repeat.y = 28 / v; if (roadMat.emissiveMap) roadMat.emissiveMap.repeat.y = 28 / v;
   // where a side route joins, the barrier on that side is open
-  const open = (s, sg) => { const b = PATH.branchAt(s); return b && b.sg === sg && Math.abs(b.c(s)) + b.w > 12 && Math.abs(b.c(s)) - b.w < 13; }, runs = (test, f) => { let a = null; for (let s = 0; s <= N; s += 3) { const ok = s < N && test(s); if (ok && a === null) a = s; if (!ok && a !== null) { f(a, Math.min(N, s)); a = null; } } if (a !== null) f(a, N); };
+  const gap = s => (L.gaps || []).some(g => s > g[0] && s < g[1]), open = (s, sg) => { if (gap(s)) return true; const b = PATH.branchAt(s); return b && b.sg === sg && Math.abs(b.c(s)) + b.w > 12 && Math.abs(b.c(s)) - b.w < 13; }, runs = (test, f) => { let a = null; for (let s = 0; s <= N; s += 3) { const ok = s < N && test(s); if (ok && a === null) a = s; if (!ok && a !== null) { f(a, Math.min(N, s)); a = null; } } if (a !== null) f(a, N); };
   const E = L.edge, rail = L.rail || [[-0.6, 0], [-0.5, 0.5], [-0.3, 1.35], [0.3, 1.35], [0.5, 0.5], [0.6, 0]], railCol = L.railCol || ((i, e) => E[i % 2]);
   const slab = [[0, 0.02], [2.6, -0.35], [2.9, -1.7], [2.5, -2.2]];
   for (const sg of [-1, 1]) {
@@ -137,7 +137,8 @@ function buildCircuit() {
     roadStrip(lo, hi, b.a + 6, b.b - 6, mat, { lift: s => b.h(s) + 0.03, v: 10 });
     extrude(rail, b.a + 12, b.b - 12, (i, e) => railCol(i, e, b.sg), { lat: s => Math.max(12.6, Math.abs(b.c(s)) + b.w + 0.6) * b.sg, lift: b.h });
     runs(s => b.inside(s) && Math.abs(b.c(s)) - b.w >= 13, (p, q) => { extrude(rail, p, q, (i, e) => railCol(i, e, -b.sg), { lat: s => b.c(s) - b.sg * (b.w + 0.6), lift: b.h }); extrude([[-b.w - 1.4, -0.1], [-b.w - 1.2, -1.6], [b.w + 1.2, -1.6], [b.w + 1.4, -0.1]], p, q, () => L.under || 0x3a3f50, { lat: b.c, lift: b.h, step: 5, flip: true }); });
-    // big arrow signs where it opens
+    // SHORTCUT boards well before it opens, in a green used for nothing else, then arrows at the mouth
+    for (const [d, w] of [[95, 9], [55, 9]]) { const s = b.a - d, x = b.sg * 15.4; place(new Kit().box(0.7, 9, 0.7, 0x14301f, at(-3.4, 4.5, -0.3), 0.1).box(0.7, 9, 0.7, 0x14301f, at(3.4, 4.5, -0.3), 0.1).box(10.4, 4, 0.5, 0x0f2a1a, at(0, 8.6, -0.3), 0.15).build(0.1), [{ x, z: -s, y: -0.3 }]); const m = new THREE.Mesh(new THREE.PlaneGeometry(9.8, 3.4), bmat({ map: canvasTex(512, 178, (g, w, h) => { g.fillStyle = '#0f3a22'; g.fillRect(0, 0, w, h); g.strokeStyle = '#4dff96'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#4dff96'; g.font = '62px "Bungee","Arial Black"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SHORTCUT', w / 2, 58, w - 50); for (let i = 0; i < 4; i++) { const cx0 = w / 2 + (i - 1.5) * 82, k = b.sg; g.beginPath(); g.moveTo(cx0 - 22 * k, 100); g.lineTo(cx0 + 4 * k, 100); g.lineTo(cx0 + 28 * k, 128); g.lineTo(cx0 + 4 * k, 156); g.lineTo(cx0 - 22 * k, 156); g.lineTo(cx0 + 2 * k, 128); g.fill(); } }) })); m.position.set(x, 8.3, -s + 0.05); world.add(m); track3(m, -s, 8); }
     const bd = new Kit().box(0.4, 3, 0.4, 0x2a2c38, at(0, 1.5, -0.2)).box(4.2, 2.6, 0.3, 0x1c2030, at(0, 3.4, 0)); const q = [{ x: b.sg * 13.6, z: -(b.a - 6), y: 0 }, { x: b.sg * 13.6, z: -(b.a - 26), y: 0 }]; place(bd.build(0.2), q); place(arrowGeo(b.sg, 3.4), q, { material: glowMat, shadow: false, receive: false });
   }
   buildPillars();
@@ -148,6 +149,6 @@ function buildCircuit() {
 }
 function buildPillars() {
   const P = L.pillar || [2.2, 0x6b7088], list = []; for (let s = 8; s < PATH.n; s += 22) for (const x of [-9, 9]) { const q = pt(x, -2.2, s), g = groundAt(q[0], q[2]), n = PATH.near(q[0], q[2], 34); if (q[1] - g < 2.2 || n.lo < q[1] - 5) continue; list.push({ w: true, x: q[0], y: g, z: q[2], s: [1, q[1] - g, 1] }); }
-  for (const b of PATH.branches) if (b.lift) for (let s = b.a + 50; s < b.b - 45; s += 16) { const q = pt(b.c(s), b.h(s) - 1.6, s), g = groundAt(q[0], q[2]); if (q[1] - g > 2) list.push({ w: true, x: q[0], y: g, z: q[2], s: [0.8, q[1] - g, 0.8] }); }
+  for (const b of PATH.branches) for (let s = b.a + 50; s < b.b - 45; s += 16) { const q = pt(b.c(s), b.h(s) - 1.6, s), g = groundAt(q[0], q[2]); if (q[1] - g > 1) list.push({ w: true, x: q[0], y: g, z: q[2], s: [0.8, q[1] - g, 0.8] }); }
   if (!list.length) return; const k = new Kit(); if (L.pillarGeo) L.pillarGeo(k); else k.cyl(P[0], P[0], 1, P[1], at(0, 0.5, 0), 12); place(k.build(0), list);
 }

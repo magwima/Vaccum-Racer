@@ -48,7 +48,7 @@ function makePath(L) {
   // distance from a world point to the nearest bit of road, and that road's height. Checked on a coarse grid for speed
   const cell = 16, grid = new Map(), key = (a, b) => a * 4096 + b, bp = [];
   for (let i = 0; i < n; i += 2) bp.push([pts[i][0], pts[i][2], pts[i][1], 0, i]);
-  for (const b of P.branches) for (let s = b.a; s < b.b; s += 3) { const q = [0, 0, 0]; frameAt(-s, P); const x = b.c(s), y = b.h(s); for (let j = 0; j < 3; j++) q[j] = F.p[j] + F.r[j] * x + F.u[j] * y; bp.push([q[0], q[2], q[1], 6, -1]); }
+  for (const b of P.branches) for (let s = b.a; s < b.b; s += 3) { frameAt(-s, P); const q = posAt(b.c(s), b.h(s)); bp.push([q[0], q[2], q[1], 6, -1]); }
   bp.forEach(q => { const a = Math.floor(q[0] / cell) + 2048, b = Math.floor(q[1] / cell) + 2048, kk = key(a, b); if (!grid.has(kk)) grid.set(kk, []); grid.get(kk).push(q); });
   // height of the (banked) road surface carried on sideways from point q to (x, z)
   const surf = (q, x, z) => { if (q[4] < 0) return q[2]; const a = q[4] * 12, rx = D[a + 3], ry = D[a + 4], rz = D[a + 5], h = Math.hypot(rx, rz), l = clamp(((x - q[0]) * rx + (z - q[1]) * rz) / h, -17, 17); return q[2] + l * ry / h; };
@@ -71,13 +71,21 @@ function W(x, y, z, out) {
   if (PATH.branches.length) y += PATH.lift(x, z);
   return W0(x, y, z, out);
 }
+/* Beyond the road's edge the ground is level: the tilt of a banked bend stops there, so side routes don't dive into the floor */
+function posAt(x, y) {
+  const e = clamp(x, -13, 13), d = x - e, h = Math.hypot(F.r[0], F.r[2]);
+  return [F.p[0] + F.r[0] * e + F.u[0] * y + F.r[0] / h * d, F.p[1] + F.r[1] * e + F.u[1] * y, F.p[2] + F.r[2] * e + F.u[2] * y + F.r[2] / h * d];
+}
 function W0(x, y, z, out) {   // the same without the side route's extra height
-  frameAt(z);
+  frameAt(z); if (Math.abs(x) > 13) return out.set(...posAt(x, y));
   return out.set(F.p[0] + F.r[0] * x + F.u[0] * y, F.p[1] + F.r[1] * x + F.u[1] * y, F.p[2] + F.r[2] * x + F.u[2] * y);
 }
 const _fm = new THREE.Matrix4(), _fq = new THREE.Quaternion(), _fv = new THREE.Vector3();
-function frameQuat(z) { frameAt(z); _fm.set(F.r[0], F.u[0], -F.t[0], 0, F.r[1], F.u[1], -F.t[1], 0, F.r[2], F.u[2], -F.t[2], 0, 0, 0, 0, 1); return _fq.setFromRotationMatrix(_fm); }
+function frameQuat(z, x = 0) {
+  frameAt(z); const t = smooth(11, 15.5, Math.abs(x));
+  if (t > 0) { const h = Math.hypot(F.r[0], F.r[2]); F.r[1] *= 1 - t; F.r[0] = lerp(F.r[0], F.r[0] / h, t); F.r[2] = lerp(F.r[2], F.r[2] / h, t); const r = F.r, q = F.t; F.u[0] = r[1] * q[2] - r[2] * q[1]; F.u[1] = r[2] * q[0] - r[0] * q[2]; F.u[2] = r[0] * q[1] - r[1] * q[0]; }
+  _fm.set(F.r[0], F.u[0], -F.t[0], 0, F.r[1], F.u[1], -F.t[1], 0, F.r[2], F.u[2], -F.t[2], 0, 0, 0, 0, 1); return _fq.setFromRotationMatrix(_fm); }
 // move an object that was positioned in road space into the world
-function toWorld(o) { if (!PATH) return o; const { x, y, z } = o.position; o.quaternion.premultiply(frameQuat(z)); W(x, y, z, o.position); return o; }
+function toWorld(o) { if (!PATH) return o; const { x, y, z } = o.position; o.quaternion.premultiply(frameQuat(z, x)); W(x, y, z, o.position); return o; }
 // the same, but as one rigid piece hung on the road at zRef (used for the garage)
 function rigid(o, zRef) { if (!PATH) return o; const { x, y, z } = o.position; o.quaternion.premultiply(frameQuat(zRef)); const d = z - zRef; o.position.set(F.p[0] + F.r[0] * x + F.u[0] * y - F.t[0] * d, F.p[1] + F.r[1] * x + F.u[1] * y - F.t[1] * d, F.p[2] + F.r[2] * x + F.u[2] * y - F.t[2] * d); return o; }
