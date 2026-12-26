@@ -32,3 +32,8 @@ Read `DESIGN-RULES.md`, then `KNOWN_ISSUES.md`. To test without a player, step t
 - Three drivers for any vehicle, with their own stats, outfits, reactions and celebrations. Posing five drivers takes about 0.14 ms a frame on the test computer.
 - After the finish the camera swings round to show the driver.
 - Checked by automated races and pictures. Not yet played by a person, and not yet independently reviewed.
+
+## Version 13, 26 December 2026
+
+- New title poster and link preview: Bobby in Grape, Lupe in Dune and Milo in Coco, with Mite behind. The cars and drivers are the game's own models.
+- All ten cars and all three drivers started as Michael's own paintings.
