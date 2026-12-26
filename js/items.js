@@ -160,13 +160,14 @@ function hurt(v, what, by) {
   const shell = gift(v, 'coco'); v.spin = shell ? 0.4 : 0.85; v.vx *= shell ? 0.75 : 0.42; v.vz *= shell ? 0.75 : 0.42; v.safe = 3.2; v.drift = 0; v.turbo = 0; const n = Math.min(2, v.balls); v.balls -= n; for (let k = 0; k < n; k++) dropBall(v.x, v.z);
   burst(v.x, v.y + 1.8, v.z, '#ffd9a0', 22, 11, 0.55, 14, 0.45, 0.8); for (let i = 0; i < 6; i++) dust(v.x, 1, v.z, random(-6, 6), random(1, 5), random(-6, 6), 1.3);
   if (v === player) { showMessage('HIT!<small>' + (by && by !== v ? by.def.name + '\u2019s ' + what.toLowerCase() : 'Watch out for ' + what) + '</small>', 1.1); crunch(); flashA = 0.3; shake = 1; }
-  else if (by === player) { toast('Hit ' + v.def.name + '! +15', 1.1, '#ffcc33'); addPoints('smashes', 15); crunch(); }
+  if (by && by !== v) act(by, 'pump', 0.8);
+  if (v !== player && by === player) { toast('Hit ' + v.def.name + '! +15', 1.1, '#ffcc33'); addPoints('smashes', 15); crunch(); }
   return true;
 }
 function drop(kind, r, o) { const m = o.mesh; if (m) { m.castShadow = true; itemGroup.add(m); } const q = { kind, by: r, lat: latOf(r.x, r.z), z: r.z, y: r.y, t: 0, ...o }; live.push(q); return q; }
 const kitMesh = kind => new THREE.Mesh(itemGeo(kind), itemMat);
 function useItem(r) {
-  const k = r.item; if (!k || r.roll > 0 || r.spin > 0 || r.zap > 0 || r.loop || state !== 'racing') return; r.item = null; const me = r === player, hear = me || nearTo(r, player, 60), v = me ? 1 : 0.45;
+  const k = r.item; if (!k || r.roll > 0 || r.spin > 0 || r.zap > 0 || r.loop || state !== 'racing') return; r.item = null; act(r, 'throw', 0.55); const me = r === player, hear = me || nearTo(r, player, 60), v = me ? 1 : 0.45;
   if (me) $('itemBox').classList.add('used'), setTimeout(() => $('itemBox').classList.remove('used'), 200);
   if (k === 'turbo') { r.turbo = 1.9; r.vx *= 1.1; r.vz *= 1.1; if (me) { whoosh(); tone(220, 0.6, 'sawtooth', 0.1, 880); flashA = 0.15; } burst(r.x, r.y + 1, r.z, '#ff9a3a', 20, 9, 0.5, 2, 0.5, 1); }
   if (k === 'missile') { const q = drop(k, r, { mesh: kitMesh(k), y: 1.6 + r.y, z: r.z - 5, sp: Math.max(82, r.fwd + 38) }); q.tg = racers.filter(o => o !== r && o.z < r.z - 3 && !o.finished).sort((a, b) => b.z - a.z)[0]; if (hear) { sweep(400, 3000, 0.4, 0.5 * v); tone(180, 0.35, 'sawtooth', 0.14 * v, 60); } if (me) { shake = Math.max(shake, 0.35); r.vx *= 0.98; } burst(r.x, r.y + 1.6, r.z - 4, '#ffb36a', 12, 8, 0.35, 0, 0.5, 1); }

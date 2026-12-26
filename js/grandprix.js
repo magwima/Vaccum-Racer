@@ -69,7 +69,7 @@ function renderTracks() {
 $('cupTabs').addEventListener('click', e => { const b = e.target.closest('[data-cup]'); if (!b) return; audioInit(); cupTab = +b.dataset.cup; const id = CUPS[cupTab].ids.find(i => isOpen(i) && !save.best[i]) || CUPS[cupTab].ids[0]; levelIndex = LEVELS.findIndex(l => l.id === id); buildLevel(LEVELS[levelIndex]); setupRacers(); renderMenu(); $('cupTabs').children[cupTab].focus({ preventScroll: true }); tone(500, 0.08, 'triangle', 0.12); });
 $('cupBtn').addEventListener('click', () => {
   if (!modelsReady || view) return; const ks = Object.keys(TRUCKS).filter(k => k !== save.truck && !TRUCKS[k].perfect).sort(() => Math.random() - 0.5).slice(0, 4), C = CUPS[cupTab];
-  cup = { i: cupTab, n: 0, rivals: ks, pts: Object.fromEntries([save.truck, ...ks].map(k => [k, 0])), sum: Object.fromEntries([save.truck, ...ks].map(k => [k, 0])) }; levelIndex = LEVELS.findIndex(l => l.id === C.ids[0]); startRace();
+  cup = { i: cupTab, n: 0, rivals: ks, crew: null, pts: Object.fromEntries([save.truck, ...ks].map(k => [k, 0])), sum: Object.fromEntries([save.truck, ...ks].map(k => [k, 0])) }; levelIndex = LEVELS.findIndex(l => l.id === C.ids[0]); startRace();
 });
 const standings = () => Object.entries(cup.pts).sort((a, b) => b[1] - a[1] || cup.sum[a[0]] - cup.sum[b[0]]).map(e => e[0]);
 const standingsHtml = gain => `<div class="cupT">${standings().map((k, i) => `<div class="${k === save.truck ? 'me' : ''}"><i>${i + 1}</i><span>${TRUCKS[k].name}</span><span>${gain && gain[k] ? '+' + gain[k] + ' &nbsp; ' : ''}<b>${cup.pts[k]}</b></span></div>`).join('')}</div>`;

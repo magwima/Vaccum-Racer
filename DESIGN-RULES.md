@@ -15,3 +15,10 @@
 - Green SHORTCUT boards are used for side routes and nothing else.
 - A hit gives 3.2 seconds of safety. Don't add anything that can hit a player twice in a row.
 - After any change: raise the version in `sw.js` (`VERSION` and the `?v=` list) and in `index.html` (`?v=`), all the same number.
+
+## Drivers
+
+- Every vehicle needs an entry in `SEATS` (`js/drivers.js`). Check both hands touch the wheel for all three drivers.
+- Body motion always comes from the car's motion through springs. Don't add recorded animations.
+- Milo moves least, Lupe leans most, Bobby bounces most. Keep that difference.
+- No two racers in a race wear the same outfit.

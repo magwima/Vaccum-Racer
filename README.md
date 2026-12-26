@@ -29,6 +29,18 @@ None of them has wheels. They float on their pads, lean into bends and can steer
 
 The last four are locked until you buy them in the garage with points from racing. Prices are `price` in `TRUCKS`.
 
+## Drivers
+
+Any driver can sit in any vehicle. Each one changes how it drives a little.
+
+| Driver | Style | Effect |
+| --- | --- | --- |
+| Milo "The Duke" Hatch | Heavy, stays cool | Faster and hard to shove, slower off the line |
+| Lupe "Lucky" Vega | Light, throws herself into bends | Sharper in bends, easy to shove |
+| Bobby "Bolt" Rivet | Quick, never sits still | Jumps off the line, sucks harder |
+
+Their movement isn't recorded. Springs react to the car's real motion, and arms and legs reach for the wheel and pedals by themselves (`js/drivers.js`). To fit a new vehicle, add its seat and steering wheel to `SEATS`.
+
 ## Controls
 
 | | Keyboard | Controller |
@@ -82,7 +94,8 @@ Spend them in the garage. Each vehicle has five upgrade levels for top speed, st
 | `js/music.js` | Music and place sounds, made in code |
 | `js/grandprix.js` | Cups, options, keys, controllers and the race display |
 | `three.min.js`, `GLTFLoader.js` | three.js r128 and its model loader (MIT licence, see `LICENSE-three.txt`) |
-| `models/*.glb` | The ten vehicles. `pads` in `TRUCK_GLB` says where they float |
+| `js/drivers.js` | The three drivers: seats, movement, outfits, picker |
+| `models/*.glb` | The ten vehicles and three drivers. `pads` in `TRUCK_GLB` says where they float |
 | `img/` | Track pictures and vehicle portraits for the garage and results |
 | `fonts/` | Bungee and Nunito (SIL Open Font License, see `LICENSE-fonts.txt`) |
 | `poster.jpg`, `og-image.jpg` | The poster on the title screen, and its crop for link previews |

@@ -24,3 +24,11 @@
 ### Picking this up again
 
 Read `DESIGN-RULES.md`, then `KNOWN_ISSUES.md`. To test without a player, step the game's clock and let `aiInput(player)` drive.
+
+## Version 12, 26 December 2026
+
+- Four more vehicles, unlocked with points: Coco 1,500, Grape 3,000, Mite 6,000, Dune 20,000.
+- Dune won 39 of 40 test races with a clumsy automated driver before a last easing of its rivals, and all 16 after it.
+- Three drivers for any vehicle, with their own stats, outfits, reactions and celebrations. Posing five drivers takes about 0.14 ms a frame on the test computer.
+- After the finish the camera swings round to show the driver.
+- Checked by automated races and pictures. Not yet played by a person, and not yet independently reviewed.
