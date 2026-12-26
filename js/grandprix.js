@@ -20,17 +20,33 @@ function drawMap() {
   for (const o of live) if (o.kind === 'missile' && o.mesh) { const [x, y] = mapBase[1](o.mesh.position.x, o.mesh.position.z); g.fillStyle = '#ff4a5e'; g.fillRect(x - 5, y - 5, 10, 10); }
 }
 let mapSkip = 0;
+/* First races: one tip at a time, when it's useful, with the keys this player is actually using */
+let arrows = false, tipNow = null, tipT = 0, tipsDone = {};
+window.addEventListener('keydown', e => { if (/^Arrow/.test(e.code)) arrows = true; else if (/^Key[WASD]$/.test(e.code)) arrows = false; });
+const tipKey = a => { if (isTouch) return { vac: 'Vacuum', boost: 'Boost', item: 'the power-up button', drift: 'Drift' }[a]; const alt = arrows && !(save.keys || {})[a] && { drift: 'X', item: 'C', gas: '↑', left: '←', right: '→' }[a]; return `<kbd>${alt || keyName(a)}</kbd>`; };
+const TIPS = [
+  ['go', () => raceTime < 5 && !isTouch && !save.autogas, () => `${tipKey('gas')} gas, ${tipKey('left')} ${tipKey('right')} steer`, p => p.fwd > 30 && raceTime > 2.5],
+  ['item', p => !!p.item, p => `${ITEMS[p.item].hint}: ${isTouch ? 'tap' : 'press'} ${tipKey('item')}`, p => !p.item],
+  ['vac', p => raceTime > 5 && balls.some(b => b.z < p.z && p.z - b.z < 45 && Math.abs(b.x - p.x) < 12), () => `Hold ${tipKey('vac')} near balls to suck them in`, p => p.vacuum],
+  ['boost', p => p.boost > 35, () => `Hold ${tipKey('boost')} to boost`, p => p.boosting],
+  ['drift', p => PATH && Math.abs(PATH.k(p.z - 25)) > 0.018 && p.fwd > 25, () => `Hold ${tipKey('drift')} while you steer to drift, let go for a boost`, p => p.drift]
+];
+function updateTips(dt) {
+  if (Object.keys(save.best).length > 2) return; const el = $('keysHint'), p = player; if (state !== 'racing' && state !== 'countdown') { el.hidden = true; return; } if (paused) return; tipT -= dt;
+  if (tipNow) { if (tipNow[3](p)) { tipsDone[tipNow[0]] = (tipsDone[tipNow[0]] || 0) + 1; tipNow = null; tipT = 1.2; el.hidden = true; } else if (tipT < -7) { tipNow = null; tipT = 5; el.hidden = true; } }
+  else if (tipT <= 0) { tipNow = TIPS.find(t => (tipsDone[t[0]] || 0) < (t[0] === 'item' ? 4 : 2) && t[1](p)); if (tipNow) { tipT = 0; el.innerHTML = tipNow[2](p); el.hidden = false; } else el.hidden = true; }
+}
 function updateRaceExtras(dt) {
   if (state === 'menu') return; const p = player;
   if (p.roll > 0) { const ks = Object.keys(ITEMS); showSlot(ks[Math.floor(p.roll * 14) % ks.length], true); } else showSlot(p.item || '', false);
-  put(lapEl, 'lap', PATH ? 'Lap ' + clamp(p.cp + 1, 1, LAPS) + '/' + LAPS : '');
+  updateTips(dt); put(lapEl, 'lap', PATH ? 'Lap ' + clamp(p.cp + 1, 1, LAPS) + '/' + LAPS : '');
   if ((mapSkip = (mapSkip + 1) % 2) === 0) drawMap();
   dustyEl.style.opacity = clamp(p.dusty * 1.2, 0, calm() ? 0.45 : 0.78).toFixed(2);
   const m = live.find(o => o.kind === 'missile' && o.tg === p && o.z > p.z - 2), d = m ? Math.max(0, m.z - p.z) : 0; warnEl.hidden = !m;
-  if (m) { put(warnEl, 'warn', 'Missile! ' + Math.round(d) + ' m'); warnBeep -= dt; if (warnBeep <= 0) { warnBeep = clamp(d / 160, 0.08, 0.5); tone(1250, 0.07, 'square', 0.07); } }
+  if (m) { put(warnEl, 'warn', 'Missile! ' + Math.round(d) + ' m'); if (!paused) warnBeep -= dt; if (warnBeep <= 0 && !paused) { warnBeep = clamp(d / 160, 0.08, 0.5); tone(1250, 0.07, 'square', 0.07); } }
 }
 const keyName = a => { const c = bindOf(a); return { Space: 'Space', ShiftLeft: 'Shift', ShiftRight: 'Shift', ControlLeft: 'Ctrl', ControlRight: 'Ctrl', AltLeft: 'Alt', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Enter: 'Enter' }[c] || c.replace(/^Key|^Digit/, ''); };
-function hintKeys() { const k = a => `<kbd>${keyName(a)}</kbd>`; $('keysHint').innerHTML = `${k('gas')} ${k('left')} ${k('brake')} ${k('right')} drive &nbsp; ${k('drift')} drift &nbsp; ${k('vac')} vacuum &nbsp; ${k('boost')} boost &nbsp; ${k('item')} power-up`; slotShown = null; $('dash').querySelector('.boostRow b').textContent = 'Ready: ' + keyName('boost'); }
+function hintKeys() { slotShown = null; $('dash').querySelector('.boostRow b').textContent = 'Ready: ' + keyName('boost'); }
 
 /* ---------- cups: three championships over the ten tracks ---------- */
 const CUPS = [{ name: 'Home Cup', ids: [5, 6, 9] }, { name: 'Turbo Cup', ids: [7, 8, 10] }, { name: 'Rally Cup', ids: [1, 2, 3, 4] }], CUP_POINTS = [10, 7, 5, 3, 1], CUP_BONUS = [300, 180, 100, 40, 20];
@@ -89,7 +105,7 @@ $('setRows').addEventListener('click', e => { const b = e.target.closest('[data-
 $('optTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; $('optTabs').querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); document.querySelectorAll('#options [data-page]').forEach(p => p.hidden = p.dataset.page !== b.dataset.tab); });
 $('keyRows').addEventListener('click', e => { const b = e.target.closest('[data-bind]'); if (!b) return; binding = b.dataset.bind; renderOptions(); });
 function setBind(e) {
-  e.preventDefault(); if (e.code !== 'Escape' && !['KeyP', 'Tab'].includes(e.code)) { const o = Object.keys(KEYS).find(a => a !== binding && bindOf(a) === e.code), old = bindOf(binding); save.keys = { ...save.keys, [binding]: e.code }; if (o) save.keys[o] = old; persist(); }   // a key already in use swaps places
+  e.preventDefault(); if (e.code !== 'Escape' && !/^(KeyP|Tab|Control|Alt|Meta)/.test(e.code)) { const o = Object.keys(KEYS).find(a => a !== binding && bindOf(a) === e.code), old = bindOf(binding); save.keys = { ...save.keys, [binding]: e.code }; if (o) save.keys[o] = old; persist(); }   // a key already in use swaps places
   const was = binding; binding = null; renderOptions(); document.querySelector(`[data-bind="${was}"]`).focus(); hintKeys();
 }
 

@@ -60,6 +60,8 @@ function makePath(L) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of bp) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } P.box = [x0, x1, z0, z1];
   return pathCache[L.id] = P;
 }
+// distance along the road between two spots, whichever lap they are on
+const gapZ = (a, b) => { const d = a - b; if (!PATH) return d; const n = PATH.n; return wrapN(d + n / 2, n) - n / 2; };
 function frameAt(z, P = PATH) {
   const s = wrapN(-z, P.n), i = Math.floor(s) % P.n, t = s - Math.floor(s), a = i * 12, b = (i + 1) % P.n * 12, D = P.D;
   for (let k = 0; k < 3; k++) { F.p[k] = D[a + k] + (D[b + k] - D[a + k]) * t; F.r[k] = D[a + 3 + k] + (D[b + 3 + k] - D[a + 3 + k]) * t; F.u[k] = D[a + 6 + k] + (D[b + 6 + k] - D[a + 6 + k]) * t; F.t[k] = D[a + 9 + k] + (D[b + 9 + k] - D[a + 9 + k]) * t; }

@@ -13,7 +13,7 @@ const PERSON = {
   sunset: { line: 0.95, wild: 0.6, pace: 0.995, push: 0.5, aim: 0.45, cut: 0.5, type: 'Smooth and patient' },
   mantis: { line: 0.7,  wild: 1.7, pace: 1.015, push: 0.9, aim: 0.85, cut: 0.8, type: 'Wild: loves a shortcut' }
 };
-const SKILL = { easy: 0.93, normal: 1, hard: 1.055 };
+const SKILL = { easy: 0.86, normal: 0.97, hard: 1.055 };
 /* One special talent per vehicle */
 const PERKS = {
   dave: 'Lucky: gets better power-ups', rosie: 'Big tank: balls give 25% more boost', dasz: 'Heavy: shoves everyone harder',
@@ -60,6 +60,13 @@ const bubbleMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: fals
 const bubbleGeo = new THREE.SphereGeometry(4.3, 28, 18), ringGeo = (() => { const g = new THREE.RingGeometry(0.86, 1, 64); g.rotateX(-Math.PI / 2); return g; })();
 
 /* ---------- the canisters you drive through ---------- */
+/* A quiet hand for the player: freed if stuck, and a little extra pace when far behind (not on hard) */
+function helpPlayer(r, inp, dt) {
+  if (state !== 'racing' || r.loop) return; const lead = racers.reduce((m, o) => Math.min(m, o.z), 0);
+  r.speedMul = save.skill === 'hard' ? 1 : 1 + clamp((r.z - lead - 70) / 1600, 0, 0.07);
+  if (r.farZ === undefined || r.z < r.farZ - 3) { r.farZ = r.z; r.idle = 0; } else if ((inp.throttle || inp.brake) && r.spin <= 0) r.idle = (r.idle || 0) + dt;
+  if (r.idle > 2.2) { r.idle = 0; r.farZ = r.z; r.ghost = 1.4; r.angle = roadAngle(r.z); r.vx = Math.cos(r.angle) * 14; r.vz = Math.sin(r.angle) * 14; if (PATH && Math.abs(r.x) <= 10) r.x *= 0.8; }   // no progress for two seconds: turned to face the road and let through
+}
 function addBoxRow(z, lats = [-7.5, -2.5, 2.5, 7.5]) { for (const lat of lats) boxes.push({ lat, z, off: 0, ph: lat }); }
 function buildBoxes() {
   const caps = new Kit(); for (const s of [-1, 1]) caps.cyl(0.95, 0.95, 0.26, 0xe8b02a, at(0, s * 1.05, 0), 18).cyl(0.62, 0.8, 0.22, 0x2b2e39, at(0, s * 1.26, 0, s < 0 ? Math.PI : 0), 18); for (let i = 0; i < 3; i++) { const a = i * 2.094; caps.beam([Math.cos(a) * 0.9, -1, Math.sin(a) * 0.9], [Math.cos(a) * 0.9, 1, Math.sin(a) * 0.9], 0.07, 0xe8b02a, 6); }
@@ -111,20 +118,21 @@ function applyZones(r, dt) {
   }
 }
 function zoneScore(r, opt, near, far) {
-  let s = 0; const z0 = lapZ(near), z1 = z0 - (near - far); for (const q of zones) if (q.z1 < z0 && q.z0 > z1 && opt > q.l0 - 1 && opt < q.l1 + 1 && !(q.on && !q.on(time + Math.max(0, z0 - 3 - q.z0) / Math.max(18, r.fwd)))) s += { boost: 14, slow: -14, slick: -12, belt: 3 * Math.sign(q.k), side: 0, zap: -60, lift: 2 }[q.type] || 0;
+  // ahead(z, len): is something this long within the stretch being looked at? Works across the lap line
+  let s = 0; const z0 = lapZ(near), span = near - far, ahead = (end, len) => { const d = PATH ? wrapN(z0 - end, PATH.n) : z0 - end; return d > 0 && d < span + len; }; for (const q of zones) if (ahead(q.z1, q.z0 - q.z1) && opt > q.l0 - 1 && opt < q.l1 + 1 && !(q.on && !q.on(time + Math.max(0, z0 - 3 - q.z0) / Math.max(18, r.fwd)))) s += { boost: 14, slow: -14, slick: -12, belt: 3 * Math.sign(q.k), side: 0, zap: -60, lift: 2 }[q.type] || 0;
   for (const o of live) if ((o.kind === 'trap' || o.kind === 'soap') && o.z < near && o.z > far && Math.abs(o.lat - opt) < 4) s -= 30;
-  if (!r.item) for (const b of boxes) if (b.off <= 0 && b.z < z0 && b.z > z1 && Math.abs(b.lat - opt) < 2.6) { s += 7; break; }
+  if (!r.item) for (const b of boxes) if (b.off <= 0 && ahead(b.z, 0) && Math.abs(b.lat - opt) < 2.6) { s += 7; break; }
   return s;
 }
 
 /* ---------- drifting: hold drift and steer into a bend; the longer it lasts, the bigger the boost when you let go ---------- */
-const DRIFT = [{ t: 0.75, boost: 0.55, c: '#58c7ff', say: 'Drift boost!' }, { t: 1.6, boost: 1, c: '#ffa62a', say: 'Super drift!' }, { t: 2.7, boost: 1.6, c: '#ff4fd0', say: 'Ultra drift!' }];
+const DRIFT = [{ t: 0.6, boost: 0.75, c: '#58c7ff', say: 'Drift boost!' }, { t: 1.15, boost: 1.25, c: '#ffa62a', say: 'Super drift!' }, { t: 1.8, boost: 1.9, c: '#ff4fd0', say: 'Ultra drift!' }];
 const driftLevel = r => r.driftT > DRIFT[2].t ? 2 : r.driftT > DRIFT[1].t ? 1 : r.driftT > DRIFT[0].t ? 0 : -1;
 function updateDrift(r, inp, fwd, air, dt) {
-  const want = (inp.drift || (inp.brake && inp.steer && fwd > 20)) && fwd > 15 && r.slip <= 0 && r.spin <= 0 && !(r.zap > 0);
+  const want = (inp.drift || (inp.brake && inp.steer && inp.throttle && fwd > 20)) && fwd > 15 && r.slip <= 0 && r.spin <= 0 && !(r.zap > 0);
   if (!r.drift) { if (want && inp.steer && !air) { r.drift = Math.sign(inp.steer); r.driftT = 0; r.driftL = -1; if (r === player) sweep(1600, 700, 0.25, 0.2, 2); } return; }
-  if (!want && !(air && inp.drift)) { const l = driftLevel(r); r.drift = 0; if (l >= 0 && r.spin <= 0 && r.slip <= 0) { const d = DRIFT[l]; r.turbo = Math.max(r.turbo, d.boost * (r.key === 'citrus' ? 1.25 : 1)); r.boost = Math.min(100, r.boost + 4 + l * 4); if (r === player) { toast(d.say, 0.9, d.c); addPoints('tricks', 2 + l * 3); whoosh(); } } return; }
-  if (air) return; r.driftT += dt * (inp.steer * r.drift > 0.3 ? 1 : inp.steer ? 0.55 : 0.8);
+  if (!want && !(air && inp.drift)) { const l = driftLevel(r); r.drift = 0; r.align = 0.32; if (l >= 0 && r.spin <= 0 && r.slip <= 0) { const d = DRIFT[l]; r.turbo = Math.max(r.turbo, d.boost * (r.key === 'citrus' ? 1.25 : 1)); r.boost = Math.min(100, r.boost + 4 + l * 4); if (r === player) { toast(d.say, 0.9, d.c); addPoints('tricks', 2 + l * 3); whoosh(); } } return; }
+  if (air || r.scrape > 0) return; r.driftT += dt * (inp.steer * r.drift > 0.3 ? 1 : inp.steer ? 0.55 : 0.8);
   const l = driftLevel(r); if (l > r.driftL) { r.driftL = l; if (r === player) tone(520 + l * 180, 0.12, 'triangle', 0.13, 760 + l * 240); }
   const fx = Math.cos(r.angle), fz = Math.sin(r.angle), s = Math.random() < 0.5 ? -1.6 : 1.6, bx = r.x - fx * 2.8 - fz * s, bz = r.z - fz * 2.8 + fx * s;
   if (Math.random() < 0.8) l >= 0 ? spawn(bx, r.y + 0.3, bz, random(-3, 3) - fx * 6, random(2, 6), random(-3, 3) - fz * 6, DRIFT[l].c, 0.35, 16, 0.42, 1) : dust(bx, r.y + 0.3, bz, random(-1, 1), random(0.5, 2), random(-1, 1), 0.9);
@@ -140,12 +148,12 @@ function updateDraft(dt) {
 
 /* ---------- using a power-up ---------- */
 const reachOf = r => r.def.vacR * (r.magnet > 0 ? 1.9 : 1);
-const nearTo = (a, b, d) => Math.hypot(a.x - b.x, a.z - b.z) < d;
+const nearTo = (a, b, d) => Math.hypot(a.x - b.x, gapZ(a.z, b.z)) < d;
 function popShield(r) { r.shield = 0; r.safe = Math.max(r.safe, 0.9); burst(r.x, r.y + 2, r.z, '#9fe8ff', 26, 10, 0.5, 4, 0.4, 1); if (r === player) { toast('Shield blocked it!', 1.1, '#9fe8ff'); tone(1400, 0.25, 'sine', 0.16, 500); shake = Math.max(shake, 0.3); } }
 /* A hit: spin, slow down, drop two balls, then a moment when nothing else can hit you */
 function hurt(v, what, by) {
   if (v.finished || v.mega > 0 || v.safe > 0 || v.loop) return false; if (v.shield > 0) { popShield(v); return false; }
-  v.spin = 0.85; v.vx *= 0.42; v.vz *= 0.42; v.safe = 2.6; v.drift = 0; v.turbo = 0; const n = Math.min(2, v.balls); v.balls -= n; for (let k = 0; k < n; k++) dropBall(v.x, v.z);
+  v.spin = 0.85; v.vx *= 0.42; v.vz *= 0.42; v.safe = 3.2; v.drift = 0; v.turbo = 0; const n = Math.min(2, v.balls); v.balls -= n; for (let k = 0; k < n; k++) dropBall(v.x, v.z);
   burst(v.x, v.y + 1.8, v.z, '#ffd9a0', 22, 11, 0.55, 14, 0.45, 0.8); for (let i = 0; i < 6; i++) dust(v.x, 1, v.z, random(-6, 6), random(1, 5), random(-6, 6), 1.3);
   if (v === player) { showMessage('HIT!<small>' + (by && by !== v ? by.def.name + '\u2019s ' + what.toLowerCase() : 'Watch out for ' + what) + '</small>', 1.1); crunch(); flashA = 0.3; shake = 1; }
   else if (by === player) { toast('Hit ' + v.def.name + '! +15', 1.1, '#ffcc33'); addPoints('smashes', 15); crunch(); }
@@ -174,7 +182,7 @@ function tickItems(r, dt) {
   if (r.zap > 0 && Math.random() < 0.6) spawn(r.x + random(-2, 2), r.y + random(0.5, 3), r.z + random(-3, 3), random(-3, 3), random(-3, 3), random(-3, 3), '#ffe04a', 0.2, 0, 0.28, 1);
   if (r.magnet > 0 && Math.random() < 0.5) { const a = random(0, 6.28), R = reachOf(r); spawn(r.x + Math.cos(a) * R, 1, r.z + Math.sin(a) * R, -Math.cos(a) * R * 1.8 + r.vx * 0.6, 0, -Math.sin(a) * R * 1.8 + r.vz, '#ff5fa0', 0.45, 0, 0.32, 1); }
   if (r.mega > 0 && Math.random() < 0.5) spawn(r.x + random(-3, 3), r.y + random(0, 4), r.z + random(-3, 3), 0, random(2, 6), 0, '#ffd75a', 0.5, 0, 0.4, 1);
-  if (r.soap > 0) { r.soap -= dt; r.soapT -= dt; if (r.soapT <= 0) { r.soapT = 0.28; const m = new THREE.Mesh(soapGeo, soapMat); m.receiveShadow = true; drop('soap', r, { mesh: m, z: r.z + 6, y: 0.06, life: 9, r: 2.7 }); } for (let i = 0; i < 2; i++) spawn(r.x + random(-2, 2), 0.8, r.z + 4, random(-3, 3), random(2, 5), random(1, 5), pick(['#ffffff', '#c8fff2', '#ffd9f0']), 0.9, 3, 0.5, 0.2, 0.3, 0.7); }
+  if (r.soap > 0) { r.soap -= dt; r.soapT -= dt; if (r.soapT <= 0) { r.soapT = 0.42; const m = new THREE.Mesh(soapGeo, soapMat); m.receiveShadow = true; drop('soap', r, { mesh: m, z: r.z + 6, y: 0.06, life: 5.5, r: 2.7 }); } for (let i = 0; i < 2; i++) spawn(r.x + random(-2, 2), 0.8, r.z + 4, random(-3, 3), random(2, 5), random(1, 5), pick(['#ffffff', '#c8fff2', '#ffd9f0']), 0.9, 3, 0.5, 0.2, 0.3, 0.7); }
   if (r.roll > 0) { const b = Math.floor(r.roll * 12); r.roll -= dt; if (r === player && Math.floor(r.roll * 12) !== b) tone(700 + (b % 4) * 90, 0.04, 'square', 0.04); if (r.roll <= 0) { r.roll = 0; r.item = rollItem(r); r.itemWait = random(0.8, 3.2) / (0.4 + (r.ai.aim || 0.5)); r.itemAge = 0; if (r === player) { toast(ITEMS[r.item].name, 1.1, ITEMS[r.item].c); tone(880, 0.16, 'triangle', 0.15, 1320); } } }
   if (!r.item && !(r.roll > 0) && r.y < 3.5) { const z = lapZ(r.z), x = latOf(r.x, r.z); for (const b of boxes) if (b.off <= 0 && Math.abs(b.z - z) < 2.6 && Math.abs(b.lat - x) < (r.magnet > 0 ? 6 : 2.9)) { b.off = 4.5; b.pop = 0; r.roll = 0.9; burst(r.x, 2.2, b.z - (lapZ(r.z) - r.z), '#ffe9a0', 14, 7, 0.45, 6, 0.4, 0.8); if (r === player) { tone(660, 0.1, 'square', 0.08); thud(0.2, 1800); } break; } }
   const bub = r.shield > 0; if (bub && !r.bubble) { r.bubble = new THREE.Mesh(bubbleGeo, bubbleMat); r.bubble.position.y = 1.7; r.bubble.userData.shared = true; r.m.group.add(r.bubble); } if (r.bubble) { r.bubble.visible = bub && (r.shield > 1.6 || Math.sin(time * 26) > -0.2); r.bubble.scale.setScalar(1 + Math.sin(time * 5) * 0.02); }
@@ -186,9 +194,9 @@ function updateItems(dt) {
   for (let i = live.length - 1; i >= 0; i--) {
     const o = live[i]; o.t += dt; let gone = false; const X = () => cx(o.z) + o.lat;
     if (o.kind === 'missile') {
-      o.z -= o.sp * dt; if (o.tg && !o.tg.finished && o.tg.z < o.z + 4) { const tl = latOf(o.tg.x, o.tg.z); o.lat += clamp((tl - o.lat) * 5, -15, 15) * dt; o.y = lerp(o.y, 1.6 + o.tg.y, Math.min(1, 5 * dt)); }
+      o.z -= o.sp * dt; if (o.tg && !o.tg.finished && o.tg.z < o.z + 4) { const tl = latOf(o.tg.x, o.tg.z); o.lat += clamp((tl - o.lat) * 6, -24, 24) * dt; o.y = lerp(o.y, 1.6 + o.tg.y, Math.min(1, 5 * dt)); }
       spawn(X(), o.y, o.z + 1.6, random(-1, 1), random(-0.5, 1), -o.sp * 0.3, pick(['#ffd75a', '#ff7a2a', '#d8d8e8']), 0.4, -1, 0.5, 0.6, 0.8);
-      for (const r of racers) if (!gone && r !== o.by && Math.abs(r.z - o.z) < 3.4 && Math.abs(latOf(r.x, r.z) - o.lat) < 2.9 && Math.abs(r.y + 1.6 - o.y) < 3) { hurt(r, 'Suction Missile', o.by); gone = true; }
+      for (const r of racers) if (!gone && r !== o.by && Math.abs(gapZ(r.z, o.z)) < 3.4 && Math.abs(latOf(r.x, r.z) - o.lat) < 2.9 && Math.abs(r.y + 1.6 - o.y) < 3) { hurt(r, 'Suction Missile', o.by); gone = true; }
       for (const b of obstacles) if (!gone && !b.gone && Math.abs(b.z - o.z) < 2 && Math.abs(b.lat - o.lat) < b.hx && o.y < b.h) gone = true;
       if (Math.abs(o.lat) > 11 && !(PATH && PATH.branches.length)) gone = true; if (o.t > 4.5) gone = true;
       if (gone) { burst(X(), o.y, o.z, '#ffb36a', 24, 12, 0.5, 8, 0.6, 0.9); if (nearTo({ x: X(), z: o.z }, player, 70)) thud(0.5, 700); }
@@ -196,7 +204,7 @@ function updateItems(dt) {
       o.vy -= 30 * dt; o.y += o.vy * dt; o.z += o.vz * dt; if (o.y < 0.6) { gone = true; const c = drop('cloud', o.by, { lat: o.lat, z: o.z, y: 0, life: 6, r: 10 }); c.t = 0; if (nearTo({ x: X(), z: o.z }, player, 90)) { thud(0.5, 350); sweep(900, 200, 0.8, 0.35); } for (let j = 0; j < 26; j++) spawn(X(), 1, o.z, random(-14, 14), random(1, 8), random(-14, 14), pick(['#c99b68', '#b78552', '#dcb588']), 1.6, 1, 2.6, 0, 2.4, 0.75); }
     } else if (o.kind === 'cloud') {
       if (Math.random() < 0.75) spawn(X() + random(-8, 8), random(0.5, 4), o.z + random(-8, 8), random(-2, 2), random(0, 1.5), random(-2, 2), pick(['#c99b68', '#b78552', '#dcb588']), 1.4, 0, 3, 0, 1.2, 0.6);
-      for (const r of racers) if (r !== o.by && Math.abs(r.z - o.z) < o.r && Math.abs(latOf(r.x, r.z) - o.lat) < o.r && !(r.shield > 0) && !(r.mega > 0)) r.dusty = Math.max(r.dusty, 1.1);
+      for (const r of racers) if (r !== o.by && Math.abs(gapZ(r.z, o.z)) < o.r && Math.abs(latOf(r.x, r.z) - o.lat) < o.r && !(r.shield > 0) && !(r.mega > 0)) r.dusty = Math.max(r.dusty, 1.1);
       gone = o.t > o.life;
     } else if (o.kind === 'ring') {
       if (!o.mesh) { o.mesh = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: lin(o.c), transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide })); itemGroup.add(o.mesh); o.done = new Set([o.by]); }
@@ -204,7 +212,7 @@ function updateItems(dt) {
       if (Math.random() < 0.9) { const a = random(0, 6.28); spawn(o.by.x + Math.cos(a) * R, 1.2, o.by.z + Math.sin(a) * R, 0, 3, 0, o.c, 0.3, 0, 0.5, 1); }
       gone = o.t > o.life;
     } else {   // trap or soap on the road
-      for (const r of racers) if (!gone && (r !== o.by || o.t > 1.2) && r.y < 1 && Math.abs(r.z - o.z) < o.r + 0.8 && Math.abs(latOf(r.x, r.z) - o.lat) < o.r) { if (o.kind === 'trap') { if (r.mega > 0) burst(X(), 1, o.z, '#b0a890', 16, 9, 0.5, 18); else hurt(r, 'Trash Trap', o.by); gone = true; } else if (r.slip <= 0 && !(r.mega > 0) && !(r.safe > 0) && !(r.slickCd > 0)) { if (r.shield > 0) popShield(r); else { r.slip = r.key === 'sunset' ? 0.5 : 1; r.slickCd = 2.4; r.vx *= 0.9; r.vz *= 0.9; if (r === player) { toast('Soap! Slippery!', 1, '#9ff5e2'); tone(300, 0.35, 'sine', 0.13, 120); } else if (o.by === player) addPoints('smashes', 5); } } }
+      for (const r of racers) if (!gone && (r !== o.by || o.t > 1.2) && r.y < 1 && Math.abs(gapZ(r.z, o.z)) < o.r + 0.8 && Math.abs(latOf(r.x, r.z) - o.lat) < o.r) { if (o.kind === 'trap') { if (r.mega > 0) burst(X(), 1, o.z, '#b0a890', 16, 9, 0.5, 18); else hurt(r, 'Trash Trap', o.by); gone = true; } else if (r.slip <= 0 && !(r.mega > 0) && !(r.safe > 0) && !(r.slickCd > 0)) { if (r.shield > 0) popShield(r); else { r.slip = r.key === 'sunset' ? 0.5 : 1; r.slickCd = 2.4; r.vx *= 0.9; r.vz *= 0.9; if (r === player) { toast('Soap! Slippery!', 1, '#9ff5e2'); tone(300, 0.35, 'sine', 0.13, 120); } else if (o.by === player) addPoints('smashes', 5); } } }
       if (o.t > o.life) gone = true;
     }
     if (o.mesh) {   // put the model in the world

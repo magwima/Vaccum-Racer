@@ -12,11 +12,12 @@ function itemMatrix(o, out) {
   return out.multiplyMatrices(_w3, at(0, 0, 0, o.rx || 0, o.ry || 0, o.rz || 0, a ? s[0] : s, a ? s[1] : s, a ? s[2] : s));
 }
 function placeWorld(geo, items, { material, shadow, receive }) {
+  if (tier < 2 && !shadow && material !== glowMat && items.length > 60) items = items.filter((_, i) => i % 2);   // thinner grass and pebbles on lighter graphics settings
   if (!items.length) return; const groups = new Map(), rad = geo.boundingSphere ? geo.boundingSphere.radius + geo.boundingSphere.center.length() : 5;
   for (const o of items) { itemMatrix(o, _w2); const m = _w2.clone(), k = Math.floor(m.elements[12] / 95) + ',' + Math.floor(m.elements[14] / 95); if (!groups.has(k)) groups.set(k, []); groups.get(k).push([m, o]); }
   for (const list of groups.values()) {
     const im = new THREE.InstancedMesh(geo, material, list.length), c = new THREE.Vector3(); let r = 0;
-    list.forEach(([m, o], i) => { im.setMatrixAt(i, m); im.setColorAt(i, lin(o.c === undefined ? 0xffffff : o.c)); c.add(_w1.setFromMatrixPosition(m)); }); c.multiplyScalar(1 / list.length);
+    list.forEach(([m, o], i) => { (o.im = o.im || []).push([im, i]); im.setMatrixAt(i, m); im.setColorAt(i, lin(o.c === undefined ? 0xffffff : o.c)); c.add(_w1.setFromMatrixPosition(m)); }); c.multiplyScalar(1 / list.length);
     list.forEach(([m, o]) => { const s = o.s === undefined ? 1 : Array.isArray(o.s) ? Math.max(...o.s) : o.s; r = Math.max(r, _w1.setFromMatrixPosition(m).distanceTo(c) + rad * s); });
     im.receiveShadow = receive; im.castShadow = shadow; world.add(im); chunks.push({ m: im, c, rad: r, shadow });
   }
@@ -94,7 +95,8 @@ const ball = (r, a = 16, b = 11) => new THREE.SphereGeometry(r, a, b);
 const laps = f => { for (let i = 0; i < LAPS; i++) f(-LAP * i, i); };
 let kinds = {};
 // a solid obstacle. Its look comes from L.props[kind]: [hx, hz, height, build(kit, glow)]
-function ob(kind, s, lat) { const p = L.props[kind]; (kinds[kind] = kinds[kind] || []).push({ x: lat, z: -s, ry: random(-0.12, 0.12) }); laps(o => obstacles.push({ lat, z: -s + o, hx: p[0], hz: p[1], h: p[2] })); }
+// (about a third are left out at random, so no two races are quite the same)
+function ob(kind, s, lat) { const p = L.props[kind], it = { x: lat, z: -s, ry: random(-0.12, 0.12) }; if (Math.random() < 0.3) return; (kinds[kind] = kinds[kind] || []).push(it); laps(o => obstacles.push({ it, lat, z: -s + o, hx: p[0], hz: p[1], h: p[2] })); }
 function ramp(s, lat, hw = 3.5, len = 9, h = 1.9) { stamp('ramp', lat, -s, { ry: 0, s: [hw / 3.5, h / 1.9, len / 9] }); laps(o => ramps.push({ lat, z0: -s + o, len, h, hw })); }
 function trail(s, a, b = a, n = 7, gold = false, y = 1.4) { laps(o => { const g = gold || Math.random() < L.gold; for (let i = 0; i < n; i++) { const t = i / Math.max(1, n - 1), z = -s - i * 4 + o; if (z < FINISH_Z + 6) continue; addBall(lerp(a, b, t * t * (3 - 2 * t)), z, y, g && i === n >> 1); } }); }
 function arc(s, lat, n = 7, top = 3.4) { laps(o => { for (let i = 0; i < n; i++) addBall(lat, -s - i * 4 + o, 2.4 + Math.sin(i / (n - 1) * Math.PI) * top, i === n >> 1); }); }

@@ -93,7 +93,7 @@
   #boostFill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#e4572a,#f0a02a 60%,#ffd75a)}
   #boostBar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),var(--deep) calc(20% - 2px) 20%)}
   #dash.ready #boostBar{box-shadow:0 0 0 2px var(--gold)}
-  #keysHint{position:fixed;bottom:calc(16px + var(--b));right:calc(16px + var(--r));padding:9px 16px;font-size:15px;font-weight:800;white-space:nowrap}
+  #keysHint{position:fixed;bottom:calc(132px + var(--b));left:50%;transform:translateX(-50%);padding:9px 16px;font-size:15px;font-weight:800;white-space:nowrap}
   kbd{font:900 13px var(--ui);background:#e9e0ca;color:var(--ink);border-radius:5px;padding:1px 7px;border-bottom:2px solid #9b917c}
 
   #callouts{position:fixed;top:25%;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none}
@@ -121,7 +121,6 @@
   /* ---------- Touch controls ---------- */
   #touch{display:none}
   body.touch #touch{display:block}
-  body.touch #keysHint{display:none}
   .tbtn{position:fixed;bottom:calc(18px + var(--b));width:80px;height:80px;border-radius:50%;border:0;background:rgba(255,243,214,.86);color:var(--ink);font-size:14px;font-weight:900;display:grid;place-items:center;pointer-events:auto;touch-action:none;box-shadow:0 4px 0 rgba(10,14,28,.55)}
   .tbtn svg.i{width:34px;height:34px;stroke-width:3.4}
   .tbtn.held{transform:translateY(3px);box-shadow:0 1px 0 rgba(10,14,28,.55);background:#fff}
@@ -435,7 +434,9 @@ function formatTime(t) { const m = Math.floor(t / 60); return m + ':' + (t % 60)
 /* ---------- 2. SAVED PROGRESS ---------- */
 const SAVE_KEY = 'vacuumRacer-v2';
 let save = { unlocked: 1, best: {}, truck: 'dave', level: 1, muted: false, gfx: 'auto', motion: '', points: 0, up: {} };   // gfx, motion, points and up (upgrades) were added later; older saves keep working
-try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { if (s.points === undefined) save.points = Object.values(s.best || {}).reduce((n, b) => n + (b.stars || 0) * 50, 0); save = Object.assign(save, s); } } catch (e) {}   // stars won before points existed are paid out once
+try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s) Object.assign(save, { level: 5, skill: 'easy', help: true });   // first time: the first circuit, easy rivals, steering help
+  if (s) { for (const k in s.best || {}) if (s.best[k].time < 12) delete s.best[k].time;   // impossible times from an old collision bug
+    if (s.points === undefined) save.points = Object.values(s.best || {}).reduce((n, b) => n + (b.stars || 0) * 50, 0); save = Object.assign(save, s); } } catch (e) {}   // stars won before points existed are paid out once
 try { // keep the best time from the old prototype
   const old = parseFloat(localStorage.getItem('vacuumRacerBest'));
   if (!isNaN(old) && !save.best[1]) save.best[1] = { time: old, balls: 0, stars: 0 };
@@ -480,21 +481,21 @@ function tuned(k, ups = upsOf(k)) {   // a vehicle's numbers with its upgrades a
 const LEVELS = [
   { id: 1, dust: '#e6b27c', name: 'Dusty Dunes', sub: 'Sunset desert · gentle bends', length: 1200,
     curve: [[9, 1 / 55, 0], [3, 1 / 20, 1.3]], gap: [46, 60], rampEvery: 5, oil: 0, mover: null, moverEvery: 0,
-    aiSkill: 0.86, aiMistake: 0.22, gold: 0.25, twoBlock: 0.45, ballStar: 0.5,
+    aiSkill: 0.86, aiMistake: 0.22, gold: 0.25, twoBlock: 0.45, ballStar: 0.24,
     sky: [[0, '#4f74c9'], [0.24, '#8f93d6'], [0.38, '#f0a88f'], [0.5, '#ffdfa6'], [1, '#ffdfa6']], fog: 0xf6c795, fogNear: 85, fogFar: 430, ground: '#d9964f', ground2: '#c07a3c', shoulder: '#cf9455', road: '#565058', lines: '#fff3d6',
     rocks: [0xa8492a, 0xc4622f, 0xd98245, 0xeba862], land: 7, horizon: 'mesa', ridges: ['#c79ab4', '#c98a8a', '#cf7f5c'], clouds: ['#ffe6cf', '#f2b4a8', 0.85],
     orb: { at: [-150, 88, -640], r: 30, color: 0xfff6d8, glow: 420, halo: 'rgba(255,214,140,.85)' }, night: false, accent: 0xf0a62a,
     hemi: [0xb9c8f5, 0xb06a3c, 0.62], sun: [0xffdca8, 1.42], edge: [0xe8622a, 0xfff3d6], crate: 0xb5763c },
   { id: 2, dust: '#cf8f74', name: 'Canyon Twist', sub: 'Dusk canyon · tight bends, oil and boulders', length: 1500,
     curve: [[18, 1 / 50, 0.4], [5, 1 / 19, 2]], gap: [40, 54], rampEvery: 3, oil: 0.45, mover: 'boulder', moverEvery: 4,
-    aiSkill: 0.91, aiMistake: 0.12, gold: 0.3, twoBlock: 0.6, ballStar: 0.45,
+    aiSkill: 0.91, aiMistake: 0.12, gold: 0.3, twoBlock: 0.6, ballStar: 0.22,
     sky: [[0, '#2d2358'], [0.26, '#6a3f86'], [0.4, '#d8627a'], [0.5, '#ffac6e'], [1, '#ffac6e']], fog: 0xc9727a, fogNear: 70, fogFar: 380, ground: '#a9603f', ground2: '#83493c', shoulder: '#a8694c', road: '#4b4048', lines: '#fff0d2',
     rocks: [0x7d3a38, 0xa0523c, 0xb96d4a, 0xdc9f70], land: 3, horizon: 'mesa', ridges: ['#a5577f', '#93456a', '#7b3550'], clouds: ['#ff9f8a', '#b0588a', 0.7],
     orb: { at: [70, 62, -650], r: 40, color: 0xffe0a8, glow: 480, halo: 'rgba(255,150,90,.85)' }, night: false, accent: 0xf3b14a,
     hemi: [0xb3a0f0, 0x7a4468, 0.85], sun: [0xffc090, 1.25], edge: [0xfff0d2, 0xb5402c], crate: 0xa0643a },
   { id: 3, dust: '#6e688e', name: 'Scrapyard Night', sub: 'Neon night · sliding gates, big jumps, fast rivals', length: 1800,
     curve: [[15, 1 / 42, 1], [5, 1 / 17, 0.2]], gap: [36, 48], rampEvery: 3, oil: 0.5, mover: 'gate', moverEvery: 3,
-    aiSkill: 0.96, aiMistake: 0.05, gold: 0.35, twoBlock: 0.75, ballStar: 0.4,
+    aiSkill: 0.96, aiMistake: 0.05, gold: 0.35, twoBlock: 0.75, ballStar: 0.2,
     sky: [[0, '#04061a'], [0.28, '#12123a'], [0.43, '#3a2168'], [0.5, '#7a2f7e'], [1, '#7a2f7e']], fog: 0x2a1c4c, fogNear: 60, fogFar: 330, ground: '#2b2a3c', ground2: '#1e1f30', shoulder: '#33304a', road: '#2c2b3a', lines: '#6ff5ea',
     rocks: [0x35324a, 0x453f5c, 0x544a68, 0x655a78], land: 2, horizon: 'city', ridges: ['#3b2766', '#291c4e', '#1a1436'], clouds: null, neon: [0x27e0d4, 0xff3fa4],
     orb: { at: [-190, 205, -600], r: 24, color: 0xf3f0ff, glow: 260, halo: 'rgba(150,140,255,.5)' }, night: true, accent: 0xe8a02a,
@@ -502,7 +503,7 @@ const LEVELS = [
   // Stunt Peaks: a patchwork plank road on wooden stilts high above a snowy valley, with loop-the-loops
   { id: 4, dust: '#ffffff', name: 'Stunt Peaks', sub: 'Snowy peaks · plank road on stilts, loop-the-loops', length: 1700,
     curve: [[10, 1 / 64, 0.3], [3, 1 / 26, 1.1]], gap: [44, 58], rampEvery: 4, oil: 0, mover: null, moverEvery: 0,
-    aiSkill: 0.98, aiMistake: 0.08, gold: 0.35, twoBlock: 0.55, ballStar: 0.45,
+    aiSkill: 0.98, aiMistake: 0.08, gold: 0.35, twoBlock: 0.55, ballStar: 0.22,
     sky: [[0, '#2f6fc4'], [0.27, '#6fa8e0'], [0.43, '#bfdcf0'], [0.5, '#eef5f8'], [1, '#eef5f8']], fog: 0xd9e8f2, fogNear: 110, fogFar: 520, ground: '#eef4f9', ground2: '#cfdfee', shoulder: '#b8743f', road: '#b8743f', lines: '#fff8ea',
     rocks: [0x5a7090, 0x6d84a4, 0x7f95b3], horizon: 'peaks', ridges: ['#b9cfe4', '#9fbad6', '#88a6c8'], clouds: ['#ffffff', '#d3e2f0', 0.9],
     orb: { at: [170, 150, -620], r: 26, color: 0xffffff, glow: 360, halo: 'rgba(255,250,225,.8)' }, night: false, accent: 0xd8342c,
@@ -721,7 +722,7 @@ function place(geo, items, { material = kitMat, shadow = true, receive = true } 
     const im = new THREE.InstancedMesh(geo, material, list.length); let z0 = -1e9, z1 = 1e9;
     list.forEach((o, i) => {
       const s = o.s === undefined ? 1 : o.s, arr = Array.isArray(s);
-      im.setMatrixAt(i, at(o.x, o.y || 0, o.z, o.rx || 0, o.ry || 0, o.rz || 0, arr ? s[0] : s, arr ? s[1] : s, arr ? s[2] : s));
+      (o.im = o.im || []).push([im, i]); im.setMatrixAt(i, at(o.x, o.y || 0, o.z, o.rx || 0, o.ry || 0, o.rz || 0, arr ? s[0] : s, arr ? s[1] : s, arr ? s[2] : s));
       im.setColorAt(i, lin(o.c === undefined ? 0xffffff : o.c));   // always set: r128 needs every copy that shares a material to agree
       const r = rad * (arr ? Math.max(...s) : s); z0 = Math.max(z0, o.z + r); z1 = Math.min(z1, o.z - r);
     });
@@ -1258,10 +1259,10 @@ function setStartBoard(n) {
 }
 
 /* Obstacles, hazards and ball trails. Sizes used for bumping into things (hx, hz, h) are separate from the artwork. */
-const stamp = (kind, lat, z, o = {}) => (stamps[kind] = stamps[kind] || []).push({ x: cx(z) + lat, z, ry: rotY(z), ...o });
-function addCrate(lat, z) { stamp('crate', lat, z); obstacles.push({ lat, z, hx: 2, hz: 1.5, h: 3 }); }
-function addBarrier(lat, z) { stamp('barrier', lat, z); obstacles.push({ lat, z, hx: 3.5, hz: 0.6, h: 1.6 }); }
-function addTyres(lat, z) { stamp('tyres', lat, z); obstacles.push({ lat, z, hx: 2.2, hz: 1.6, h: 2.2 }); }
+const stamp = (kind, lat, z, o = {}) => { const it = { x: cx(z) + lat, z, ry: rotY(z), ...o }; (stamps[kind] = stamps[kind] || []).push(it); return it; };
+function addCrate(lat, z) { obstacles.push({ it: stamp('crate', lat, z), lat, z, hx: 2, hz: 1.5, h: 3 }); }
+function addBarrier(lat, z) { obstacles.push({ it: stamp('barrier', lat, z), lat, z, hx: 3.5, hz: 0.6, h: 1.6 }); }
+function addTyres(lat, z) { obstacles.push({ it: stamp('tyres', lat, z), lat, z, hx: 2.2, hz: 1.6, h: 2.2 }); }
 function addRamp(lat, z0, len = 9, h = 1.9, hw = 3.5) { stamp('ramp', lat, z0, { s: [hw / 3.5, h / 1.9, len / 9] }); ramps.push({ lat, z0, len, h, hw }); }
 function addOil(lat, z) { stamp('oil', lat, z, { y: 0.03, rx: -Math.PI / 2, ry: 0, s: [1, random(1.2, 1.7), 1] }); oils.push({ lat, z, r: 3.4 }); }
 function stampCourse() {
@@ -1755,10 +1756,10 @@ window.addEventListener('keydown', e => {
   const driving = state !== 'menu' && state !== 'results' && !paused;   // in menus the keys work the buttons as usual
   if (driving && e.code === bindOf('item')) e.preventDefault();
   if (driving && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-  if ((e.code === 'KeyP' || e.code === 'Escape') && (state === 'racing' || state === 'countdown')) togglePause();
+  if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat && (state === 'racing' || state === 'countdown')) togglePause();
   const own = Object.values(save.keys || {}).includes(e.code);
   if (e.code === 'KeyM' && !own) setMuted(!save.muted);
-  if (e.code === 'KeyR' && !own && (state === 'racing' || state === 'countdown')) startRace();
+  if (e.code === 'KeyR' && !own && !e.repeat && !paused && (state === 'racing' || state === 'countdown')) { togglePause(); if (!cup) $('restartBtn').focus(); }   // R asks first: it is next to E
   if (state === 'menu' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { const k = Object.keys(TRUCKS), n = k.length; pickTruck(k[(k.indexOf(save.truck) + (e.code === 'ArrowRight' ? 1 : n - 1)) % n]); }
   if (e.code === 'Enter' && state === 'menu' && !document.activeElement.closest('button,summary')) startRace();
 });
@@ -1768,8 +1769,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sta
 
 function holdButton(id, key) {
   const b = $(id);
-  const on = e => { e.preventDefault(); audioInit(); touchHeld[key] = true; b.classList.add('held'); try { b.setPointerCapture(e.pointerId); } catch (_) {} };
-  const off = () => { touchHeld[key] = false; b.classList.remove('held'); };
+  const ids = new Set(), on = e => { e.preventDefault(); audioInit(); ids.add(e.pointerId); touchHeld[key] = true; b.classList.add('held'); try { b.setPointerCapture(e.pointerId); } catch (_) {} };
+  const off = e => { ids.delete(e.pointerId); if (ids.size) return; touchHeld[key] = false; b.classList.remove('held'); };
   b.addEventListener('pointerdown', on);
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, off));
 }
@@ -1829,7 +1830,7 @@ function updateRacer(r, inp, dt) {
   let maxS = st.maxSpeed * r.speedMul * r.slow * (1 + 0.08 * r.draft);
   r.vacuum = inp.vacuum && !(r.zap > 0);
   if (r.vacuum) maxS *= 0.72;
-  if (r.zap > 0) maxS *= 0.62; if (r.dusty > 0) maxS *= 0.84; if (r.mega > 0) maxS *= 1.07; if (r.drift) maxS *= 0.97;
+  if (r.zap > 0) maxS *= 0.62; if (r.dusty > 0) maxS *= 0.84; if (r.mega > 0) maxS *= 1.22; if (r.drift && !(r.scrape > 0)) maxS *= 1.06; 
   r.boosting = inp.boost && r.boost > 2 && !r.finished;
   if (r.boosting) { r.boost = Math.max(0, r.boost - 38 * dt); maxS *= r.turbo > 0 ? 1.46 : 1.38; } else if (r.turbo > 0) maxS *= 1.34;
   r.turbo = Math.max(0, r.turbo - dt);
@@ -1843,17 +1844,18 @@ function updateRacer(r, inp, dt) {
   if (fwd > maxS) fwd += (maxS - fwd) * Math.min(1, 3 * dt);
   if (fwd < -MAX_REVERSE) fwd = -MAX_REVERSE;
   if (!inp.throttle && !inp.brake && !air) fwd *= Math.max(0, 1 - 0.6 * dt);
-  const grip = r.slip > 0 ? 0.9 : air ? (st.hover ? 1.2 : 0.4) : st.grip * (r.drift ? 0.62 : 1);
+  const grip = r.slip > 0 ? 0.9 : air ? (st.hover ? 1.2 : 0.4) : st.grip * (r.drift ? 0.74 : 1);
   side *= Math.max(0, 1 - grip * dt);
   r.vx = fx * fwd + rx * side; r.vz = fz * fwd + rz * side; r.fwd = fwd;
 
   const ra = roadAngle(r.z);
   const turnFactor = clamp(fwd / 10, -1, 1) * (air ? (st.hover ? 0.7 : 0.35) : 1);   // hover cars can still steer in the air
-  const steerNow = r.drift ? r.drift * (0.92 + 0.5 * inp.steer * r.drift) : inp.steer;
+  const steerNow = r.drift ? r.drift * (0.5 + 0.55 * inp.steer * r.drift) : inp.steer;
   r.angle += steerNow * st.turn * turnFactor * dt;
   if (r.slip > 0) { r.slip -= dt; r.angle += Math.sin(time * 11 + r.ai.wobble) * 1.4 * dt; }
   if (r.spin > 0) { r.spin -= dt; r.angle += Math.sin(time * 20) * 2.2 * dt; }
   r.angle = clamp(r.angle, ra - 1.1, ra + 1.1);
+  if (r.align > 0) { r.align -= dt; r.angle += (ra - r.angle) * Math.min(1, 6 * dt); }   // coming out of a drift, the nose swings back in line
   if (inp.steer === 0 && !air && r.slip <= 0) r.angle += (ra - r.angle) * Math.min(1, 1.6 * dt);
 
   if (PATH) {   // the road turns underneath: the inside of a bend is the shorter way round
@@ -1865,23 +1867,25 @@ function updateRacer(r, inp, dt) {
 
   // Into a loop? Anyone crossing the loop's foot on the ground gets carried round (with a bit of help if slow)
   if (L.loops && r.y < 1) for (const z0 of L.loops) if (zBefore > z0 && r.z <= z0) {
-    r.loop = { z0, th: 0, speed: Math.max(fwd, 30) };
+    r.m.model.visible = true; r.loop = { z0, th: 0, speed: Math.max(fwd, 30) };
     r.x = loopPoint(z0, 0).x; r.z = z0;
     return 0;
   }
 
   // Road edges: slide along the barrier, lose a bit of speed
-  const lat = latOf(r.x, r.z), [loLat, hiLat] = latBounds(r.z, r.x);
+  const lat = latOf(r.x, r.z), [loLat, hiLat] = latBounds(r.z, r.edgeX === undefined ? r.x : r.edgeX);   // judged from where they were, so a wall can't be skipped
   if (lat > hiLat || lat < loLat) {
     const sgn = lat > hiLat ? 1 : -1, limit = sgn > 0 ? hiLat : -loLat;
     r.x = cx(r.z) + sgn * limit;
     const s = slope(r.z), n = Math.hypot(1, s), nx = 1 / n, nz = -s / n;
     const into = (r.vx * nx + r.vz * nz) * sgn;
-    if (into > 0) { r.vx -= nx * sgn * into * 1.3; r.vz -= nz * sgn * into * 1.3; r.vx *= 0.985; r.vz *= 0.985; }
-    r.angle += (ra - r.angle) * 0.25;
+    if (into > 0) { r.vx -= nx * sgn * into * 1.3; r.vz -= nz * sgn * into * 1.3; const drag = Math.pow(0.985, dt * 60); r.vx *= drag; r.vz *= drag; }
+    r.angle += (ra - r.angle) * (1 - Math.pow(0.75, dt * 60)); r.scrape = 0.15;
     if (st.hover) r.bobV += sgn * random(-0.6, 0.6);
     if (Math.abs(fwd) > 12 && Math.random() < 0.5) spawn(r.x + sgn * 1.7, 0.8, r.z, random(-2, 2), random(2, 6), random(-2, 6), '#ffc04a', 0.4, 14, 0.3, 1);
   }
+
+  r.edgeX = r.x; if (r.scrape > 0) r.scrape -= dt;
 
   // Ramps and flying
   const ramp = rampUnder(r);
@@ -1935,13 +1939,15 @@ function updateRacer(r, inp, dt) {
   return inp.steer;
 }
 
+/* A block broken by Mega Vacuum stays broken, on every lap */
+function smashBlock(o) { for (const q of obstacles) if (q === o || (o.it && q.it === o.it)) q.gone = true; if (o.it && o.it.im) for (const [im, i] of o.it.im) { im.setMatrixAt(i, _m.makeScale(0, 0, 0)); im.instanceMatrix.needsUpdate = true; } }
 /* Collisions with crates, barriers and moving hazards (worked out in "road space") */
 function collideStatic(r) {
   if (r.ghost > 0) return;
   const RAD = r.def.rad || TRUCK_RADIUS, fx = Math.cos(r.angle), fz = Math.sin(r.angle);
   const cxw = r.x + fx * 1.4, czw = r.z + fz * 1.4;
   const cl = latOf(cxw, czw);
-  const hit = (nx, nz, d) => {
+  const hit = (nx, nz, d, o) => {
     if (d < 0.0001) { nx = 0; nz = 1; } else { nx /= d; nz /= d; }
     const push = RAD - d;
     r.x += nx * push; r.z += nz * push;
@@ -1950,7 +1956,8 @@ function collideStatic(r) {
       r.vx -= into * nx * 1.3; r.vz -= into * nz * 1.3;
       if (-into > 6 && r.bonkCd <= 0) {
         if (r.def.hover) r.bobV += 3;
-        r.vx *= 0.35; r.vz *= 0.35; r.bonkCd = 0.5;
+        r.vx *= 0.6; r.vz *= 0.6; r.bonkCd = 0.5;
+        if (o) { const [lo, hi] = latBounds(r.z, r.x), R = hi - (o.lat + o.hx), Lf = o.lat - o.hx - lo, s = R > 2.5 && (cl >= o.lat || Lf < 2.5) ? 1 : -1, a = roadAngle(r.z); r.vx -= Math.sin(a) * s * 8; r.vz += Math.cos(a) * s * 8; r.angle += s * 0.3; }   // bounce off towards the open side
         burst(cxw, 1.5, czw, '#ffc04a', 14, 8, 0.45, 18, 0.32, 1); for (let k = 0; k < 5; k++) dust(cxw, 1, czw, random(-4, 4), random(1, 3), random(-4, 4), 1.1);
         if (r === player) { shake = 1; showMessage('BONK!', 0.6); thud(0.6, 400); r.combo = 0; }
       }
@@ -1961,13 +1968,13 @@ function collideStatic(r) {
     if (r.y > o.h - 0.4 || o.gone) continue;              // flying over it
     const px = clamp(cl, o.lat - o.hx, o.lat + o.hx), pz = clamp(czw, o.z - o.hz, o.z + o.hz);
     const nx = cl - px, nz = czw - pz, d = Math.hypot(nx, nz);
-    if (d < RAD) { if (r.mega > 0 && !PATH) { o.gone = true; burst(cxw, 2, czw, '#ffd9a0', 24, 12, 0.6, 18, 0.5, 0.4); continue; } hit(nx, nz, d); }
+    if (d < RAD) { if (r.mega > 0) { smashBlock(o); burst(cxw, 2, czw, '#ffd9a0', 24, 12, 0.6, 18, 0.5, 0.4); if (r === player) { crunch(); shake = Math.max(shake, 0.4); } continue; } hit(nx, nz, d, o); }
   }
   for (const m of movers) {
     if (m.off || Math.abs(m.z - czw) > 10 || r.y > (m.h || 2.2)) continue;
     if (m.type === 'boulder') {
       const nx = cl - m.lat, nz = czw - m.z, d = Math.hypot(nx, nz);
-      if (d < RAD + m.r) { const k = d - (RAD + m.r) + RAD; hit(nx, nz, Math.max(0.0001, k)); }
+      if (d < RAD + m.r) { const k = Math.max(0.0001, d - m.r), q = k / Math.max(d, 0.0001); hit(nx * q, nz * q, k); }   // hit() wants a vector as long as the distance it is given
     } else {
       const px = clamp(cl, m.lat - m.hx, m.lat + m.hx), pz = clamp(czw, m.z - m.hz, m.z + m.hz);
       const nx = cl - px, nz = czw - pz, d = Math.hypot(nx, nz);
@@ -1981,7 +1988,7 @@ function collideRacers() {
   for (let i = 0; i < racers.length; i++) for (let j = i + 1; j < racers.length; j++) {
     const a = racers[i], b = racers[j];
     if (Math.abs(a.y - b.y) > 2) continue;
-    let nx = b.x - a.x, nz = b.z - a.z; const d = Math.hypot(nx, nz), R = (a.def.rad || TRUCK_RADIUS) + (b.def.rad || TRUCK_RADIUS) - 0.6;
+    let nx = b.x - a.x, nz = gapZ(b.z, a.z); const d = Math.hypot(nx, nz), R = (a.def.rad || TRUCK_RADIUS) + (b.def.rad || TRUCK_RADIUS) - 0.6;
     if (d >= R || d < 0.001) continue;
     nx /= d; nz /= d;
     const ma = (a.def.mass || 1) * (a.mega > 0 ? 4 : 1), mb = (b.def.mass || 1) * (b.mega > 0 ? 4 : 1), ka = mb / (ma + mb), kb = ma / (ma + mb), push = R - d;   // the lighter one gets moved more
@@ -2109,7 +2116,7 @@ function aiInput(r, dt) {
   const steer = clamp((desired - r.angle) * 4.5, -1, 1);
   // Rubber band so races stay close
   const gap = player.z - r.z;
-  r.speedMul = L.aiSkill * SKILL[save.skill || 'normal'] * a.pace * lerp(1, 41.5 / r.def.maxSpeed, 0.8) * (gap > 70 ? 0.88 : gap > 30 ? 0.95 : gap < -90 ? 1.05 : gap < -40 ? 1.02 : 1);   // a gentle catch-up, so upgrades still pay off
+  r.speedMul = L.aiSkill * SKILL[save.skill || 'normal'] * a.pace * lerp(1, 41.5 / r.def.maxSpeed, 0.8) * (gap > 70 ? (save.skill === 'easy' ? 0.8 : 0.88) : gap > 30 ? (save.skill === 'easy' ? 0.87 : 0.95) : gap < -90 ? 1.05 : gap < -40 ? 1.02 : 1);   // a gentle catch-up, so upgrades still pay off
   if (r.finished) r.speedMul = 0.5;
   let vacuum = false;
   const fx = Math.cos(r.angle), fz = Math.sin(r.angle), nx = r.x + fx * 4, nz = r.z + fz * 4;
@@ -2136,7 +2143,7 @@ function updateBalls(dt) {
     if (b.bouncing) {
       b.vy -= GRAVITY * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
       if (b.y < b.baseY) { b.y = b.baseY; b.vy *= -0.35; b.vx *= 0.6; b.vz *= 0.6; if (Math.abs(b.vy) < 1.5) { b.bouncing = false; b.vy = 0; } }
-      const lat = clamp(latOf(b.x, b.z), -ROAD_HALF + 1, ROAD_HALF - 1); b.x = cx(b.z) + lat;
+      const [lo, hi] = PATH ? PATH.bounds(b.x, b.z) : [-10, 10], lat = clamp(latOf(b.x, b.z), lo - 1, hi + 1); b.x = cx(b.z) + lat;
       continue;
     }
     let minDz = 1e9; for (const r of racers) minDz = Math.min(minDz, Math.abs(b.z - r.z));
@@ -2163,7 +2170,7 @@ function updateBalls(dt) {
     }
     b.vx *= Math.max(0, 1 - 2 * dt); b.vz *= Math.max(0, 1 - 2 * dt);
     b.z += b.vz * dt;
-    const lat = clamp(latOf(b.x + b.vx * dt, b.z), -ROAD_HALF + 1, ROAD_HALF - 1); b.x = cx(b.z) + lat;
+    const [lo, hi] = PATH ? PATH.bounds(b.x, b.z) : [-10, 10], lat = clamp(latOf(b.x + b.vx * dt, b.z), lo - 1, hi + 1); b.x = cx(b.z) + lat;
     const floatY = b.baseY + Math.sin(time * 2 + b.phase) * 0.3;
     const ny = puller >= 0 ? noz[puller].y : floatY;
     b.y = floatY + (ny - floatY) * b.lift;
@@ -2252,7 +2259,7 @@ function showResults() {
 
   $('resPlace').textContent = ordinal(place) + (place === 1 ? ' place!' : ' place');
   $('resPlace').style.color = ['#e8b02a', '#dfe4f2', '#e39a66', '#c5cbe0', '#c5cbe0'][place - 1];
-  $('resLevel').textContent = L.name + ', driving ' + player.def.name;
+  $('resLevel').textContent = L.name + ', driving ' + player.def.name + (save.skill === 'easy' ? place === 1 ? '. Too easy? Options has normal and hard rivals' : ', easy rivals' : save.skill === 'hard' ? ', hard rivals' : '');
   const labels = ['Finished', 'Finished 1st', Math.ceil(L.ballStar * TOTAL_BALLS) + ' balls'];
   $('resStars').innerHTML = stars.map((s, i) => `<div class="starItem ${s ? 'got' : ''}"><span class="s" style="animation-delay:${i * 0.2}s">★</span>${labels[i]}</div>`).join('');
   $('resStats').innerHTML = `<div><b>${formatTime(raceTime)}</b><span class="${newBest ? 'new' : ''}">${newBest ? 'New best time!' : 'Your best is ' + formatTime(save.best[id].time)}</span></div>
@@ -2285,7 +2292,7 @@ function startRace() {
   state = 'countdown'; countdown = 3; raceTime = 0; shake = 0; resultsTimer = 0; flashA = 0;
   toastTimer = 0; toastEl.textContent = ''; for (const p of pData) p.life = 0; earned = { balls: 0, tricks: 0, smashes: 0 };
   buildProgressBar();
-  $('hud').classList.remove('off'); $('keysHint').hidden = Object.keys(save.best).length > 1; hintKeys();
+  $('hud').classList.remove('off'); $('keysHint').hidden = true; tipNow = null; tipT = 0; tipsDone = {}; hintKeys();
   showMessage('', 0); setStartBoard(3); tone(440, 0.15, 'square', 0.12);
   updateCamera(0, true);
 }
@@ -2298,7 +2305,7 @@ function goMenu() {
 }
 function togglePause() {
   if (state !== 'racing' && state !== 'countdown') return;
-  paused = !paused; $('pause').hidden = !paused;
+  paused = !paused; $('pause').hidden = !paused; $('restartBtn').hidden = !!cup; $('menuBtn').textContent = cup ? 'Leave cup' : 'Garage';
   for (const k in keys) keys[k] = false;
   $('options').hidden = true;
   if (paused) $('resumeBtn').focus();
@@ -2446,6 +2453,7 @@ function frame(now) {
       updateMovers(dt);
       for (const r of racers) {
         const inp = r === player ? playerInput() : aiInput(r, dt);
+        if (r === player) helpPlayer(r, inp, dt);
         const steer = updateRacer(r, inp, dt);
         collideStatic(r);
         syncModel(r, steer, dt);
@@ -2453,7 +2461,7 @@ function frame(now) {
       collideRacers(); updateDraft(dt); updateItems(dt);
       updateBalls(dt);
       if (state === 'racing') updateProgress();
-      else if (state === 'finished' || state === 'results') for (const r of racers) if (!r.finished && r.z < FINISH_Z) { r.finished = true; r.finishTime = raceTime; }
+      else if (state === 'finished' || state === 'results') for (const r of racers) if (!r.finished && r.z < FINISH_Z) { r.finished = true; r.finishTime = raceTime + 1.8 - Math.max(0, resultsTimer); }
     } else {
       updateMovers(dt);
       racers.forEach(r => syncModel(r, 0, dt));
@@ -2469,12 +2477,12 @@ function frame(now) {
 }
 
 </script>
-<script src="js/circuit.js"></script>
-<script src="js/items.js"></script>
-<script src="js/build.js"></script>
-<script src="js/tracks.js"></script>
-<script src="js/music.js"></script>
-<script src="js/grandprix.js"></script>
+<script src="js/circuit.js?v=9"></script>
+<script src="js/items.js?v=9"></script>
+<script src="js/build.js?v=9"></script>
+<script src="js/tracks.js?v=9"></script>
+<script src="js/music.js?v=9"></script>
+<script src="js/grandprix.js?v=9"></script>
 <script>
 /* ---------- 21. START ---------- */
 applyQuality(true);

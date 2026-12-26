@@ -1,27 +1,67 @@
 # Vacuum Racers
 
-A 3D racing game in the browser. Pick one of three vacuum trucks (Dave, Rosie, Dasz) or three hover cars (Citrus Zing, Sunset Sprint, Mantis Moto) and race across four tracks: Dusty Dunes, Canyon Twist, Scrapyard Night and Stunt Peaks. Suck up balls to charge your boost, smash rivals to make them spill, fly over ramps and drive round the loops.
+A 3D arcade racing game in the browser. Pick a vacuum truck (Dave, Rosie, Dasz) or a hover car (Citrus Zing, Sunset Sprint, Mantis Moto) and race four rivals over ten tracks and three cups. Suck up balls to charge your boost, drift through the bends, and use ten vacuum-powered power-ups to get ahead.
+
+| Cup | Tracks |
+| --- | --- |
+| Home Cup | Kitchen Chaos, Toybox Turbo, Garden Mayhem (three laps each) |
+| Turbo Cup | Dust Devil, Neon District, Vacuum Factory (three laps each) |
+| Rally Cup | Dusty Dunes, Canyon Twist, Scrapyard Night, Stunt Peaks (start to finish) |
 
 Play: https://magwima.github.io/Vaccum-Racer/
 
 ## Controls
 
-- **Computer:** W A S D or the arrow keys to drive, Space to vacuum, Shift or E to boost, P to pause, M for sound, R to restart.
+| | Keyboard | Controller |
+| --- | --- | --- |
+| Steer, gas, brake | W A S D or the arrow keys | Left stick, A or right trigger, B or left trigger |
+| Drift | K or X (or brake while steering) | Right bumper |
+| Use a power-up | E, L or C | Left bumper |
+| Vacuum | Space | X |
+| Boost | Shift | Y |
+| Pause, restart, sound | P, R, M | Start |
+
 - **Phone or tablet:** use the on-screen buttons. The gas is always on. Sideways works best.
+- **Change the keys:** Options, then Controls.
+- **Make it easier or harder:** Options has easy, normal and hard rivals, steering help and always-on gas.
 - **Install it:** open the game in Chrome or Safari and choose "Add to Home Screen" or "Install app". After the first visit it also works offline.
-- **Options:** graphics level (Auto lowers it by itself if the game runs slowly) and reduced camera shake.
+
+## Power-ups
+
+Drive through a canister to get one. The further back you are, the stronger they tend to be.
+
+| Power-up | What it does | How to deal with it |
+| --- | --- | --- |
+| Dust Bomb | Throws a blinding cloud ahead (behind you when you lead) | Drive round the cloud, or use a shield |
+| Turbo Suction | A big burst of speed | |
+| Suction Missile | Chases the racer in front | Shield, a jump, or put an obstacle in its way |
+| Static Shock | Slows everyone near you and stops their power-ups | Keep your distance |
+| Bubble Shield | Blocks one hit | |
+| Trash Trap | Drops junk behind you | Steer round it |
+| Reverse Suction | Blows nearby rivals away | Keep your distance |
+| Magnetic Pulse | Pulls balls and canisters in from far away | |
+| Soap Slick | Leaves a slippery trail | Steer round it |
+| Mega Vacuum | Huge, heavy and hard to stop | Keep out of the way |
+
+After a hit you can't be hit again for a moment.
 
 ## Points and upgrades
 
-Every race earns points: 1 per ball (5 for gold), 10 for big air or ten balls in a row, 20 for a loop or a smash, 50 for each new star, and 100, 60 or 30 for your place (more on later tracks). They are added at the finish.
+Every race earns points for balls, tricks, drifts, hits, new stars and your place (more on harder tracks). They are added at the finish. A cup pays 300, 180, 100, 40 or 20 extra.
 
-Spend them in the garage. Each vehicle has five upgrade levels for top speed, start, handling and suction, costing 100, 150, 250, 400 and 600 points. The numbers are in `UP_COST`, `STATS` and the `_POINTS` values near the top of the code.
+Spend them in the garage. Each vehicle has five upgrade levels for top speed, start, handling and suction, costing 100, 150, 250, 400 and 600 points. The numbers are in `UP_COST`, `STATS` and the `_POINTS` values near the top of `index.html`.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The game: styles, screens and code |
+| `index.html` | Styles, screens and the core of the game: driving, rivals, rally tracks, camera |
+| `js/circuit.js` | The closed 3D circuits: laps, hills, banked bends and side routes |
+| `js/build.js` | Builds a circuit's road, barriers, floor and tunnels, and the tools for placing scenery |
+| `js/tracks.js` | The six circuits: layout, colours, scenery and hazards |
+| `js/items.js` | Power-ups, drifting, slipstreams, hazard areas and how rivals use them |
+| `js/music.js` | Music and place sounds, made in code |
+| `js/grandprix.js` | Cups, options, keys, controllers and the race display |
 | `three.min.js`, `GLTFLoader.js` | three.js r128 and its model loader (MIT licence, see `LICENSE-three.txt`) |
 | `models/mini.glb`, `mini-wheel.png`, `mini-tread.jpg` | Dave's yellow rally Mini, MOONBEAM, and its wheel pictures |
 | `models/rosie.glb` | Rosie |
@@ -36,10 +76,14 @@ Spend them in the garage. Each vehicle has five upgrade levels for top speed, st
 | `DESIGN-RULES.md` | The look and the rules to keep when changing the game |
 | `.nojekyll` | Tells GitHub Pages to publish the files exactly as they are |
 
-The scenery isn't in files. It is built in code from bevelled parts (section 5 of `index.html`), so it adds nothing to the download.
+The scenery, music and sounds aren't files. They are made in code, so they add very little to the download.
 
 ## Updating the game
 
-Change the files, then open `sw.js` and raise the number in `VERSION` (for example `vacuum-racer-v8` to `vacuum-racer-v9`). That tells players' browsers to fetch the new version. Add any new file to the `CORE` list there, so it works offline.
+Change the files, then raise the version number in three places, all the same: `VERSION` and the `?v=` list in `sw.js`, and `?v=` after each `js/` file in `index.html`. That tells players' browsers to fetch the new version. Add any new file to the `CORE` list in `sw.js`, so it works offline.
+
+## Project notes
+
+`DEVELOPMENT_PLAN.md`, `DEVELOPMENT_PROGRESS.md`, `QUALITY_SCORECARD.md`, `PLAYTEST_REPORT.md` and `KNOWN_ISSUES.md` record what was built, how it was tested and what is left.
 
 Game design and characters by Dasz. 3D graphics: three.js, © 2010–2021 three.js authors, MIT licence.

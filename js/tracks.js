@@ -17,9 +17,9 @@ const puff = (s, lat, y, k, c) => steam(lat, y, -s + lapAt(s), k, c);
 const lapAt = s => { if (!player) return 0; const c = -camZ(), n = PATH.n; return -Math.round((c - s) / n) * n; };   // the lap this spot is on for the camera
 
 /* ================= 5. KITCHEN CHAOS ================= */
-LEVELS.push({ ...DAY, id: 5, cup: 1, name: 'Kitchen Chaos', short: 'KITCHEN CHAOS', sub: 'Countertop circuit · spills, steam and runaway oranges', aiSkill: 0.9, aiMistake: 0.16, ballStar: 0.3,
+LEVELS.push({ ...DAY, id: 5, cup: 1, name: 'Kitchen Chaos', short: 'KITCHEN CHAOS', sub: 'Countertop circuit · spills, steam and runaway oranges', aiSkill: 0.9, aiMistake: 0.16, ballStar: 0.15,
   path: [[0, 60, 0], [0, 10, 0], [0, -60, 0], [12, -122, 0], [62, -150, 5], [122, -150, 12], [152, -98, 13], [128, -50, 7], [84, -22, 0], [78, 28, 0], [118, 58, 0], [166, 74, 0], [182, 126, 0], [140, 182, 4], [66, 176, 7], [8, 130, 1]],
-  branches: [{ a: 120, b: 330, side: 1, off: 32 }],
+  branches: [{ a: 120, b: 330, side: 1, off: 32, w: 4.4 }],
   sky: [[0, '#f7e6c4'], [0.5, '#ffe9c0'], [1, '#e8c99a']], fog: 0xf3d9ae, fogNear: 170, fogFar: 780, ground: '#e9dcc3', ground2: '#c9a878', shoulder: '#c9ced8', road: '#46566b', lines: '#fff6df', under: 0x8a5a34,
   rocks: [0xc4622f, 0xd98245, 0xeba862], land: 0, horizon: 'none', ridges: [], clouds: null, orb: { at: [-150, 160, -600], r: 1, color: 0xfff6d8, glow: 380, halo: 'rgba(255,236,190,.55)' }, accent: 0xe8413a,
   hemi: [0xffeedd, 0xb0764a, 0.66], sun: [0xffe2b0, 1.3], edge: [0xe8413a, 0xfff8ea], crate: 0xd9a05a, dust: '#fff3e0',
@@ -82,7 +82,7 @@ LEVELS.push({ ...DAY, id: 5, cup: 1, name: 'Kitchen Chaos', short: 'KITCHEN CHAO
     for (const [s, l] of [[60, 0], [250, 7], [455, -6], [585, -7], [765, 7], [905, 0]]) addBoost(l, -s);
     ramp(362, 0, 5.5, 10, 2.5); arc(376, 0); ramp(812, -5, 4, 9, 2); arc(825, -5, 6, 2.6);
     ob('sugar', 108, pick([-7, 0, 7])); ob('cork', 168, pick([-7, 5])); ob('butter', 268, pick([-6, 0])); ob('sugar', 340, pick([-8, 8])); ob('cork', 505, pick([-6, -1])); ob('butter', 636, pick([-7, 7])); ob('sugar', 722, pick([2, 7])); ob('cork', 792, pick([4, 8])); ob('sugar', 890, pick([-8, 8]));
-    trail(20, -7); trail(120, 7, 0); trail(215, 6, 6); trail(320, -6, 4); trail(425, 3, -5); trail(535, -7, -2, 7, true); trail(620, 4, -4); trail(705, -8, 6); trail(860, 5, -5); trail(925, 0, 0); const b = PATH.branches[0]; laps(o => { for (let i = 0; i < 9; i++) { const s = 176 + i * 11; addBall(b.c(s), -s + o, 1.4, i === 4); } });
+    trail(20, -7); trail(120, 7, 0); trail(215, 6, 6); trail(320, -6, 4); trail(425, 3, -5); trail(535, -7, -2, 7, true); trail(620, 4, -4); trail(705, -8, 6); trail(860, 5, -5); trail(925, 0, 0); const b = PATH.branches[0]; for (const [s, l] of [[190, -1.6], [236, 1.8], [272, -1.4]]) puddle(s, b.c(s) + l, 3, 'slow', ['#d9a566', '#c08a4a'], { c: '#d9a566', matt: true }); laps(o => { for (let i = 0; i < 9; i++) { const s = 176 + i * 11; addBall(b.c(s), -s + o, 1.4, i === 4); } });
   }
 });
 // name board on two posts above the road, in each track's own colours
@@ -90,7 +90,7 @@ function signMesh2(text, post, bg, fg, s) { const k = new Kit(); for (const x of
 
 /* ================= 6. TOYBOX TURBO ================= */
 const TOY = [0xe8413a, 0x3f8cff, 0xffc21f, 0x3fae5a, 0xa35be0, 0xff8a2a];
-LEVELS.push({ ...DAY, id: 6, cup: 1, gaps: [[106, 118]], name: 'Toybox Turbo', sub: 'Bedroom floor · train crossing, spring ramps, a bridge of bricks', aiSkill: 0.93, aiMistake: 0.13, ballStar: 0.3,
+LEVELS.push({ ...DAY, id: 6, cup: 1, gaps: [[106, 118]], name: 'Toybox Turbo', sub: 'Bedroom floor · train crossing, spring ramps, a bridge of bricks', aiSkill: 0.93, aiMistake: 0.13, ballStar: 0.15,
   path: [[0, 60, 0], [0, 0, 0], [0, -70, 0], [-32, -132, 0], [-95, -142, 0], [-134, -92, 5], [-105, -42, 13], [-50, -20, 17], [0, -14, 18], [55, -18, 17], [112, -40, 13], [158, -6, 6], [144, 56, 0], [88, 76, 0], [70, 122, 0], [104, 166, 0], [90, 222, 0], [36, 232, 0], [2, 180, 0], [0, 115, 0]],
   branches: [{ a: 930, b: 1100, side: 1, off: 21, lift: 9 }],
   sky: [[0, '#bfe6ff'], [0.5, '#fff0d8'], [1, '#ffe0c0']], fog: 0xd8ecff, fogNear: 180, fogFar: 780, ground: '#7fb8e6', ground2: '#5a92c9', shoulder: '#f6f1e4', road: '#5d6272', lines: '#fffdf2', under: 0x3f8cff,
@@ -141,14 +141,14 @@ LEVELS.push({ ...DAY, id: 6, cup: 1, gaps: [[106, 118]], name: 'Toybox Turbo', s
     // spring ramps
     for (const [s, l] of [[330, 0], [558, -5]]) { ramp(s, l, 5, 10, 2.8); arc(s + 14, l, 8, 4.4); } ramp(1000, -6, 4, 9, 2.2); arc(1013, -6, 6, 2.6);
     for (const s of [84, 250, 470, 700, 842, 1050]) addBoxRow(-s);
-    for (const [s, l] of [[52, 0], [205, -7], [430, 0], [596, 6], [760, 6], [910, -6], [1130, 0]]) addBoost(l, -s); { const b = PATH.branches[0]; for (const s of [985, 1040]) { addZone(-s + 4, b.c(s), 8, 2.6, 'boost'); boostStamps.push({ x: b.c(s), z: -s, y: b.h(s) + 0.08 }); } laps(o => { for (let i = 0; i < 8; i++) { const s = 980 + i * 9; addBall(b.c(s), -s + o, 1.4, i === 4); } }); }
+    for (const [s, l] of [[52, 0], [205, -7], [430, 0], [596, 6], [760, 6], [910, -6], [1130, 0]]) addBoost(l, -s); { const b = PATH.branches[0]; for (const s of [972, 1012, 1050]) { addZone(-s + 4, b.c(s), 8, 2.6, 'boost'); boostStamps.push({ x: b.c(s), z: -s, y: b.h(s) + 0.08 }); } laps(o => { for (let i = 0; i < 8; i++) { const s = 980 + i * 9; addBall(b.c(s), -s + o, 1.4, i === 4); } }); }
     ob('abc', 795, pick([-6, 0, 6])); ob('bricks', 176, pick([-6, 5])); ob('duck', 292, pick([-7, 7])); ob('abc', 372, pick([-3, 6])); ob('bricks', 505, pick([-6, 6])); ob('duck', 640, pick([-6, 0, 6])); ob('abc', 745, pick([-6, 2])); ob('bricks', 868, pick([-6, 6])); ob('duck', 960, pick([-7, -1])); ob('abc', 1100, pick([-7, 7]));
     trail(20, 7); trail(130, -7, -2); trail(215, 4, -4); trail(345, -7, 0); trail(450, 7, 0); trail(515, 0, 6, 7, true); trail(655, -5, 5); trail(770, -6, -6); trail(890, 6, -4); trail(1020, 6, 0); trail(1140, -5, 5);
   }
 });
 
 /* ================= 7. DUST DEVIL DESERT ================= */
-LEVELS.push({ ...DAY, id: 7, cup: 2, name: 'Dust Devil', sub: 'Sunset canyon · twisters, a buried tunnel and a long way down', aiSkill: 0.98, aiMistake: 0.1, ballStar: 0.3,
+LEVELS.push({ ...DAY, id: 7, cup: 2, name: 'Dust Devil', sub: 'Sunset canyon · twisters, a buried tunnel and a long way down', aiSkill: 0.98, aiMistake: 0.1, ballStar: 0.15,
   path: [[0, 60, 34], [0, 0, 34], [0, -80, 34], [-25, -138, 33], [-82, -152, 27], [-136, -122, 18], [-136, -70, 12], [-92, -44, 9], [-70, 0, 6], [-100, 40, 2], [-152, 48, 0], [-194, 84, 0], [-190, 140, 4], [-140, 162, 11], [-98, 156, 19], [-56, 170, 27], [-16, 162, 33], [0, 114, 34]],
   branches: [{ a: 185, b: 365, side: -1, off: 25 }],
   sky: [[0, '#0f4a66'], [0.2, '#2f8a94'], [0.36, '#e8a08a'], [0.5, '#ffe0a0'], [1, '#ffe0a0']], fog: 0xefc79a, fogNear: 110, fogFar: 560, ground: '#ecd3a2', ground2: '#a87f8a', shoulder: '#dcbf92', road: '#5a5263', lines: '#fff3d8', under: 0x4a3552,
@@ -211,7 +211,7 @@ function plantGeo() {
 }
 
 /* ================= 8. NEON CLEANING DISTRICT ================= */
-LEVELS.push({ ...DAY, id: 8, cup: 2, name: 'Neon District', sub: 'Rooftop city night · laser gates, belts and cleaning robots', aiSkill: 1, aiMistake: 0.08, ballStar: 0.3, night: true,
+LEVELS.push({ ...DAY, id: 8, cup: 2, name: 'Neon District', sub: 'Rooftop city night · laser gates, belts and cleaning robots', aiSkill: 1, aiMistake: 0.08, ballStar: 0.15, night: true,
   path: [[0, 60, 0], [0, 0, 0], [0, -90, 0], [24, -132, 0], [82, -138, 1], [146, -132, 10], [174, -94, 14], [172, -30, 14], [142, 2, 13], [98, 10, 7], [72, 42, 1], [90, 80, 0], [146, 88, 0], [184, 120, 0], [168, 172, 0], [108, 184, 0], [40, 178, 0], [4, 132, 0]],
   branches: [{ a: 748, b: 918, side: 1, off: 21, lift: 10 }],
   sky: [[0, '#050720'], [0.3, '#10134a'], [0.44, '#3a1f7a'], [0.5, '#8a2f9a'], [1, '#8a2f9a']], fog: 0x241a5c, fogNear: 80, fogFar: 470, ground: '#14162e', ground2: '#0e1024', shoulder: '#262a4e', road: '#191c33', lines: '#3ff5ea', under: 0x1c2044,
@@ -262,7 +262,7 @@ LEVELS.push({ ...DAY, id: 8, cup: 2, name: 'Neon District', sub: 'Rooftop city n
 });
 
 /* ================= 9. GARDEN MAYHEM ================= */
-LEVELS.push({ ...DAY, id: 9, cup: 1, name: 'Garden Mayhem', sub: 'Giant garden · sprinklers, mud, beetles and a stream', aiSkill: 0.96, aiMistake: 0.11, ballStar: 0.3,
+LEVELS.push({ ...DAY, id: 9, cup: 1, name: 'Garden Mayhem', sub: 'Giant garden · sprinklers, mud, beetles and a stream', aiSkill: 0.96, aiMistake: 0.11, ballStar: 0.15,
   path: [[0, 60, 6], [0, 0, 6], [0, -60, 4], [-30, -112, 0], [-90, -126, 0], [-134, -86, 5], [-118, -30, 14], [-158, 18, 19], [-206, 64, 13], [-204, 120, 6], [-160, 150, 1], [-112, 148, 0], [-72, 176, 1], [-26, 182, 4], [-2, 134, 6]],
   branches: [{ a: 405, b: 600, side: -1, off: 22 }],
   sky: [[0, '#3f8fdc'], [0.26, '#86c4ee'], [0.42, '#d2eef2'], [0.5, '#f4fbdf'], [1, '#f4fbdf']], fog: 0xd4ecc8, fogNear: 110, fogFar: 520, ground: '#6fae48', ground2: '#4f8f3a', shoulder: '#a57e4e', road: '#7d6248', lines: '#fff2cf', under: 0x6a4a2e,
@@ -284,8 +284,8 @@ LEVELS.push({ ...DAY, id: 9, cup: 1, name: 'Garden Mayhem', sub: 'Giant garden �
   scene(N) {
     const used = [], G1 = 0x5fa83c, G2 = 0x3f8a34;
     // flowers as tall as houses
-    const flower = (petal, mid, n, r, h, shape = 1) => { const k = new Kit(); k.beam([0, 0, 0], [0.8, h * 0.5, 0.3], 0.55, G2, 8).beam([0.8, h * 0.5, 0.3], [0, h, 0], 0.5, G2, 8); for (const [y, q] of [[h * 0.3, 1], [h * 0.48, -1]]) k.geo(ball(1, 10, 7), G1, at(q * 3 + 0.5, y, 0, 0, 0, q * 0.5, 3.4, 0.35, 1.3)); const H = at(0, h + 0.6, 0.6, 1.12, 0, 0); for (let i = 0; i < n; i++) { const a = i / n * 6.283; k.geo(ball(1, 10, 7), i % 2 ? petal : lin(petal).multiplyScalar(0.9), H.clone().multiply(at(Math.cos(a) * r * 0.72, 0, Math.sin(a) * r * 0.72, 0, -a, shape * 0.16, r * 0.5, 0.42, r * 0.3))); } k.geo(ball(r * 0.36, 14, 9), mid, H.clone().multiply(at(0, 0.4, 0, 0, 0, 0, 1, 0.6, 1))).geo(ball(r * 0.3, 10, 7), G1, H.clone().multiply(at(0, -0.5, 0, 0, 0, 0, 1, 0.7, 1))); return k.build(0.3); };
-    const tulip = c => { const k = new Kit(); k.cyl(0.45, 0.55, 16, G2, at(0, 8, 0), 8); for (const q of [-1, 1]) k.geo(ball(1, 10, 7), G1, at(q * 1.7, 5, 0, 0, 0, q * -0.35, 0.8, 5.2, 1.7)); for (let i = 0; i < 6; i++) { const a = i * 1.047; k.geo(ball(1, 10, 8), i % 2 ? c : lin(c).multiplyScalar(0.86), at(Math.cos(a) * 1.7, 19, Math.sin(a) * 1.7, 0, -a, -0.12, 1.1, 3.6, 1.9)); } return k.build(0.3); };
+    const flower = (petal, mid, n, r, h, shape = 1) => { const k = new Kit(); k.beam([0, 0, 0], [0.8, h * 0.5, 0.3], 0.55, G2, 8).beam([0.8, h * 0.5, 0.3], [0, h, 0], 0.5, G2, 8); for (const [y, q] of [[h * 0.3, 1], [h * 0.48, -1]]) k.geo(ball(1, 10, 7), G1, at(q * 3 + 0.5, y, 0, 0, 0, q * 0.5, 3.4, 0.35, 1.3)); const H = at(0, h + 0.6, 0.6, 1.12, 0, 0); for (let i = 0; i < n; i++) { const a = i / n * 6.283; k.geo(ball(1, 7, 5), i % 2 ? petal : lin(petal).multiplyScalar(0.9), H.clone().multiply(at(Math.cos(a) * r * 0.72, 0, Math.sin(a) * r * 0.72, 0, -a, shape * 0.16, r * 0.5, 0.42, r * 0.3))); } k.geo(ball(r * 0.36, 14, 9), mid, H.clone().multiply(at(0, 0.4, 0, 0, 0, 0, 1, 0.6, 1))).geo(ball(r * 0.3, 10, 7), G1, H.clone().multiply(at(0, -0.5, 0, 0, 0, 0, 1, 0.7, 1))); return k.build(0.3); };
+    const tulip = c => { const k = new Kit(); k.cyl(0.45, 0.55, 16, G2, at(0, 8, 0), 8); for (const q of [-1, 1]) k.geo(ball(1, 10, 7), G1, at(q * 1.7, 5, 0, 0, 0, q * -0.35, 0.8, 5.2, 1.7)); for (let i = 0; i < 6; i++) { const a = i * 1.047; k.geo(ball(1, 8, 6), i % 2 ? c : lin(c).multiplyScalar(0.86), at(Math.cos(a) * 1.7, 19, Math.sin(a) * 1.7, 0, -a, -0.12, 1.1, 3.6, 1.9)); } return k.build(0.3); };
     const big = [flower(0xffffff, 0xffc21f, 12, 6, 19), flower(0xffd23a, 0x6b3f1e, 16, 8, 26, 2), flower(0xef5695, 0xffe28a, 9, 5.4, 15), flower(0x8f7af0, 0xffe28a, 10, 5, 17), tulip(0xe8413a), tulip(0xff8a2a), tulip(0xf06aa8)], put = big.map(() => []);
     around(120, 20.5, 95, 12, used).forEach(o => { const n = PATH.near(o.x, o.z, 110), p = PATH.pts[Math.max(0, n.i) || 0]; put[Math.floor(sr() * big.length)].push({ ...o, y: o.y - 0.5, s: srr(0.7, 1.35), ry: Math.atan2(p[0] - o.x, p[2] - o.z) + srr(-0.9, 0.9) }); }); big.forEach((g, i) => place(g, put[i]));
     // big mushrooms, snails, a watering can, gnome and stacked pots
@@ -324,7 +324,7 @@ LEVELS.push({ ...DAY, id: 9, cup: 1, name: 'Garden Mayhem', sub: 'Giant garden �
 });
 
 /* ================= 10. THE VACUUM FACTORY ================= */
-LEVELS.push({ ...DAY, id: 10, cup: 2, name: 'Vacuum Factory', sub: 'Championship circuit · presses, robot arms, magnets and giant gears', aiSkill: 1.05, aiMistake: 0.06, ballStar: 0.3,
+LEVELS.push({ ...DAY, id: 10, cup: 2, name: 'Vacuum Factory', sub: 'Championship circuit · presses, robot arms, magnets and giant gears', aiSkill: 1.05, aiMistake: 0.06, ballStar: 0.15,
   path: [[0, 60, 0], [0, 0, 0], [0, -80, 0], [26, -144, 2], [84, -168, 9], [138, -130, 17], [118, -76, 20], [62, -50, 20], [0, -45, 20], [-60, -46, 18], [-118, -72, 12], [-170, -46, 6], [-176, 8, 2], [-126, 36, 0], [-78, 60, 0], [-86, 112, 0], [-142, 124, 0], [-178, 164, 0], [-138, 214, 0], [-62, 208, 0], [-6, 154, 0]],
   branches: [{ a: 1085, b: 1270, side: -1, off: 30 }],
   sky: [[0, '#2a3348'], [0.5, '#59647e'], [1, '#59647e']], fog: 0x6b7690, fogNear: 120, fogFar: 620, ground: '#5b6274', ground2: '#464c5c', shoulder: '#f3c22c', road: '#4a5064', lines: '#ffd23a', under: 0x343a4c,
@@ -351,8 +351,8 @@ LEVELS.push({ ...DAY, id: 10, cup: 2, name: 'Vacuum Factory', sub: 'Championship
     // machines, tanks, shelves of parts and rows of finished vacuums
     const tank = new Kit().cyl(8, 8, 22, 0x8fa3bd, at(0, 15, 0), 24).geo(ball(8, 20, 10), 0x9fb3cc, at(0, 26, 0, 0, 0, 0, 1, 0.45, 1)).cyl(8.3, 8.3, 1, 0xff7a1f, at(0, 9, 0), 24).cyl(8.3, 8.3, 1, 0xff7a1f, at(0, 21, 0), 24); for (let i = 0; i < 4; i++) tank.box(1.2, 5, 1.2, 0x3a4258, at(Math.cos(i * 1.571 + 0.78) * 6.6, 2.4, Math.sin(i * 1.571 + 0.78) * 6.6), 0.1); tank.beam([8, 20, 0], [15, 20, 0], 1.1, 0xc4502f, 10).beam([15, 20, 0], [15, 0, 0], 1.1, 0xc4502f, 10).cyl(1.7, 1.7, 0.7, 0xffd23a, at(11, 20, 0, 0, 0, Math.PI / 2), 14);
     const mach = new Kit().box(20, 13, 12, 0x3fa0a8, at(0, 6.5, 0), 0.7).box(20.4, 2, 12.4, 0x2b7a82, at(0, 1.2, 0), 0.3).box(8, 6, 0.5, 0x1c2236, at(-4, 8, 6.1), 0.2).cyl(3, 3, 9, 0x8fa3bd, at(5, 17, 0), 16).cyl(3.6, 3.6, 1, 0xff7a1f, at(5, 21.6, 0), 16).box(5, 3, 1, 0xf3c22c, at(5.6, 5, 6), 0.2); for (let i = 0; i < 6; i++) mach.cyl(0.5, 0.5, 0.5, TOY[i], at(3.8 + (i % 3) * 1.8, 8.6 + Math.floor(i / 3) * 1.6, 6.2, Math.PI / 2), 10); const machG = new Kit().box(6.8, 0.5, 0.1, 0x5dff8a, at(-4, 9, 6.4), 0).box(4, 0.5, 0.1, 0xffb53a, at(-5.4, 7.6, 6.4), 0).box(5.4, 0.5, 0.1, 0x27e0d4, at(-4.7, 6.4, 6.4), 0);
-    const vac = (k, c, x, y, z, s = 1) => k.geo(ball(2.2 * s, 14, 9), c, at(x, y + 1.7 * s, z, 0, 0, 0, 1, 0.8, 1.25)).cyl(1 * s, 1 * s, 0.6 * s, 0x23262f, at(x, y + 3.4 * s, z), 12).geo(new THREE.TorusGeometry(1.7 * s, 0.3 * s, 6, 12, 3.4), 0x2b2e39, at(x, y + 2.6 * s, z + 2.4 * s)).cyl(0.9 * s, 0.9 * s, 0.5 * s, 0x23262f, at(x - 1.9 * s, y + 0.8 * s, z - 1.6 * s, 0, 0, Math.PI / 2), 10).cyl(0.9 * s, 0.9 * s, 0.5 * s, 0x23262f, at(x + 1.9 * s, y + 0.8 * s, z - 1.6 * s, 0, 0, Math.PI / 2), 10);
-    const rack = new Kit(); for (const x of [-12, 0, 12]) for (const z of [-3, 3]) rack.box(0.9, 26, 0.9, 0x3f6fd0, at(x, 13, z), 0.05); for (let j = 0; j < 3; j++) { rack.box(25, 0.7, 7.4, 0xff7a1f, at(0, 3 + j * 8.4, 0), 0.05); for (let i = 0; i < 4; i++) vac(rack, TOY[(i + j * 2) % 6], -9 + i * 6, 3.3 + j * 8.4, 0, 1); }
+    const vac = (k, c, x, y, z, s = 1, q = 14) => k.geo(ball(2.2 * s, q, Math.round(q * 0.64)), c, at(x, y + 1.7 * s, z, 0, 0, 0, 1, 0.8, 1.25)).cyl(1 * s, 1 * s, 0.6 * s, 0x23262f, at(x, y + 3.4 * s, z), q - 2).geo(new THREE.TorusGeometry(1.7 * s, 0.3 * s, q > 9 ? 6 : 4, q > 9 ? 12 : 6, 3.4), 0x2b2e39, at(x, y + 2.6 * s, z + 2.4 * s)).cyl(0.9 * s, 0.9 * s, 0.5 * s, 0x23262f, at(x - 1.9 * s, y + 0.8 * s, z - 1.6 * s, 0, 0, Math.PI / 2), q > 9 ? 10 : 6).cyl(0.9 * s, 0.9 * s, 0.5 * s, 0x23262f, at(x + 1.9 * s, y + 0.8 * s, z - 1.6 * s, 0, 0, Math.PI / 2), q > 9 ? 10 : 6);
+    const rack = new Kit(); for (const x of [-12, 0, 12]) for (const z of [-3, 3]) rack.box(0.9, 26, 0.9, 0x3f6fd0, at(x, 13, z), 0.05); for (let j = 0; j < 3; j++) { rack.box(25, 0.7, 7.4, 0xff7a1f, at(0, 3 + j * 8.4, 0), 0.05); for (let i = 0; i < 4; i++) vac(rack, TOY[(i + j * 2) % 6], -9 + i * 6, 3.3 + j * 8.4, 0, 1, 8); }
     const G3 = [tank.build(0.25), mach.build(0.2), rack.build(0.2)], P3 = [[], [], []]; around(66, 32, 105, 27, used).forEach(o => { const j = Math.floor(sr() * 3); P3[j].push({ ...o, ry: Math.round(sr() * 4) * Math.PI / 2 + srr(-0.1, 0.1), s: srr(0.85, 1.25) }); }); G3.forEach((g, i) => place(g, P3[i])); place(machG.build(0), P3[1], { material: glowMat, shadow: false });
     // huge gears that turn, some with the road running through them
     const gear = (r, c, c2, hole) => { const k = new Kit(), n = Math.round(r * 1.5); if (hole) k.geo(new THREE.TorusGeometry(r, 1.7, 8, 40), c); else { k.cyl(r, r, 2.4, c, at(0, 0, 0, Math.PI / 2), 32).cyl(r * 0.72, r * 0.72, 2.8, c2, at(0, 0, 0, Math.PI / 2), 28).cyl(r * 0.2, r * 0.2, 4, 0x23262f, at(0, 0, 0, Math.PI / 2), 16); for (let i = 0; i < 5; i++) { const a = i * 1.257; k.cyl(r * 0.15, r * 0.15, 3, 0x343a4c, at(Math.cos(a) * r * 0.46, Math.sin(a) * r * 0.46, 0, Math.PI / 2), 14); } } for (let i = 0; i < n; i++) { const a = i / n * 6.283; k.box(2.6, r * 0.11 + 1.2, 2.4, c, at(Math.cos(a) * (r + 1.3), Math.sin(a) * (r + 1.3), 0, 0, 0, a), 0.25); } return k.build(0.05); };
