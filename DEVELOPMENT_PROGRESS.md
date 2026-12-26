@@ -42,3 +42,8 @@ Read `DESIGN-RULES.md`, then `KNOWN_ISSUES.md`. To test without a player, step t
 
 - Full screen: the F key, plus a labelled button on the title poster, in the garage, during a race and in the pause menu. Leaving full screen with Esc during a race pauses it. The buttons are hidden where the browser has no full screen (iPhone) and in the installed app.
 - Garage: fits windows from 641 to 1240 px wide again (the driver cards had made it too wide), and RACE! stays on screen on tablets.
+
+## Version 15, 26 December 2026
+
+- The game's main address is now https://smudgeman.com/vacuum-racers/, inside the portfolio repository (`vacuum-racers/`). The GitHub Pages address still works. This repository stays the original: after a change here, run `./copy-to-portfolio.sh ../portfolio`, then commit and push both.
+- The offline clean-up only removes this game's own caches, so other sites and games on the same address keep theirs.

@@ -8,7 +8,7 @@ A 3D arcade racing game in the browser. Pick one of ten hovering vacuum racers a
 | Turbo Cup | Dust Devil, Neon District, Vacuum Factory (three laps each) |
 | Rally Cup | Dusty Dunes, Canyon Twist, Scrapyard Night, Stunt Peaks (start to finish) |
 
-Play: https://magwima.github.io/Vaccum-Racer/
+Play: https://smudgeman.com/vacuum-racers/ (also at https://magwima.github.io/Vaccum-Racer/)
 
 ## Vehicles
 
