@@ -19,7 +19,7 @@ const lapAt = s => { if (!player) return 0; const c = -camZ(), n = PATH.n; retur
 /* ================= 5. KITCHEN CHAOS ================= */
 LEVELS.push({ ...DAY, id: 5, cup: 1, name: 'Kitchen Chaos', short: 'KITCHEN CHAOS', sub: 'Countertop circuit · spills, steam and runaway oranges', aiSkill: 0.9, aiMistake: 0.16, ballStar: 0.15,
   path: [[0, 60, 0], [0, 10, 0], [0, -60, 0], [12, -122, 0], [62, -150, 5], [122, -150, 12], [152, -98, 13], [128, -50, 7], [84, -22, 0], [78, 28, 0], [118, 58, 0], [166, 74, 0], [182, 126, 0], [140, 182, 4], [66, 176, 7], [8, 130, 1]],
-  branches: [{ a: 120, b: 330, side: 1, off: 32, w: 4.4 }],
+  branches: [{ a: 120, b: 330, side: 1, off: 32, w: 4.4, ramp: 72 }],
   sky: [[0, '#f7e6c4'], [0.5, '#ffe9c0'], [1, '#e8c99a']], fog: 0xf3d9ae, fogNear: 170, fogFar: 780, ground: '#e9dcc3', ground2: '#c9a878', shoulder: '#c9ced8', road: '#46566b', lines: '#fff6df', under: 0x8a5a34,
   rocks: [0xc4622f, 0xd98245, 0xeba862], land: 0, horizon: 'none', ridges: [], clouds: null, orb: { at: [-150, 160, -600], r: 1, color: 0xfff6d8, glow: 380, halo: 'rgba(255,236,190,.55)' }, accent: 0xe8413a,
   hemi: [0xffeedd, 0xb0764a, 0.66], sun: [0xffe2b0, 1.3], edge: [0xe8413a, 0xfff8ea], crate: 0xd9a05a, dust: '#fff3e0',
@@ -81,12 +81,12 @@ LEVELS.push({ ...DAY, id: 5, cup: 1, name: 'Kitchen Chaos', short: 'KITCHEN CHAO
     for (const s of [80, 285, 480, 690, 870]) addBoxRow(-s);
     for (const [s, l] of [[60, 0], [250, 7], [455, -6], [585, -7], [765, 7], [905, 0]]) addBoost(l, -s);
     ramp(362, 0, 5.5, 10, 2.5); arc(376, 0); ramp(812, -5, 4, 9, 2); arc(825, -5, 6, 2.6);
-    ob('sugar', 108, pick([-7, 0, 7])); ob('cork', 168, pick([-7, 5])); ob('butter', 268, pick([-6, 0])); ob('sugar', 340, pick([-8, 8])); ob('cork', 505, pick([-6, -1])); ob('butter', 636, pick([-7, 7])); ob('sugar', 722, pick([2, 7])); ob('cork', 792, pick([4, 8])); ob('sugar', 890, pick([-8, 8]));
+    ob('sugar', 108, pick([-7, -2])); ob('cork', 168, pick([-7, 5])); ob('butter', 268, pick([-6, 0])); ob('sugar', 340, -8); ob('cork', 505, pick([-6, -1])); ob('butter', 636, pick([-7, 7])); ob('sugar', 722, pick([2, 7])); ob('cork', 792, pick([4, 8])); ob('sugar', 890, pick([-8, 8]));
     trail(20, -7); trail(120, 7, 0); trail(215, 6, 6); trail(320, -6, 4); trail(425, 3, -5); trail(535, -7, -2, 7, true); trail(620, 4, -4); trail(705, -8, 6); trail(860, 5, -5); trail(925, 0, 0); const b = PATH.branches[0]; for (const [s, l] of [[190, -1.6], [236, 1.8], [272, -1.4]]) puddle(s, b.c(s) + l, 3, 'slow', ['#d9a566', '#c08a4a'], { c: '#d9a566', matt: true }); laps(o => { for (let i = 0; i < 9; i++) { const s = 176 + i * 11; addBall(b.c(s), -s + o, 1.4, i === 4); } });
   }
 });
 // name board on two posts above the road, in each track's own colours
-function signMesh2(text, post, bg, fg, s) { const k = new Kit(); for (const x of [-15.6, 15.6]) k.box(1.6, 15, 1.6, post, at(x, 7.5, 0), 0.3).box(2.6, 1.4, 2.6, 0x2b2e39, at(x, 0.7, 0), 0.2); k.box(32.8, 1.2, 1.2, post, at(0, 14.6, 0), 0.2).box(22, 4.8, 0.8, post, at(0, 14.4, 0), 0.3); place(k.build(0.2), [{ x: 0, z: -s }]); const m = new THREE.Mesh(new THREE.PlaneGeometry(20.6, 3.7), bmat({ map: textTex(text, bg, fg, false, 3.7 / 20.6) })); m.position.set(0, 14.4, -s + 0.45); world.add(m); track3(m, -s, 12); }
+function signMesh2(text, post, bg, fg, s) { const k = new Kit(); for (const x of [-15.6, 15.6]) k.box(1.6, 12.8, 1.6, post, at(x, 6.4, 0), 0.3).box(2.6, 1.4, 2.6, 0x2b2e39, at(x, 0.7, 0), 0.2); k.box(32.8, 1.2, 1.2, post, at(0, 12.4, 0), 0.2).box(22, 4.8, 0.8, post, at(0, 12.2, 0), 0.3); place(k.build(0.2), [{ x: 0, z: -s }]); const m = new THREE.Mesh(new THREE.PlaneGeometry(20.6, 3.7), bmat({ map: textTex(text, bg, fg, false, 3.7 / 20.6) })); m.position.set(0, 12.2, -s + 0.65); world.add(m); track3(m, -s, 12); }
 
 /* ================= 6. TOYBOX TURBO ================= */
 const TOY = [0xe8413a, 0x3f8cff, 0xffc21f, 0x3fae5a, 0xa35be0, 0xff8a2a];
@@ -142,7 +142,7 @@ LEVELS.push({ ...DAY, id: 6, cup: 1, gaps: [[106, 118]], name: 'Toybox Turbo', s
     for (const [s, l] of [[330, 0], [558, -5]]) { ramp(s, l, 5, 10, 2.8); arc(s + 14, l, 8, 4.4); } ramp(1000, -6, 4, 9, 2.2); arc(1013, -6, 6, 2.6);
     for (const s of [84, 250, 470, 700, 842, 1050]) addBoxRow(-s);
     for (const [s, l] of [[52, 0], [205, -7], [430, 0], [596, 6], [760, 6], [910, -6], [1130, 0]]) addBoost(l, -s); { const b = PATH.branches[0]; for (const s of [972, 1012, 1050]) { addZone(-s + 4, b.c(s), 8, 2.6, 'boost'); boostStamps.push({ x: b.c(s), z: -s, y: b.h(s) + 0.08 }); } laps(o => { for (let i = 0; i < 8; i++) { const s = 980 + i * 9; addBall(b.c(s), -s + o, 1.4, i === 4); } }); }
-    ob('abc', 795, pick([-6, 0, 6])); ob('bricks', 176, pick([-6, 5])); ob('duck', 292, pick([-7, 7])); ob('abc', 372, pick([-3, 6])); ob('bricks', 505, pick([-6, 6])); ob('duck', 640, pick([-6, 0, 6])); ob('abc', 745, pick([-6, 2])); ob('bricks', 868, pick([-6, 6])); ob('duck', 960, pick([-7, -1])); ob('abc', 1100, pick([-7, 7]));
+    ob('abc', 795, pick([-6, 0, 6])); ob('bricks', 176, pick([-6, 5])); ob('duck', 292, pick([-7, 7])); ob('abc', 372, pick([-3, 6])); ob('bricks', 505, pick([-6, 6])); ob('duck', 640, pick([-6, 0, 6])); ob('abc', 745, pick([-6, 2])); ob('bricks', 868, pick([-6, 6])); ob('duck', 960, pick([-7, -1])); ob('abc', 1100, -7);
     trail(20, 7); trail(130, -7, -2); trail(215, 4, -4); trail(345, -7, 0); trail(450, 7, 0); trail(515, 0, 6, 7, true); trail(655, -5, 5); trail(770, -6, -6); trail(890, 6, -4); trail(1020, 6, 0); trail(1140, -5, 5);
   }
 });
@@ -326,7 +326,7 @@ LEVELS.push({ ...DAY, id: 9, cup: 1, name: 'Garden Mayhem', sub: 'Giant garden �
 /* ================= 10. THE VACUUM FACTORY ================= */
 LEVELS.push({ ...DAY, id: 10, cup: 2, name: 'Vacuum Factory', sub: 'Championship circuit · presses, robot arms, magnets and giant gears', aiSkill: 1.05, aiMistake: 0.06, ballStar: 0.15,
   path: [[0, 60, 0], [0, 0, 0], [0, -80, 0], [26, -144, 2], [84, -168, 9], [138, -130, 17], [118, -76, 20], [62, -50, 20], [0, -45, 20], [-60, -46, 18], [-118, -72, 12], [-170, -46, 6], [-176, 8, 2], [-126, 36, 0], [-78, 60, 0], [-86, 112, 0], [-142, 124, 0], [-178, 164, 0], [-138, 214, 0], [-62, 208, 0], [-6, 154, 0]],
-  branches: [{ a: 1085, b: 1270, side: -1, off: 30 }],
+  branches: [{ a: 1085, b: 1270, side: -1, off: 30, ramp: 66 }],
   sky: [[0, '#2a3348'], [0.5, '#59647e'], [1, '#59647e']], fog: 0x6b7690, fogNear: 120, fogFar: 620, ground: '#5b6274', ground2: '#464c5c', shoulder: '#f3c22c', road: '#4a5064', lines: '#ffd23a', under: 0x343a4c,
   rocks: [0x6b7690, 0x8a94aa, 0xa8b2c6], land: 0, horizon: 'none', ridges: [], clouds: null, orb: { at: [120, 220, -600], r: 1, color: 0xffffff, glow: 260, halo: 'rgba(200,220,255,.4)' }, accent: 0xff7a1f, gloss: 0.5,
   hemi: [0xdfe8ff, 0x6a5a5a, 0.7], sun: [0xfff0dc, 1.15], edge: [0xf3c22c, 0x23262f], crate: 0xc88a4a, dust: '#c8ccd8',

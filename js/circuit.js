@@ -40,11 +40,13 @@ function makePath(L) {
     const h = s => { const a = Math.min(smooth(b.a + ramp * 0.62, b.a + ramp * 1.7, s), 1 - smooth(b.b - ramp * 1.7, b.b - ramp * 0.62, s)); return (b.lift || 0) * a; };
     return { ...b, w, sg, c, h, inside: s => s > b.a && s < b.b, joined: s => Math.abs(c(s)) - w < 10.4 };
   });
+  // which way a side route turns away from the main road here, for someone at x on it
+  P.sideTurn = (x, z) => { const s = P.s(z), b = P.branches.length && P.branchAt(s); if (!b) return 0; const f = clamp((b.sg * x - 9) / 3, 0, 1); return f && f * Math.atan((b.c(s + 1.5) - b.c(s - 1.5)) / 3 / clamp(1 - P.k(z) * x, 0.3, 2.2)); };
   P.branchAt = s => P.branches.find(b => b.inside(s));
   // which floor height applies this far from the middle
   P.lift = (x, z) => { if (Math.abs(x) < 10.5) return 0; const s = P.s(z), b = P.branchAt(s); return b && Math.sign(x) === b.sg ? b.h(s) : 0; };
   // how far left and right someone at x may go
-  P.bounds = (x, z) => { const s = P.s(z), b = P.branchAt(s); if (!b) return [-10, 10]; const c = b.c(s), e = c + b.sg * b.w; if (b.joined(s)) return b.sg > 0 ? [-10, Math.max(10, e)] : [Math.min(-10, e), 10]; return b.sg * x > 10.2 ? [c - b.w, c + b.w] : [-10, 10]; };
+  P.bounds = (x, z) => { const s = P.s(z), b = P.branchAt(s); if (!b) return [-10, 10]; const c = b.c(s), e = b.sg * lerp(10, b.sg * c + b.w, clamp((b.b - s) / 14, 0, 1)); if (b.joined(s)) return b.sg > 0 ? [-10, Math.max(10, e)] : [Math.min(-10, e), 10]; return b.sg * x > 10.2 ? [c - b.w + 0.2, c + b.w - 0.2] : [-10, 10]; };
   // distance from a world point to the nearest bit of road, and that road's height. Checked on a coarse grid for speed
   const cell = 16, grid = new Map(), key = (a, b) => a * 4096 + b, bp = [];
   for (let i = 0; i < n; i += 2) bp.push([pts[i][0], pts[i][2], pts[i][1], 0, i]);

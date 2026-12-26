@@ -6,20 +6,19 @@ const lapZ = z => PATH ? -wrapN(-z, PATH.n) : z;
 /* How each rival drives. line: how well they cut corners, wild: how often they make mistakes, pace: raw speed,
    push: how eager they are to boost, aim: how quickly they use a power-up, cut: how often they take a side route */
 const PERSON = {
-  dave:   { line: 0.85, wild: 0.8, pace: 1,     push: 0.5, aim: 0.6, cut: 0.4,  type: 'Steady all-rounder' },
-  rosie:  { line: 0.6,  wild: 1,   pace: 0.985, push: 0.4, aim: 0.5, cut: 0.3,  type: 'Collects every ball' },
-  dasz:   { line: 0.8,  wild: 1.1, pace: 1.0,   push: 1,   aim: 1,   cut: 0.35, type: 'Bully: boosts into you' },
+  avocado:   { line: 0.85, wild: 0.8, pace: 1,     push: 0.5, aim: 0.6, cut: 0.4,  type: 'Steady all-rounder' },
+  pineapple: { line: 0.7,  wild: 0.9, pace: 0.995, push: 0.8, aim: 0.7, cut: 0.3,  type: 'Bully: collects every ball' },
+  dragon:    { line: 0.8,  wild: 1.1, pace: 1.0,   push: 1,   aim: 1,   cut: 0.4,  type: 'Hot-headed: boosts into you' },
   citrus: { line: 1,    wild: 0.5, pace: 1.012, push: 0.7, aim: 0.6, cut: 0.6,  type: 'Clean, fast racing line' },
   sunset: { line: 0.95, wild: 0.6, pace: 0.995, push: 0.5, aim: 0.45, cut: 0.5, type: 'Smooth and patient' },
   mantis: { line: 0.7,  wild: 1.7, pace: 1.015, push: 0.9, aim: 0.85, cut: 0.8, type: 'Wild: loves a shortcut' }
 };
-const SKILL = { easy: 0.86, normal: 0.97, hard: 1.055 };
+const SKILL = { easy: 0.81, normal: 0.905, hard: 1 };
 /* One special talent per vehicle */
 const PERKS = {
-  dave: 'Lucky: gets better power-ups', rosie: 'Big tank: balls give 25% more boost', dasz: 'Heavy: shoves everyone harder',
+  avocado: 'Lucky: gets better power-ups', pineapple: 'Heavy: shoves everyone harder', dragon: 'Fired up: balls give 25% more boost',
   citrus: 'Drift king: longer drift boosts', sunset: 'Smooth: mud and slicks do less', mantis: 'Slipstream: stronger tow behind rivals'
 };
-TRUCKS.dasz.mass = 1.3;
 
 /* odds = how likely in first place, in the middle, and in last place */
 const ITEMS = {
@@ -36,7 +35,7 @@ const ITEMS = {
 };
 const itemIcon = k => `<svg viewBox="0 0 24 24">${ITEMS[k].icon}</svg>`;
 function rollItem(r) {
-  const n = racers.length - 1, p = clamp((r.place - 1) / Math.max(1, n) + (r.key === 'dave' ? 0.2 : 0), 0, 1), w = k => { const o = ITEMS[k].odds; return p < 0.5 ? lerp(o[0], o[1], p * 2) : lerp(o[1], o[2], p * 2 - 1); };
+  const n = racers.length - 1, p = clamp((r.place - 1) / Math.max(1, n) + (r.key === 'avocado' ? 0.2 : 0), 0, 1), w = k => { const o = ITEMS[k].odds; return p < 0.5 ? lerp(o[0], o[1], p * 2) : lerp(o[1], o[2], p * 2 - 1); };
   const ks = Object.keys(ITEMS); let t = ks.reduce((s, k) => s + w(k), 0) * Math.random(); for (const k of ks) if ((t -= w(k)) <= 0) return k; return 'turbo';
 }
 
@@ -109,8 +108,8 @@ function applyZones(r, dt) {
   for (const q of zones) {
     if (z > q.z0 || z < q.z1 || x < q.l0 || x > q.l1 || (q.on && !q.on(time))) continue;
     if (q.type === 'boost') { if (r.turbo < 0.5) { if (r === player) { sweep(500, 3200, 0.45, 0.4); tone(440, 0.25, 'sawtooth', 0.07, 1300); } r.turbo = 0.95; } }
-    else if (q.type === 'slow') { if (r.mega > 0) continue; r.slow = Math.min(r.slow, 1 - (r.def.hover ? 0.2 : 0.34) * soft * q.k); if (r.fwd > 8 && Math.random() < 0.4) spawn(r.x + random(-2, 2), r.y + 0.4, r.z + random(1, 3), random(-3, 3), random(3, 7), random(0, 5), q.c || L.dust, 0.6, 16, 0.5, 0, 0.5, 0.9); }
-    else if (q.type === 'slick') { if (r.slip <= 0 && r.fwd > 14 && !(r.mega > 0) && !(r.slickCd > 0)) { r.slip = (r.def.hover ? 0.55 : 1.05) * soft; r.slickCd = 2.4; if (r === player) { toast(q.say || 'Slippery!', 0.9, q.c || '#9fe8ff'); tone(300, 0.35, 'sine', 0.13, 120); } } }
+    else if (q.type === 'slow') { if (r.mega > 0) continue; r.slow = Math.min(r.slow, 1 - 0.27 * soft * q.k); if (r.fwd > 8 && Math.random() < 0.4) spawn(r.x + random(-2, 2), r.y + 0.4, r.z + random(1, 3), random(-3, 3), random(3, 7), random(0, 5), q.c || L.dust, 0.6, 16, 0.5, 0, 0.5, 0.9); }
+    else if (q.type === 'slick') { if (r.slip <= 0 && r.fwd > 14 && !(r.mega > 0) && !(r.slickCd > 0)) { r.slip = 0.75 * soft; r.slickCd = 2.4; if (r === player) { toast(q.say || 'Slippery!', 0.9, q.c || '#9fe8ff'); tone(300, 0.35, 'sine', 0.13, 120); } } }
     else if (q.type === 'belt') r.z -= q.k * dt;
     else if (q.type === 'side') r.x += q.k * dt * soft;
     else if (q.type === 'zap') { if (!(r.safe > 0)) hurt(r, q.say || 'the laser', null); }
@@ -236,5 +235,5 @@ function circuitTarget(r, lat) {
   const a = r.ai, s = PATH.s(r.z), b = PATH.branches.find(q => s > q.a - 80 && s < q.b); a.target = clamp(a.target, -8.4, 8.4); if (!b) { a.br = undefined; return; }
   if (a.br === undefined) a.br = Math.random() < a.cut; const on = b.sg * lat > 10.2;
   if (a.br && !on && s > b.a && !b.joined(s)) a.br = false;
-  if (on) a.target = b.c(Math.min(s + 10, b.b)); else if (a.br && s < b.b - 60) a.target = s < b.a ? b.sg * 8.2 : b.c(s + 12);
+  if (on) a.target = b.c(Math.min(s + 10, b.b)); else if (a.br && s < b.b - 60) { if (s > b.a - 50) a.target = s < b.a - 22 ? b.sg * 8 : s < b.a ? b.sg * 9.5 : b.c(s + 12) + b.sg * 6; }
 }

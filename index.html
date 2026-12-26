@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Vacuum Racers</title>
-<meta name="description" content="Race vacuum trucks and hover cars across four tracks. Suck up every ball, boost, smash your rivals and fly round the loops.">
+<meta name="description" content="Race six vacuum-powered hovercraft over ten tracks and three cups. Suck up every ball, drift, boost and smash your rivals.">
 <meta name="theme-color" content="#182034">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Vacuum Racers">
 <meta property="og:title" content="Vacuum Racers">
-<meta property="og:description" content="A 3D vacuum-truck racing game. Suck up the balls, boost and smash your rivals.">
+<meta property="og:description" content="A 3D hover racing game. Suck up the balls, boost and smash your rivals.">
 <meta property="og:image" content="https://magwima.github.io/Vaccum-Racer/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -208,6 +208,7 @@
   .how b{color:var(--gold);font-weight:900}
   #results{--w:900px}
   #results .card{display:grid;grid-template-columns:1fr 1.05fr;gap:8px 36px;align-items:center}
+  @media (max-height:480px){#resUnlock{order:-1;margin:0 0 4px} #results .actions{position:sticky;bottom:-1px;background:var(--ink);padding:8px 0;z-index:2}}
   #resPlace{font-family:var(--display);font-size:52px;line-height:1;margin:0}
   #resLevel{font-weight:800;color:var(--soft);font-size:16px;margin-top:8px}
   .starRow{display:flex;gap:14px;margin:18px 0 16px}
@@ -238,7 +239,7 @@
 
   /* phones held sideways, and short windows */
   @media (max-height:560px) and (min-width:641px){
-    #menu{gap:8px 12px;padding:calc(8px + var(--t)) calc(14px + var(--r)) calc(10px + var(--b)) calc(14px + var(--l));grid-template-columns:176px 1fr 244px}
+    #menu{gap:4px 12px;padding:calc(5px + var(--t)) calc(14px + var(--r)) calc(6px + var(--b)) calc(14px + var(--l));grid-template-columns:176px 1fr 244px}
     .logo{font-size:23px} .starTotal,.iconBtn{height:44px} .iconBtn{width:44px} .starTotal{font-size:16px}
     #truckCards{gap:5px} .truck{border-width:2px;border-radius:10px;padding:3px 3px 2px;gap:0} .truck img{height:36px} .truck b{font-size:13px}
     #stats{padding:8px 12px 10px;display:grid;grid-template-columns:1fr auto;align-items:center} #stats h2{font-size:18px} #stats p{display:none} .wallet{padding:3px 9px;margin:0;font-size:0} .wallet b{font-size:17px} .wallet::after{content:"pts";font-size:14px;margin-left:4px}
@@ -247,7 +248,7 @@
     #raceBtn{min-width:120px;font-size:25px;padding:0 16px} #raceBtn:disabled{font-size:15px}
     .card{padding:16px 22px 20px} .card>h2{font-size:26px;margin-bottom:10px} .how{margin:10px 0 14px;font-size:15px;gap:5px}
     #options .card{width:min(100%,820px)} .optTop{margin-bottom:6px} .optTop h2{font-size:24px} #setRows,#keyRows{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;margin-bottom:10px} #options .opt,.keyRow{font-size:15px;padding:5px 0} .keyRow button{min-height:36px;min-width:96px} .padNote{margin:6px 0 8px!important;font-size:14px} #optClose{min-height:44px;padding:10px 20px}
-    #cupTabs button{min-height:34px;font-size:14px;padding:0 10px} .trackCol{gap:5px} .raceCol{gap:8px} #cupBtn{min-height:38px;font-size:13px;padding:5px 8px} #stats .perk{display:none} #resRest div{padding:3px 10px;margin-top:4px} #resCup:not(:empty){padding:6px 12px;margin-top:6px} .cupT div{font-size:14px;line-height:1.25} #cupEndIn svg{width:84px;height:84px} #cupEndIn h2{font-size:28px}
+    #cupTabs button{min-height:34px;font-size:14px;padding:0 10px} .trackCol{gap:5px} .raceCol{gap:8px} #cupBtn{min-height:34px;font-size:13px;padding:3px 8px} #stats .perk{display:none} #resRest div{padding:3px 10px;margin-top:4px} #resCup:not(:empty){padding:6px 12px;margin-top:6px} .cupT div{font-size:14px;line-height:1.25} #cupEndIn svg{width:84px;height:84px} #cupEndIn h2{font-size:28px}
     #mapBox{width:104px;height:104px;top:calc(62px + var(--t))} #itemBox{left:calc(276px + var(--l))} #warn{bottom:calc(104px + var(--b));font-size:18px;padding:6px 14px}
     #resPlace{font-size:36px} #resLevel{margin-top:4px;font-size:15px} .starRow{margin:8px 0} .starItem .s{font-size:32px} .resStats{padding-top:8px} .resStats b{font-size:20px} .podium img{height:58px} .podium .p1 p{padding-bottom:26px} .podium .p2 p{padding-bottom:15px} .podium p{padding-top:5px} .podium i{display:none}
     #resPoints{margin-top:8px;padding:6px 12px} #resPoints b{font-size:18px}
@@ -314,7 +315,7 @@
 </div>
 
 <div id="splash" role="button" tabindex="0" aria-label="Vacuum Racers. Press any key or tap to start">
-  <img src="poster.jpg" alt="Vacuum Racers poster: Dave's yellow rally Mini between Rosie and Dasz on a neon start line">
+  <img src="poster.jpg" alt="Vacuum Racers poster: Pineapple between Dragon and Avocado on a neon start line">
   <div class="press" id="pressTxt">Press any key to start</div>
 </div>
 
@@ -411,7 +412,7 @@ document.getElementById('errBtn').addEventListener('click', function () { locati
 <script>
 /* =====================================================================
    VACUUM RACERS
-   Four tracks, three trucks (Dave, Rosie, Dasz), AI rivals, boost,
+   Ten tracks, six hover vehicles, three cups, AI rivals, boost,
    smashing, ramps, hazards, sound and saved progress.
    Units: 1 unit ≈ 1 metre. Y points up. Racers drive toward NEGATIVE Z.
    The road bends left and right: cx(z) gives the road centre at any z,
@@ -433,7 +434,7 @@ function formatTime(t) { const m = Math.floor(t / 60); return m + ':' + (t % 60)
 
 /* ---------- 2. SAVED PROGRESS ---------- */
 const SAVE_KEY = 'vacuumRacer-v2';
-let save = { unlocked: 1, best: {}, truck: 'dave', level: 1, muted: false, gfx: 'auto', motion: '', points: 0, up: {} };   // gfx, motion, points and up (upgrades) were added later; older saves keep working
+let save = { unlocked: 1, best: {}, truck: 'avocado', level: 1, muted: false, gfx: 'auto', motion: '', points: 0, up: {} };   // gfx, motion, points and up (upgrades) were added later; older saves keep working
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (!s) Object.assign(save, { level: 5, skill: 'easy', help: true });   // first time: the first circuit, easy rivals, steering help
   if (s) { for (const k in s.best || {}) if (s.best[k].time < 12) delete s.best[k].time;   // impossible times from an old collision bug
     if (s.points === undefined) save.points = Object.values(s.best || {}).reduce((n, b) => n + (b.stars || 0) * 50, 0); save = Object.assign(save, s); } } catch (e) {}   // stars won before points existed are paid out once
@@ -441,35 +442,40 @@ try { // keep the best time from the old prototype
   const old = parseFloat(localStorage.getItem('vacuumRacerBest'));
   if (!isNaN(old) && !save.best[1]) save.best[1] = { time: old, balls: 0, stars: 0 };
 } catch (e) {}
+{ // the first three vehicles were replaced by new ones, which take over their upgrades
+  const was = { dave: 'avocado', rosie: 'pineapple', dasz: 'dragon' }; save.truck = was[save.truck] || save.truck; save.up = { ...save.up };
+  for (const k in was) if (save.up[k]) { save.up[was[k]] = save.up[was[k]] || save.up[k]; delete save.up[k]; }
+  if (!Object.keys(save.best || {}).length && !save.points && save.skill === undefined) Object.assign(save, { level: 5, skill: 'easy', help: true });   // opened before, but never raced
+}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
-/* ---------- 3. TRUCKS AND TRACKS ---------- */
+/* ---------- 3. VEHICLES AND TRACKS ---------- */
+// Everything here hovers: no wheels. mass: how hard it is to push around. rad: how wide it counts as when it hits things. bank: how far it leans into a bend.
 const TRUCKS = {
-  dave:  { name: 'Dave',  css: '#e8b02a', body: 0xd9a521, tank: 0xc98a26, band: 0xc2621f, trim: 0x3f9c94, sub: 'Good at everything, easy to drive.',
-           maxSpeed: 42, accel: 46, grip: 7,   turn: 2.4,  vacR: 11,   pull: 140 },
-  rosie: { name: 'Rosie', css: '#ff6fa8', body: 0xe8708f, tank: 0xf6b5c8, band: 0xffffff, trim: 0x8a4fd6, sub: 'Quick start and the strongest suction.',
-           maxSpeed: 40, accel: 53, grip: 8.6, turn: 2.75, vacR: 12.5, pull: 165 },
-  dasz:  { name: 'Dasz',  css: '#b48cff', body: 0x2e9e94, tank: 0x2b3432, band: 0xe8b02a, trim: 0xe8b02a, sub: 'Fastest of the trucks, but weak suction.',
-           maxSpeed: 46, accel: 42, grip: 6,   turn: 2.2,  vacR: 9.5,  pull: 125 },
-  // Hover cars: no wheels. They float over oil and steer better in the air, but they're light, so trucks push them around.
-  // mass: 1 = a truck. rad: how wide it counts as when it hits things. bank: how far it leans into a bend.
-  citrus: { name: 'Citrus Zing',   short: 'Citrus', hover: true, mass: 0.8,  bank: 0.3, rad: 2.2, css: '#ff9a2e', body: 0xf58a1f, tank: 0xf58a1f, band: 0xfff3d6, trim: 0x5fa83c, sub: 'Hover car. The fastest, with the best control.',
-           maxSpeed: 48, accel: 55, grip: 10,  turn: 3.1,  vacR: 10.5, pull: 135 },
-  sunset: { name: 'Sunset Sprint', short: 'Sunset', hover: true, mass: 0.85, bank: 0.24, css: '#ff6b4a', body: 0xf0602c, tank: 0xfff3e2, band: 0x7fd0c0, trim: 0x7fd0c0, sub: 'Hover car. Smooth, with good suction.',
+  avocado:   { name: 'Avocado',   mass: 0.9,  bank: 0.26, css: '#c6dc4e', body: 0x5d7020, tank: 0xf0f06a, band: 0xa9551f, trim: 0xe9dcc6, sub: 'Good at everything, easy to drive.',
+           maxSpeed: 43, accel: 49, grip: 7.6, turn: 2.65, vacR: 11.2, pull: 142 },
+  pineapple: { name: 'Pineapple', mass: 1.35, bank: 0.16, css: '#ffcf33', body: 0xf5a80f, tank: 0xfff3d6, band: 0x5f8a3c, trim: 0xa9551f, sub: 'Heavy van with the strongest suction.',
+           maxSpeed: 42.5, accel: 47, grip: 8.2, turn: 2.5, vacR: 12.6, pull: 168 },
+  dragon:    { name: 'Dragon',    mass: 1,    bank: 0.3,  css: '#ff4f93', body: 0xe8156b, tank: 0xfff3e2, band: 0x9cc552, trim: 0x9cc552, sub: 'Second only to Citrus for speed. Weak suction.',
+           maxSpeed: 46.5, accel: 46, grip: 6.4, turn: 2.4, vacR: 9.6, pull: 126 },
+  citrus: { name: 'Citrus Zing',   short: 'Citrus', mass: 0.8,  bank: 0.3, rad: 2.2, css: '#ff9a2e', body: 0xf58a1f, tank: 0xf58a1f, band: 0xfff3d6, trim: 0x5fa83c, sub: 'The fastest, with the best control. Small suction.',
+           maxSpeed: 48, accel: 55, grip: 10,  turn: 3.1,  vacR: 9.4,  pull: 118 },
+  sunset: { name: 'Sunset Sprint', short: 'Sunset', mass: 0.85, bank: 0.24, css: '#ff6b4a', body: 0xf0602c, tank: 0xfff3e2, band: 0x7fd0c0, trim: 0x7fd0c0, sub: 'Smooth, with good suction.',
            maxSpeed: 44, accel: 48, grip: 7.8, turn: 2.6,  vacR: 11.8, pull: 150 },
-  mantis: { name: 'Mantis Moto',   short: 'Mantis', hover: true, mass: 0.6,  bank: 0.5, rad: 2.4, css: '#a9d65c', body: 0xb9cf8a, tank: 0x3b6b80, band: 0xf0602c, trim: 0xfff3e2, sub: 'Hover bike. Quickest start, slim and slidy.',
+  mantis: { name: 'Mantis Moto',   short: 'Mantis', mass: 0.6,  bank: 0.5, rad: 2.4, css: '#a9d65c', body: 0xb9cf8a, tank: 0x3b6b80, band: 0xf0602c, trim: 0xfff3e2, sub: 'A bike. Quickest start, slim and slidy.',
            maxSpeed: 42.5, accel: 57, grip: 6,   turn: 2.7,  vacR: 9,    pull: 120 }
 };
 for (const k in TRUCKS) TRUCKS[k].key = k;
+if (!TRUCKS[save.truck]) save.truck = 'avocado';
 
 /* Points and upgrades. Points come from racing; each vehicle has its own five levels for each stat. */
 const PLACE_POINTS = [100, 70, 50, 30, 20], STAR_POINTS = 50, SMASH_POINTS = 20, AIR_POINTS = 10, LOOP_POINTS = 20, COMBO_POINTS = 10;
 const UP_COST = [100, 150, 250, 400, 600];
 const STATS = [   // name, what one level adds, and the value shown on the bar with the range it is drawn over
-  { name: 'Top speed', add: { maxSpeed: 1.2 },          val: d => d.maxSpeed, lo: 35, hi: 53.5 },
+  { name: 'Top speed', add: { maxSpeed: 1.2 },          val: d => d.maxSpeed, lo: 35, hi: 54.5 },
   { name: 'Start',     add: { accel: 3 },               val: d => d.accel, lo: 34, hi: 73 },
   { name: 'Handling',  add: { turn: 0.09, grip: 0.4 },  val: d => d.turn * 2 + d.grip * 0.5, lo: 6.2, hi: 13.1 },
-  { name: 'Suction',   add: { vacR: 0.5, pull: 10 },    val: d => d.vacR + d.pull / 20, lo: 12, hi: 25.8 }
+  { name: 'Suction',   add: { vacR: 0.5, pull: 10 },    val: d => d.vacR + d.pull / 20, lo: 12, hi: 26.5 }
 ];
 const upsOf = k => STATS.map((_, i) => clamp(((save.up || {})[k] || [])[i] | 0, 0, UP_COST.length));
 function tuned(k, ups = upsOf(k)) {   // a vehicle's numbers with its upgrades added
@@ -1387,44 +1393,33 @@ function buildCourse() {
 }
 
 /* ---------- 6. TRUCK MODELS ---------- */
-/* 3D bodies modelled in Blender (models/*.glb). The wheels were cut out of the models and are
-   added below in code so they can spin and steer. Numbers: scale to game size, lift so the
-   wheels touch the ground, wheel positions [x, y, z], nozzle mouth [x, y, z, radius]. */
+/* The vehicles' 3D bodies (models/*.glb, nose towards -x). scale and lift put them at game size with a gap underneath;
+   nozzle: the grille that sucks [x, y, z, radius]; tail: where the exhaust flames start [x, y, half the distance between them];
+   pads: where they push against the road [x, z, radius, height of the pad]. */
 const TRUCK_GLB = {
-  // Dave drives MOONBEAM, a yellow rally Mini built from a blueprint sheet (models/mini.glb, already at game size).
-  // wheelTex: the gold rim and Dunlop tread from the same sheet, painted on the code wheels.
-  dave:  { file: 'mini', scale: 1.25, lift: 0, wheelR: 0.875, wheelW: 0.78, nozzle: [4.15, 1.19, 0, 0.52], tail: [-4.15, 0.8, 1.1], wheelTex: true,
-           wheels: [[2.743, 0.875, -1.79], [2.743, 0.875, 1.79], [-2.786, 0.875, -1.79], [-2.786, 0.875, 1.79]] },
-  rosie: { scale: 0.3436, lift: 2.294, wheelR: 0.759, wheelW: 0.8, nozzle: [4.511, 1.355, -0.003, 0.701], tail: [-4.5, 1.1, 0.8],
-           wheels: [[2.22, 0.751, -1.173], [2.22, 0.751, 1.173], [-2.33, 0.717, -1.132], [-2.33, 0.717, 1.132]] },
-  // Dasz: new Meshy body with its own wheels cut out; the red wheel (models/dasz-wheel.glb) is fitted by code so it spins and steers
-  dasz:  { scale: 4.77, lift: 2.275, wheelR: 0.88, wheelW: 1.03, nozzle: [4.499, 1.324, -0.011, 0.646], tail: [-4.5, 1.35, 0.75], wheelGlb: 'dasz-wheel', wheelScale: 0.926,
-           wheels: [[1.527, 0.88, -1.28], [1.527, 0.88, 1.28], [-2.10, 0.88, -1.28], [-2.10, 0.88, 1.28]] },
-  // Hover cars: lift includes the gap under them. pads: where they push against the road [x, z, radius, height of the pad]
-  citrus: { scale: 4.1, lift: 2.45, nozzle: [3.62, 1.5, 0, 0.62], tail: [-3.75, 1.95, 0.62], wheels: [], pads: [[-0.65, -2.25, 1.35, 0.86], [-0.65, 2.25, 1.35, 0.86]] },
-  sunset: { scale: 4.4, lift: 2.55, nozzle: [4.05, 1.12, 0, 0.55], tail: [-3.75, 1, 0.42], wheels: [], pads: [[2.6, -1.6, 1.1, 0.84], [2.6, 1.6, 1.1, 0.84], [-2.7, -1.6, 1.1, 0.84], [-2.7, 1.6, 1.1, 0.84]] },
-  mantis: { scale: 4.3, lift: 2.2, nozzle: [3.95, 1.15, 0, 0.36], tail: [-3.95, 2, 0.14], wheels: [], pads: [[2.55, 0, 0.95, 0.76], [-2.2, 0, 1.15, 0.76]] }
+  avocado:   { scale: 4.3, lift: 2.12, nozzle: [4.0, 1.55, 0, 0.62], tail: [-3.95, 1.84, 0.62], pads: [[1.95, -1, 1, 0.86], [1.95, 1, 1, 0.86], [-1.45, -1, 1, 0.86], [-1.45, 1, 1, 0.86]] },
+  pineapple: { scale: 4.3, lift: 2.45, nozzle: [4.05, 1.55, 0, 0.72], tail: [-3.95, 2.15, 0.62], pads: [[2.2, -1.15, 1.15, 0.84], [2.2, 1.15, 1.15, 0.84], [-1.7, -1.15, 1.3, 0.84], [-1.7, 1.15, 1.3, 0.84]] },
+  dragon:    { scale: 4.3, lift: 2.4, nozzle: [4.0, 1.5, 0, 0.6], tail: [-3.85, 2.1, 0.56], pads: [[2.6, -1.2, 0.95, 0.92], [2.6, 1.2, 0.95, 0.92], [-0.35, -1.2, 1.1, 0.9], [-0.35, 1.2, 1.1, 0.9]] },
+  citrus: { scale: 4.1, lift: 2.45, nozzle: [3.62, 1.5, 0, 0.62], tail: [-3.75, 1.95, 0.62], pads: [[-0.65, -2.25, 1.35, 0.86], [-0.65, 2.25, 1.35, 0.86]] },
+  sunset: { scale: 4.4, lift: 2.55, nozzle: [4.05, 1.12, 0, 0.55], tail: [-3.75, 1, 0.42], pads: [[2.6, -1.6, 1.1, 0.84], [2.6, 1.6, 1.1, 0.84], [-2.7, -1.6, 1.1, 0.84], [-2.7, 1.6, 1.1, 0.84]] },
+  mantis: { scale: 4.3, lift: 2.2, nozzle: [3.95, 1.15, 0, 0.36], tail: [-3.95, 2, 0.14], pads: [[2.55, 0, 0.95, 0.76], [-2.2, 0, 1.15, 0.76]] }
 };
 function loadTruckModels(onLoad) {
   if (!THREE.GLTFLoader) return Promise.resolve();
   const loader = new THREE.GLTFLoader();
-  const one = key => new Promise(res => loader.load(`models/${TRUCK_GLB[key].file || key}.glb`, gltf => {
+  const one = key => new Promise(res => loader.load(`models/${key}.glb`, gltf => {
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
       o.castShadow = true; o.receiveShadow = true; o.userData.shared = true;
       if (o.material) { o.material.metalness = Math.min(o.material.metalness, 0.3); o.material.userData.shared = true; }
     });
     TRUCK_GLB[key].scene = gltf.scene; res();
-  }, undefined, () => res()));          // if a model fails, that truck falls back to the box version
-  const wheel = G => new Promise(res => loader.load(`models/${G.wheelGlb}.glb`, gltf => {   // a separate wheel model for trucks that use one
-    gltf.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.shared = true; if (o.material) o.material.userData.shared = true; } });
-    G.wheelScene = gltf.scene; res();
-  }, undefined, () => res()));
+  }, undefined, () => res()));          // if a model fails, that vehicle gets a simple stand-in
   // the chosen vehicle comes first; the rest follow, and racing can start as soon as there are enough of them
-  const full = k => Promise.all([one(k), TRUCK_GLB[k].wheelGlb ? wheel(TRUCK_GLB[k]) : 0]).then(() => { TRUCK_GLB[k].done = true; onLoad(k); });
+  const full = k => one(k).then(() => { TRUCK_GLB[k].done = true; onLoad(k); });
   return full(save.truck).then(() => Promise.all(Object.keys(TRUCK_GLB).filter(k => k !== save.truck).map(full)));
 }
-// What every truck gets, whichever body it has: boost flames at the back and a soft shadow where it meets the road
+// What every vehicle gets, whichever body it has: boost flames at the back and a soft shadow where it meets the road
 function dress(m, tail) {
   m.flames = new THREE.Group(); m.flames.visible = false; m.model.add(m.flames); m.tail = tail;
   for (const s of [-1, 1]) for (const [rad, len, c, o] of [[0.52, 4.2, 0xff5a1a, 0.9], [0.3, 2.7, 0xffdf90, 1]]) {
@@ -1437,7 +1432,7 @@ function dress(m, tail) {
 }
 const FLAME = canvasTex(4, 64, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#000'); gr.addColorStop(0.55, '#777'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
 const BLOB = canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.filter = 'blur(7px)'; g.fillStyle = '#fff'; g.fillRect(20, 15, w - 40, h - 30); });
-// Hover cars: a lit ring under each pad, and the glow it throws on the road
+// A lit ring under each pad, and the glow it throws on the road
 const PAD_GLOW = canvasTex(64, 64, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#888'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, w, w); });
 const PAD_GEO = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), PAD_RING = new THREE.TorusGeometry(0.62, 0.07, 6, 24).rotateX(Math.PI / 2), padMats = {};
 function floatPads(m, def, G) {
@@ -1460,85 +1455,21 @@ function buildGlbTruck(def, G) {
   const nozzleMat = smat({ color: 0x4fd1c5, emissive: 0x000000, side: THREE.DoubleSide, transparent: true, opacity: 0, depthWrite: false });
   const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(nr * 1.15, nr * 0.8, 0.5, 22, 1, true), nozzleMat);
   nozzle.position.set(nx - 0.15, ny, nz); nozzle.rotation.z = -Math.PI / 2; model.add(nozzle);
-  if (!G.wheels.length) { const m = dress({ group: g, model, wheels: [], nozzle, nozzleMat, pupils: [], glb: true }, G.tail); floatPads(m, def, G); return m; }
-  // Wheels: steer group → spin group → tyre, rim and hub (the bar on the hub shows the spin)
-  const wheels = [];
-  const wGeo = new THREE.CylinderGeometry(G.wheelR, G.wheelR, G.wheelW, 22);
-  let wMat = mat(0x1d1d1d, { roughness: 0.9 });
-  if (G.wheelTex) {   // textured tyre: tread round the side, the painted rim on both faces
-    if (!G.wheelMats) {   // made once and shared by every race, so the cleanup keeps them
-      const tl = new THREE.TextureLoader(), tread = tl.load('models/mini-tread.jpg'), rimTex = tl.load('models/mini-wheel.png');
-      tread.wrapS = tread.wrapT = THREE.RepeatWrapping; tread.repeat.set(6, 1);
-      const face = smat({ map: rimTex, transparent: true, alphaTest: 0.4, roughness: 0.6, metalness: 0.2 });
-      G.wheelMats = [smat({ map: tread, roughness: 0.9 }), face, face];
-      G.wheelMats.forEach(m => m.userData.shared = true);
-    }
-    wMat = G.wheelMats;
-  }
-  const rimGeo = new THREE.CylinderGeometry(G.wheelR * 0.55, G.wheelR * 0.55, G.wheelW + 0.04, 16), rimM = mat(def.body, { roughness: 0.4, metalness: 0.3 });
-  const hubGeo = new THREE.BoxGeometry(G.wheelR * 1.1, G.wheelR * 0.22, G.wheelW + 0.08), hubM = mat(0xd8d8d8, { metalness: 0.7, roughness: 0.3 });
-  for (const [wx, wy, wz] of G.wheels) {
-    const steer = new THREE.Group(); steer.position.set(wx, wy, wz); model.add(steer);
-    const spin = new THREE.Group(); steer.add(spin);
-    if (G.wheelScene) {   // the wheel model: its axle runs along z; wheels on the far side turn round so the rim faces out
-      const w = G.wheelScene.clone(); w.scale.setScalar(G.wheelScale); if (wz < 0) w.rotation.y = Math.PI; spin.add(w);
-      wheels.push({ steer, spin, front: wx > 0 }); continue;
-    }
-    const t = new THREE.Mesh(wGeo, wMat); t.rotation.x = Math.PI / 2; t.castShadow = true; spin.add(t);
-    if (!G.wheelTex) { const rim = new THREE.Mesh(rimGeo, rimM); rim.rotation.x = Math.PI / 2; spin.add(rim); spin.add(new THREE.Mesh(hubGeo, hubM)); }
-    wheels.push({ steer, spin, front: wx > 0 });
-  }
-  return dress({ group: g, model, wheels, nozzle, nozzleMat, pupils: [], glb: true }, G.tail);
+  const m = dress({ group: g, model, nozzle, nozzleMat, glb: true }, G.tail); floatPads(m, def, G); return m;
 }
+/* If a model can't load, race a plain pod in the same colours */
 function buildTruck(def) {
   const G = TRUCK_GLB[def.key];
-  if (G && G.scene) return buildGlbTruck(def, G);
+  if (G.scene) return buildGlbTruck(def, G);
   const g = new THREE.Group(), model = new THREE.Group(); g.add(model);
-  const P = (geo, m, x, y, z) => addTo(model, geo, m, x, y, z);
-  const body = mat(def.body, { roughness: 0.55, metalness: 0.15 }), tank = mat(def.tank, { roughness: 0.45, metalness: 0.2 });
-  const dark = mat(0x3b2a1c), band = mat(def.band), trim = mat(def.trim);
-  P(new THREE.BoxGeometry(6, 0.6, 3.2), dark, 0, 0.9, 0);                                  // chassis
-  P(new THREE.BoxGeometry(2.2, 2.4, 3.2), body, 1.6, 2.3, 0);                               // cab
-  P(new THREE.BoxGeometry(0.1, 0.9, 2.6), mat(0x9fe3ee, { roughness: 0.1, metalness: 0.5 }), 2.72, 2.9, 0); // windscreen
-  P(new THREE.CylinderGeometry(1.4, 1.4, 3.6, 18), tank, -1.2, 2.3, 0).rotation.z = Math.PI / 2;            // tank
-  for (const bx of [-2.4, -0.2]) P(new THREE.CylinderGeometry(1.46, 1.46, 0.25, 18), band, bx, 2.3, 0).rotation.z = Math.PI / 2;
-  P(new THREE.BoxGeometry(0.5, 0.3, 3.3), trim, 2.75, 1.2, 0);                              // bumper
-  // Exhaust pipe (boost flames come out here)
-  P(new THREE.CylinderGeometry(0.18, 0.18, 1.6, 8), mat(0x777777, { metalness: 0.8, roughness: 0.3 }), 0.6, 3.6, -1.2);
-  // Nozzle at the front
+  const P = (geo, m, x, y, z) => addTo(model, geo, m, x, y, z), ball = new THREE.SphereGeometry(1, 20, 14), body = mat(def.body, { roughness: 0.55, metalness: 0.15 });
+  P(ball, body, 0, 1.75, 0).scale.set(4, 0.95, 1.8);
+  P(ball, mat(def.tank, { roughness: 0.45 }), -1, 2.3, 0).scale.set(1.9, 1, 1.3);
+  P(ball, mat(0x9fe3ee, { roughness: 0.1, metalness: 0.5 }), 1, 2.35, 0).scale.set(1.2, 0.8, 1);
+  P(new THREE.BoxGeometry(1.1, 1.3, 0.2), mat(def.band), -3, 2.9, 0);
   const nozzleMat = smat({ color: 0x3b2a1c, emissive: 0x000000, side: THREE.DoubleSide, roughness: 0.5 });
-  const nozzle = P(new THREE.CylinderGeometry(1.3, 0.55, 1.8, 22, 1, true), nozzleMat, 3.4, 1.5, 0);
-  nozzle.rotation.z = -Math.PI / 2;
-  // Eyes
-  const pupils = [];
-  for (const ez of [0.8, -0.8]) { P(new THREE.SphereGeometry(0.5, 16, 12), mat(0xffffff, { roughness: 0.3 }), 2.5, 3.55, ez); pupils.push(P(new THREE.SphereGeometry(0.22, 12, 8), mat(0x111111), 2.95, 3.6, ez)); }
-  // Character extras
-  if (def.name === 'Rosie') {
-    const bowM = mat(0xff4f8b), knot = mat(0xffffff);
-    for (const s of [-1, 1]) { const c = P(new THREE.ConeGeometry(0.55, 1.1, 10), bowM, 1.4, 3.95, s * 0.55); c.rotation.x = s * Math.PI / 2; }
-    P(new THREE.SphereGeometry(0.28, 10, 8), knot, 1.4, 3.95, 0);
-    for (const ez of [0.8, -0.8]) for (const k of [-1, 0, 1]) { const l = P(new THREE.BoxGeometry(0.06, 0.32, 0.06), mat(0x111111), 2.55, 4.1, ez + k * 0.2); l.rotation.x = k * 0.4; }
-  } else if (def.name === 'Dasz') {
-    P(new THREE.BoxGeometry(0.9, 0.12, 3.4), trim, -3.1, 3.9, 0);
-    for (const s of [-1, 1]) P(new THREE.BoxGeometry(0.4, 0.8, 0.15), dark, -3.0, 3.45, s * 1.2);
-    P(new THREE.BoxGeometry(2.25, 0.35, 3.25), trim, 1.6, 3.3, 0);                            // racing stripe
-  } else {
-    P(new THREE.BoxGeometry(0.9, 0.5, 0.5), mat(0xff6b3d, { emissive: 0xff3d00, emissiveIntensity: 0.6 }), 1.6, 3.75, 0); // roof beacon
-  }
-  // Headlights
-  const hl = mat(0xfff6c8, { emissive: 0xfff2b0, emissiveIntensity: L.night ? 1.6 : 0.4 });
-  for (const s of [-1, 1]) P(new THREE.BoxGeometry(0.12, 0.35, 0.5), hl, 2.78, 1.85, s * 1.15);
-  // Wheels: steer group → spin group → tyre
-  const wheels = [];
-  const wGeo = new THREE.CylinderGeometry(0.85, 0.85, 0.7, 18), wMat = mat(0x222222, { roughness: 0.9 }), hubM = mat(0xd8d8d8, { metalness: 0.7, roughness: 0.3 });
-  for (const [wx, wz] of [[1.8, 1.7], [1.8, -1.7], [-1.8, 1.7], [-1.8, -1.7]]) {
-    const steer = new THREE.Group(); steer.position.set(wx, 0.85, wz); model.add(steer);
-    const spin = new THREE.Group(); steer.add(spin);
-    const t = new THREE.Mesh(wGeo, wMat); t.rotation.x = Math.PI / 2; t.castShadow = true; spin.add(t);
-    const hub = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.25, 0.72), hubM); spin.add(hub);
-    wheels.push({ steer, spin, front: wx > 0 });
-  }
-  return dress({ group: g, model, wheels, nozzle, nozzleMat, pupils }, [-3.1, 1.2, 0.8]);
+  const nozzle = P(new THREE.CylinderGeometry(0.9, 0.5, 1.2, 22, 1, true), nozzleMat, 3.7, 1.6, 0); nozzle.rotation.z = -Math.PI / 2;
+  const m = dress({ group: g, model, nozzle, nozzleMat }, G.tail); floatPads(m, def, G); return m;
 }
 function nameTag(text, color) {
   const tex = canvasTex(256, 64, (g, w, h) => {
@@ -1678,10 +1609,9 @@ function updateAudio(dt) {
   const t = SFX.ctx.currentTime;
   const active = (state === 'racing' || state === 'countdown' || state === 'finished') && !paused;
   const sp = Math.hypot(player.vx, player.vz);
-  const hv = player.def.hover, hum = hv ? 1.9 : 1;   // hover cars hum higher and smoother
-  SFX.o1.type = hv ? 'triangle' : 'sawtooth'; SFX.o2.type = hv ? 'sine' : 'square';
+  const hum = 1.9;   // hover engines hum high and smooth
   SFX.o1.frequency.setTargetAtTime((48 + sp * 2.4 + (player.boosting ? 40 : 0)) * hum, t, 0.08);
-  SFX.o2.frequency.setTargetAtTime((24 + sp * 1.2) * hum * (hv ? 1.01 : 1), t, 0.08);
+  SFX.o2.frequency.setTargetAtTime((24 + sp * 1.2) * hum * 1.01, t, 0.08);
   SFX.engFilter.frequency.setTargetAtTime(380 + sp * 18, t, 0.1);
   SFX.engGain.gain.setTargetAtTime(active ? 0.05 + sp / 46 * 0.07 : 0, t, 0.15);
   SFX.vacGain.gain.setTargetAtTime(active && player.vacuum ? 0.16 : 0, t, 0.06);
@@ -1697,9 +1627,9 @@ function makeRacer(key, isAI, lat, z) {
   const r = {
     key, def, m, isAI, x: cx(z) + lat, z, y: 0, vy: 0, angle: roadAngle(z), vx: 0, vz: 0, fwd: 0,
     balls: 0, boost: 0, boosting: false, vacuum: false, slip: 0, spin: 0, finished: false, finishTime: 0,
-    bonkCd: 0, smashCd: 0, steerVis: 0, wheelRot: 0, bob: 0, bobV: 0, pitch: 0, lastFwd: 0, cp: 0, speedMul: 1, place: 1, airTime: 0, lastCollect: -9, combo: 0,
+    bonkCd: 0, smashCd: 0, steerVis: 0, bob: 0, bobV: 0, pitch: 0, lastFwd: 0, cp: 0, speedMul: 1, place: 1, airTime: 0, lastCollect: -9, combo: 0,
     turbo: 0, zap: 0, dusty: 0, shield: 0, mega: 0, magnet: 0, safe: 0, slow: 1, draft: 0, drift: 0, driftT: 0, driftVis: 0, item: null, roll: 0, size: 1, lapStart: 0,
-    ai: { target: lat, think: 0, boostOn: false, wobble: random(0, 6), ...(isAI ? PERSON[key] : PERSON.dave) }
+    ai: { target: lat, think: 0, boostOn: false, wobble: random(0, 6), ...(isAI ? PERSON[key] : PERSON.avocado) }
   };
   if (L.night) { // headlight beam for everyone at night
     const spot = new THREE.SpotLight(0xfff2c0, isAI ? 1.2 : 2.2, 60, 0.55, 0.6, 1.2);
@@ -1708,14 +1638,26 @@ function makeRacer(key, isAI, lat, z) {
   }
   return r;
 }
+/* A rival between the camera and the player turns see-through. Each vehicle is in a race once, so its paint is its own */
+const _fa = new THREE.Vector3(), _fb = new THREE.Vector3();
+function fadeRival(o) {
+  _fa.copy(player.m.group.position).sub(camera.position); const L1 = _fa.length(); _fa.divideScalar(L1);
+  _fb.copy(o.m.group.position).sub(camera.position); const t = _fb.dot(_fa), off = Math.sqrt(Math.max(0, _fb.lengthSq() - t * t));
+  setFade(o.m, lerp(o.m.fade === undefined ? 1 : o.m.fade, t > 0 && t < L1 - 2.5 && off < 3.6 ? 0.22 : 1, 0.18));
+}
+function setFade(m, v) {
+  if (v > 0.98) v = 1; if (v === (m.fade === undefined ? 1 : m.fade)) return; m.fade = v;
+  if (!m.paint) { m.paint = new Set(); m.model.traverse(q => { if (q.isMesh && q.castShadow && q.material && !Array.isArray(q.material)) m.paint.add(q.material); }); }
+  m.paint.forEach(p => { p.transparent = v < 1; p.opacity = v; });
+}
 function clearRacers() {
-  racers.forEach(r => { scene.remove(r.m.group); r.m.group.traverse(o => { if (o.userData.shared) return; if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.userData.shared) return; if (m.map && m.map !== FLAME) m.map.dispose(); m.dispose(); }); }); });
+  racers.forEach(r => { setFade(r.m, 1); scene.remove(r.m.group); r.m.group.traverse(o => { if (o.userData.shared) return; if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.userData.shared) return; if (m.map && m.map !== FLAME) m.map.dispose(); m.dispose(); }); }); });
   racers = []; player = null;
 }
 function setupRacers() {
   clearRacers();
-  // four rivals from the other vehicles (Dave only races when he's chosen). In a cup the same four stay for every race
-  const all = Object.keys(TRUCKS).filter(k => k !== save.truck && k !== 'dave').map(k => [TRUCK_GLB[k].scene ? 0 : 1, Math.random(), k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]);
+  // four rivals from the other vehicles. In a cup the same four stay for every race
+  const all = Object.keys(TRUCKS).filter(k => k !== save.truck).map(k => [TRUCK_GLB[k].scene ? 0 : 1, Math.random(), k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]);
   const rivals = cup && cup.rivals ? cup.rivals : all.slice(0, 4), grid = [[-8, 13], [8, 13], [-4, 4], [4, 4]];
   player = makeRacer(save.truck, false, 0, state === 'menu' ? 10 : 21);
   racers = [player, ...rivals.map((k, i) => makeRacer(k, true, ...grid[i]))];
@@ -1755,6 +1697,7 @@ window.addEventListener('keydown', e => {
   keys[e.code] = true;
   const driving = state !== 'menu' && state !== 'results' && !paused;   // in menus the keys work the buttons as usual
   if (driving && e.code === bindOf('item')) e.preventDefault();
+  if (e.repeat && !driving && (e.code === 'Space' || e.code === 'Enter')) return e.preventDefault();   // still held from the race: don't press a button with it
   if (driving && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat && (state === 'racing' || state === 'countdown')) togglePause();
   const own = Object.values(save.keys || {}).includes(e.code);
@@ -1844,12 +1787,12 @@ function updateRacer(r, inp, dt) {
   if (fwd > maxS) fwd += (maxS - fwd) * Math.min(1, 3 * dt);
   if (fwd < -MAX_REVERSE) fwd = -MAX_REVERSE;
   if (!inp.throttle && !inp.brake && !air) fwd *= Math.max(0, 1 - 0.6 * dt);
-  const grip = r.slip > 0 ? 0.9 : air ? (st.hover ? 1.2 : 0.4) : st.grip * (r.drift ? 0.74 : 1);
+  const grip = r.slip > 0 ? 0.9 : air ? 1.2 : st.grip * (r.drift ? 0.74 : 1);
   side *= Math.max(0, 1 - grip * dt);
   r.vx = fx * fwd + rx * side; r.vz = fz * fwd + rz * side; r.fwd = fwd;
 
-  const ra = roadAngle(r.z);
-  const turnFactor = clamp(fwd / 10, -1, 1) * (air ? (st.hover ? 0.7 : 0.35) : 1);   // hover cars can still steer in the air
+  const ra = roadAngle(r.z) + (PATH ? PATH.sideTurn(r.x, r.z) : 0);
+  const turnFactor = clamp(fwd / 10, -1, 1) * (air ? 0.7 : 1);   // they can still steer in the air
   const steerNow = r.drift ? r.drift * (0.5 + 0.55 * inp.steer * r.drift) : inp.steer;
   r.angle += steerNow * st.turn * turnFactor * dt;
   if (r.slip > 0) { r.slip -= dt; r.angle += Math.sin(time * 11 + r.ai.wobble) * 1.4 * dt; }
@@ -1862,6 +1805,7 @@ function updateRacer(r, inp, dt) {
     const k = PATH.k(r.z), ds = -r.vz * dt / clamp(1 - k * r.x, 0.3, 2.2), th = -k * ds, c = Math.cos(th), sn = Math.sin(th), vx = r.vx;
     r.x += r.vx * dt; r.z -= ds; r.vx = vx * c - r.vz * sn; r.vz = vx * sn + r.vz * c;
     r.angle += th * (1 - (r.isAI ? 0.97 : save.help ? 0.75 : 0.4));   // the road pulls the wheel round a little; "steering help" does most of it
+    const tn = PATH.sideTurn(r.x, r.z); r.angle += (tn - (r.sideA || 0)) * (r.isAI ? 0.97 : save.help ? 0.9 : 0.7); r.sideA = tn;   // and so does a side route
   } else { r.x += r.vx * dt; r.z += r.vz * dt; }
   applyZones(r, dt);
 
@@ -1881,7 +1825,7 @@ function updateRacer(r, inp, dt) {
     const into = (r.vx * nx + r.vz * nz) * sgn;
     if (into > 0) { r.vx -= nx * sgn * into * 1.3; r.vz -= nz * sgn * into * 1.3; const drag = Math.pow(0.985, dt * 60); r.vx *= drag; r.vz *= drag; }
     r.angle += (ra - r.angle) * (1 - Math.pow(0.75, dt * 60)); r.scrape = 0.15;
-    if (st.hover) r.bobV += sgn * random(-0.6, 0.6);
+    r.bobV += sgn * random(-0.6, 0.6);
     if (Math.abs(fwd) > 12 && Math.random() < 0.5) spawn(r.x + sgn * 1.7, 0.8, r.z, random(-2, 2), random(2, 6), random(-2, 6), '#ffc04a', 0.4, 14, 0.3, 1);
   }
 
@@ -1897,10 +1841,10 @@ function updateRacer(r, inp, dt) {
     if (r.y > 0 || r.vy > 0) {
       r.vy -= (PATH ? Math.max(12, GRAVITY + PATH.h2(r.z) * fwd * fwd) : GRAVITY) * dt; r.y += r.vy * dt; r.airTime += dt;
       if (r.y <= 0) {
-        if (st.hover) r.bobV += r.vy * 0.55;   // the cushion soaks up the landing: it sinks, then springs back
+        r.bobV += r.vy * 0.55;   // the cushion soaks up the landing: it sinks, then springs back
         if (r.vy < -7) {
           for (let i = 0; i < 14; i++) dust(r.x + random(-2, 2), 0.3, r.z + random(-2, 2), random(-8, 8), random(0.5, 2.5), random(-8, 8), 1.2);
-          if (r === player) { shake = Math.max(shake, st.hover ? 0.2 : 0.5); if (!st.hover) thud(0.35, 220); else sweep(900, 200, 0.35, 0.3); if (r.airTime > 0.8) { toast('Big air! +boost', 1, '#ffd23f'); addPoints('tricks', AIR_POINTS); r.boost = Math.min(100, r.boost + 12); } }
+          if (r === player) { shake = Math.max(shake, 0.2); sweep(900, 200, 0.35, 0.3); if (r.airTime > 0.8) { toast('Big air! +boost', 1, '#ffd23f'); addPoints('tricks', AIR_POINTS); r.boost = Math.min(100, r.boost + 12); } }
         }
         r.y = 0; r.vy = 0; r.airTime = 0;
       }
@@ -1908,10 +1852,10 @@ function updateRacer(r, inp, dt) {
   }
 
   // Oil slicks
-  if (!st.hover && r.y < 0.3 && r.slip <= 0) for (const o of oils) {   // hover cars float straight over
+  if (r.y < 0.3 && r.slip <= 0) for (const o of oils) {   // the cushion has nothing to grip on oil
     if (Math.abs(o.z - r.z) > 4.5) continue;
     if (Math.abs(latOf(r.x, r.z) - o.lat) < o.r) {
-      r.slip = 1.3; r.vx *= 0.82; r.vz *= 0.82;
+      r.slip = r.key === 'sunset' ? 0.4 : 0.8; r.vx *= 0.88; r.vz *= 0.88;
       if (r === player) { toast('Oil slick!', 1, '#c79bff'); tone(300, 0.4, 'sine', 0.15, 120); }
       break;
     }
@@ -1919,13 +1863,8 @@ function updateRacer(r, inp, dt) {
 
   // Dust and boost flames
   const sp = Math.hypot(r.vx, r.vz);
-  const skid = Math.min(1, Math.abs(inp.steer) * sp / 40 + (r.slip > 0 || r.spin > 0 ? 1 : 0));   // more dust when the tyres are working
-  if (st.hover) {   // no tyres: air rushing out from under the pads lifts a light haze on both sides
-    if (r.y < 1.2 && sp > 6 && Math.random() < 0.16 + sp / 160) { const s = Math.random() < 0.5 ? -1 : 1; dust(r.x - fx * 1.5 + rx * s * 1.8, 0.2, r.z - fz * 1.5 + rz * s * 1.8, rx * s * 5 - fx * 2, random(0.2, 0.7), rz * s * 5 - fz * 2, 0.6); }
-  } else if (r.y < 0.1 && sp > 10 && Math.random() < sp / 110 + skid * 0.35) {
-    const bx = r.x - fx * 3, bz = r.z - fz * 3, s = Math.random() < 0.5 ? -1.6 : 1.6;
-    dust(bx + rx * s, 0.35, bz + rz * s, -fx * 2 + random(-1, 1), random(0.4, 1.6), -fz * 2 + random(-1, 1), 0.7 + skid * 0.5);
-  }
+  // air rushing out from under the pads lifts a light haze on both sides
+  if (r.y < 1.2 && sp > 6 && Math.random() < 0.16 + sp / 160) { const s = Math.random() < 0.5 ? -1 : 1; dust(r.x - fx * 1.5 + rx * s * 1.8, 0.2, r.z - fz * 1.5 + rz * s * 1.8, rx * s * 5 - fx * 2, random(0.2, 0.7), rz * s * 5 - fz * 2, 0.6); }
   if (r.boosting || r.turbo > 0) {
     if (r.boosting && !r.wasBoosting && r === player) whoosh();
     const t = r.m.tail, sd = Math.random() < 0.5 ? -t[2] : t[2], ex = r.x + fx * (t[0] - 1.6) + rx * sd, ez = r.z + fz * (t[0] - 1.6) + rz * sd;
@@ -1955,7 +1894,7 @@ function collideStatic(r) {
     if (into < 0) {
       r.vx -= into * nx * 1.3; r.vz -= into * nz * 1.3;
       if (-into > 6 && r.bonkCd <= 0) {
-        if (r.def.hover) r.bobV += 3;
+        r.bobV += 3;
         r.vx *= 0.6; r.vz *= 0.6; r.bonkCd = 0.5;
         if (o) { const [lo, hi] = latBounds(r.z, r.x), R = hi - (o.lat + o.hx), Lf = o.lat - o.hx - lo, s = R > 2.5 && (cl >= o.lat || Lf < 2.5) ? 1 : -1, a = roadAngle(r.z); r.vx -= Math.sin(a) * s * 8; r.vz += Math.cos(a) * s * 8; r.angle += s * 0.3; }   // bounce off towards the open side
         burst(cxw, 1.5, czw, '#ffc04a', 14, 8, 0.45, 18, 0.32, 1); for (let k = 0; k < 5; k++) dust(cxw, 1, czw, random(-4, 4), random(1, 3), random(-4, 4), 1.1);
@@ -1973,6 +1912,7 @@ function collideStatic(r) {
   for (const m of movers) {
     if (m.off || Math.abs(m.z - czw) > 10 || r.y > (m.h || 2.2)) continue;
     if (m.type === 'boulder') {
+      if (r.mega > 0) continue;   // too heavy to be knocked back
       const nx = cl - m.lat, nz = czw - m.z, d = Math.hypot(nx, nz);
       if (d < RAD + m.r) { const k = Math.max(0.0001, d - m.r), q = k / Math.max(d, 0.0001); hit(nx * q, nz * q, k); }   // hit() wants a vector as long as the distance it is given
     } else {
@@ -2028,32 +1968,26 @@ function syncModel(r, steer, dt) {
   const sp = Math.hypot(r.vx, r.vz), ratio = clamp(sp / 45, 0, 1);
   r.steerVis = lerp(r.steerVis, steer, Math.min(1, 10 * dt));
   const M = r.m.model, flying = r.y > 0.1 && !r.loop ? clamp(r.vy * 0.025, -0.25, 0.25) : 0;
-  if (r.def.hover) {   // floats on a spring: leans into bends, lifts its nose to speed up, dips it to brake, bobs when still
+  {   // floats on a spring: leans into bends, lifts its nose to speed up, dips it to brake, bobs when still
     r.bobV += (-r.bob * 62 - r.bobV * 7) * dt; r.bob = clamp(r.bob + r.bobV * dt, -0.6, 0.7);
     const push = dt > 0 ? clamp((r.fwd - r.lastFwd) / dt, -45, 45) : 0; r.lastFwd = r.fwd;
     r.pitch = lerp(r.pitch, r.loop ? 0 : push * 0.0032 + flying * 0.8, Math.min(1, 6 * dt));
     M.rotation.x = r.loop ? 0 : r.steerVis * (0.25 + 0.75 * ratio) * r.def.bank + Math.sin(time * 1.7 + r.ai.wobble) * 0.012;
     M.rotation.z = r.loop ? r.loop.th : r.pitch;
     M.position.y = r.loop ? 0 : r.bob + Math.sin(time * 2.3 + r.ai.wobble) * 0.09;
-  } else {
-    M.rotation.x = -r.steerVis * ratio * 0.07;
-    M.rotation.z = r.loop ? r.loop.th : flying;
-    M.position.y = r.y > 0.1 || r.loop ? 0 : Math.sin(time * 18 + r.ai.wobble) * 0.04 * ratio;
   }
-  r.wheelRot -= r.fwd * dt / 0.85;
-  r.m.wheels.forEach(w => { w.spin.rotation.z = r.wheelRot; if (w.front) w.steer.rotation.y = -r.steerVis * 0.4; });
   const on = r.vacuum;
   r.m.nozzleMat.emissive.copy(on ? VAC_COLOR : BLACK); r.m.nozzleMat.emissiveIntensity = on ? 0.7 : 0;
   if (r.m.glb) r.m.nozzleMat.opacity = on ? 0.75 : 0;
   const s = on ? 1 + Math.sin(time * 25) * 0.06 : 1; r.m.nozzle.scale.set(s, 1, s);
   r.flame = lerp(r.flame || 0, r.boosting || r.turbo > 0 ? 1 : 0, Math.min(1, 14 * dt)); r.m.flames.visible = r.flame > 0.05;
   if (r.m.flames.visible) r.m.flames.children.forEach((f, i) => f.scale.set(r.flame * (0.85 + 0.35 * Math.sin(time * 47 + i * 2.1) * Math.sin(time * 31 + i)), r.flame, r.flame));
-  r.m.blob.position.y = 0.05 - r.y; r.m.blob.visible = !r.loop && !r.onRamp; r.m.blob.material.opacity = (r.def.hover ? 0.45 : 0.62) * clamp(1 - r.y / 7, 0.15, 1);
+  r.m.blob.position.y = 0.05 - r.y; r.m.blob.visible = !r.loop && !r.onRamp; r.m.blob.material.opacity = 0.45 * clamp(1 - r.y / 7, 0.15, 1);
   if (r.m.glow) { const k = clamp(1.05 - r.y / 5 - r.bob * 0.4, 0, 1.4) * (1 + 0.06 * Math.sin(time * 21 + r.ai.wobble)); r.m.glow.visible = !r.loop && k > 0.05; r.m.glow.position.y = 0.07 - r.y; r.m.glow.scale.setScalar(Math.max(0.05, k)); }
   r.driftVis = lerp(r.driftVis, r.drift * 0.4, Math.min(1, 9 * dt)); M.rotation.y = -r.driftVis;
   r.size = lerp(r.size, r.mega > 0 ? 1.55 : 1, Math.min(1, 7 * dt)); if (state !== 'menu') M.scale.setScalar(r.size);
   if (PATH && state !== 'menu') toWorld(g);
-  const look = on ? 0.06 : 0; r.m.pupils.forEach(p => { p.position.x = 2.95 + look; });
+
 }
 
 /* ---------- 13. AI DRIVERS ---------- */
@@ -2096,7 +2030,7 @@ function aiInput(r, dt) {
   if (state === 'countdown' || state === 'menu') return { throttle: 0, brake: 0, steer: 0, vacuum: false, boost: false };
   const a = r.ai, lat = latOf(r.x, r.z);
   // Stuck behind something? Pick the lane that is really free there, back up far enough to turn into it, and hold it until past
-  if (state === 'racing' && !r.finished && !r.loop) {
+  if (!r.finished && !r.loop) {
     if (a.bestZ === undefined || r.z < a.bestZ - 2) { a.bestZ = r.z; a.noGain = 0; } else a.noGain += dt;
     if (r.fwd < 4 && r.y < 0.2 && !(a.reverse > 0)) a.stuck = (a.stuck || 0) + dt; else a.stuck = 0;
     if (a.stuck > 0.45) { a.stuck = 0; a.reverse = 1.2; a.backTo = r.z + 13; a.hold = freeLane(r, lat); a.holdZ = r.z - 11; }
@@ -2104,19 +2038,19 @@ function aiInput(r, dt) {
   }
   if (a.reverse > 0) {
     a.reverse -= dt; if (r.z > a.backTo || r.z > 22) a.reverse = 0;
-    const want = roadAngle(r.z) + clamp((a.hold - lat) * 0.12, -0.8, 0.8);
+    const room = clamp((9 + lat * Math.sign(a.hold - lat)) / 5, 0, 1), want = roadAngle(r.z) + clamp((a.hold - lat) * 0.12, -0.6, 0.6) * room;   // backing up swings the tail the other way: straighten before it meets the wall
     return { throttle: 0, brake: 1, steer: clamp((r.angle - want) * 4, -1, 1), vacuum: false, boost: false };   // steering works the other way round in reverse
   }
   if (a.hold !== undefined && r.z < a.holdZ) a.hold = undefined;
   a.think -= dt;
   if (a.think <= 0) { a.think = random(0.15, 0.3); a.target = a.hold !== undefined ? (a.hold = freeLane(r, lat)) : chooseLane(r, lat); }
   if (PATH) circuitTarget(r, lat); else { const [lo, hi] = latBounds(r.z - 25 - Math.max(0, r.fwd) * 0.6); a.target = clamp(a.target, lo + 2.5, hi - 1); }   // stay out of closed lanes
-  const ra = roadAngle(r.z - Math.max(4, r.fwd * 0.3));
+  const ra = roadAngle(r.z - Math.max(4, r.fwd * 0.3)) + (PATH ? PATH.sideTurn(r.x, r.z - Math.max(2, r.fwd * 0.12)) : 0);
   const desired = ra + (a.hold !== undefined ? clamp((a.target - lat) * 0.16, -0.9, 0.9) : clamp((a.target - lat) * 0.085, -0.5, 0.5));
   const steer = clamp((desired - r.angle) * 4.5, -1, 1);
   // Rubber band so races stay close
   const gap = player.z - r.z;
-  r.speedMul = L.aiSkill * SKILL[save.skill || 'normal'] * a.pace * lerp(1, 41.5 / r.def.maxSpeed, 0.8) * (gap > 70 ? (save.skill === 'easy' ? 0.8 : 0.88) : gap > 30 ? (save.skill === 'easy' ? 0.87 : 0.95) : gap < -90 ? 1.05 : gap < -40 ? 1.02 : 1);   // a gentle catch-up, so upgrades still pay off
+  r.speedMul = L.aiSkill * SKILL[save.skill || 'normal'] * (1 + upsOf(save.truck).reduce((a, b) => a + b, 0) * 0.0035) * a.pace * lerp(1, 41.5 / r.def.maxSpeed, 0.8) * (gap > 70 ? (save.skill === 'easy' ? 0.8 : 0.88) : gap > 30 ? (save.skill === 'easy' ? 0.87 : 0.95) : gap < -90 ? 1.05 : gap < -40 ? 1.02 : 1);   // a gentle catch-up, so upgrades still pay off
   if (r.finished) r.speedMul = 0.5;
   let vacuum = false;
   const fx = Math.cos(r.angle), fz = Math.sin(r.angle), nx = r.x + fx * 4, nz = r.z + fz * 4;
@@ -2184,7 +2118,7 @@ function addPoints(kind, n) { if (state !== 'racing' && state !== 'finished') re
 function collect(r, b, i) {
   balls.splice(i, 1);
   r.balls += b.value;
-  r.boost = Math.min(100, r.boost + (b.gold ? 30 : 7) * (r.key === 'rosie' ? 1.25 : 1));
+  r.boost = Math.min(100, r.boost + (b.gold ? 30 : 7) * (r.key === 'dragon' ? 1.25 : 1));
   const col = b.css;
   burst(b.x, b.y, b.z, col, b.gold ? 20 : 6, b.gold ? 9 : 5, 0.4, 6, b.gold ? 0.5 : 0.38);
   if (r !== player) return;
@@ -2356,6 +2290,7 @@ function updateCamera(dt, snap) {
   sun.target.position.copy(_v); sun.position.copy(_v).addScaledVector(SUN_Z, 95);
   for (const o of skyParts) { o.position.copy(camera.position); if (o.userData.off) { o.position.add(o.userData.off); if (o.geometry.type !== 'CylinderGeometry') o.quaternion.copy(camera.quaternion); } }
   for (const o of racers) if (o.m.tag) { const d = o.m.group.position.distanceTo(camera.position); o.m.tag.visible = state !== 'menu' && !player.loop; o.m.tag.material.opacity = smooth(13, 20, d) * (1 - smooth(150, 200, d)); }
+  if (state !== 'menu') for (const o of racers) if (o !== player) fadeRival(o);
   if (state !== 'menu') for (const o of racers) if (o !== player) { const d = o.m.group.position.distanceTo(camera.position); o.m.group.visible = d > (o.m.group.visible ? 7.2 : 8.8) || o.z < player.z - 1; }   // a rival right in front of the lens steps out of view
   cullWorld(); syncBalls();
 }
@@ -2444,7 +2379,7 @@ function frame(now) {
     time += dt;
     if (state === 'countdown') {
       const before = Math.ceil(countdown); countdown -= dt; const after = Math.ceil(countdown);
-      if (countdown <= 0) { state = 'racing'; setStartBoard(0); showMessage('GO!', 0.8); tone(880, 0.4, 'square', 0.13); tone(1320, 0.4, 'triangle', 0.1); }
+      if (countdown <= 0) { state = 'racing'; setStartBoard(0); tone(880, 0.4, 'square', 0.13); tone(1320, 0.4, 'triangle', 0.1); }
       else if (after !== before) { setStartBoard(after); tone(440, 0.15, 'square', 0.12); }
     } else if (state === 'racing') raceTime += dt;
     else if (state === 'finished') { resultsTimer -= dt; if (resultsTimer <= 0) showResults(); }
@@ -2477,12 +2412,12 @@ function frame(now) {
 }
 
 </script>
-<script src="js/circuit.js?v=9"></script>
-<script src="js/items.js?v=9"></script>
-<script src="js/build.js?v=9"></script>
-<script src="js/tracks.js?v=9"></script>
-<script src="js/music.js?v=9"></script>
-<script src="js/grandprix.js?v=9"></script>
+<script src="js/circuit.js?v=10"></script>
+<script src="js/items.js?v=10"></script>
+<script src="js/build.js?v=10"></script>
+<script src="js/tracks.js?v=10"></script>
+<script src="js/music.js?v=10"></script>
+<script src="js/grandprix.js?v=10"></script>
 <script>
 /* ---------- 21. START ---------- */
 applyQuality(true);

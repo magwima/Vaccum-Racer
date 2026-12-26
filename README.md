@@ -1,6 +1,6 @@
 # Vacuum Racers
 
-A 3D arcade racing game in the browser. Pick a vacuum truck (Dave, Rosie, Dasz) or a hover car (Citrus Zing, Sunset Sprint, Mantis Moto) and race four rivals over ten tracks and three cups. Suck up balls to charge your boost, drift through the bends, and use ten vacuum-powered power-ups to get ahead.
+A 3D arcade racing game in the browser. Pick one of six hovering vacuum racers and race four rivals over ten tracks and three cups. Suck up balls to charge your boost, drift through the bends, and use ten vacuum-powered power-ups to get ahead.
 
 | Cup | Tracks |
 | --- | --- |
@@ -9,6 +9,19 @@ A 3D arcade racing game in the browser. Pick a vacuum truck (Dave, Rosie, Dasz) 
 | Rally Cup | Dusty Dunes, Canyon Twist, Scrapyard Night, Stunt Peaks (start to finish) |
 
 Play: https://magwima.github.io/Vaccum-Racer/
+
+## Vehicles
+
+None of them has wheels. They float on their pads, lean into bends and can steer a little in the air.
+
+| Vehicle | Best at | Talent |
+| --- | --- | --- |
+| Avocado | Good at everything, easy to drive | Lucky: gets better power-ups |
+| Pineapple | Heavy, strongest suction | Shoves everyone harder |
+| Dragon | Second fastest | Balls give 25% more boost |
+| Citrus Zing | Fastest, best control | Longer drift boosts |
+| Sunset Sprint | Smooth, good suction | Mud, oil and slicks do less |
+| Mantis Moto | Quickest start, slim | Stronger tow behind rivals |
 
 ## Controls
 
@@ -63,12 +76,8 @@ Spend them in the garage. Each vehicle has five upgrade levels for top speed, st
 | `js/music.js` | Music and place sounds, made in code |
 | `js/grandprix.js` | Cups, options, keys, controllers and the race display |
 | `three.min.js`, `GLTFLoader.js` | three.js r128 and its model loader (MIT licence, see `LICENSE-three.txt`) |
-| `models/mini.glb`, `mini-wheel.png`, `mini-tread.jpg` | Dave's yellow rally Mini, MOONBEAM, and its wheel pictures |
-| `models/rosie.glb` | Rosie |
-| `models/dasz.glb`, `dasz-wheel.glb` | Dasz and his red wheel |
-| `models/citrus.glb`, `sunset.glb`, `mantis.glb` | The three hover cars. No wheels: `pads` in `TRUCK_GLB` says where they float |
-| `models/dave.glb` | Dave's first truck. Not used by the game now |
-| `img/` | Track pictures and truck portraits for the garage and results |
+| `models/*.glb` | The six vehicles. `pads` in `TRUCK_GLB` says where they float |
+| `img/` | Track pictures and vehicle portraits for the garage and results |
 | `fonts/` | Bungee and Nunito (SIL Open Font License, see `LICENSE-fonts.txt`) |
 | `poster.jpg`, `og-image.jpg` | The poster on the title screen, and its crop for link previews |
 | `sw.js` | Lets the game work offline after the first visit |
@@ -86,4 +95,4 @@ Change the files, then raise the version number in three places, all the same: `
 
 `DEVELOPMENT_PLAN.md`, `DEVELOPMENT_PROGRESS.md`, `QUALITY_SCORECARD.md`, `PLAYTEST_REPORT.md` and `KNOWN_ISSUES.md` record what was built, how it was tested and what is left.
 
-Game design and characters by Dasz. 3D graphics: three.js, © 2010–2021 three.js authors, MIT licence.
+Game design by Dasz. 3D graphics: three.js, © 2010–2021 three.js authors, MIT licence.

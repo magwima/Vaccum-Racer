@@ -1,0 +1,26 @@
+# Development progress
+
+## Version 10, 26 December 2026
+
+### How it's built
+
+- **Two kinds of road.** Driving always happens in "road space": z along the road, x from the middle, y above the surface. On rally tracks that is the real world. On circuits, `js/circuit.js` moves everything into the world with `W()` (points) and `toWorld()` (objects). Laps simply carry on along z.
+- **Bends** turn the car relative to the road, so the inside line really is shorter. Banking stops at the road's edge, so side routes stay level.
+- **Course pieces** are copied for each lap; scenery is built once.
+- **Scenery** on circuits uses the same `Kit` and `place()` as the rally tracks. `side()`, `around()` and `PATH.near()` keep it off the road.
+- **Randomness:** scenery uses fixed random numbers. Obstacles vary: about a third are left out each race and the rest pick from set lanes.
+- **Vehicles** are all `TRUCKS` entries with a model, pads, nozzle and exhaust points. If a model can't load, a plain pod in the same colours races instead.
+
+### Changes by round
+
+| Round | What changed |
+| --- | --- |
+| 1. Build | Circuits, six tracks, power-ups, drifting, cups, options, controllers, music |
+| 2. First reviews (art and levels, gameplay, bugs and speed) | 38 findings. Fixed: racers flung away by round hazards, walls that could be skipped near side routes, side routes below the floor, an undodgeable press, a tilted train crossing, drifting that cost time, an Easy that wasn't easy, an unreachable ball star, R restarting by accident, short laser warnings, no shortcut signs |
+| 3. Second review | 9 findings, all but one fixed: a held key skipped the results, rivals missed shortcuts, name boards hidden by their beams, blocks at shortcut exits, Mega Vacuum bouncing off moving hazards, tips hidden from returning players, a jolt at the end of side routes, old empty saves |
+| 4. New vehicles | Dragon, Avocado and Pineapple replaced the trucks; wheels, wheel code and old models removed; oil now affects everyone; new title poster, icon, portraits and track pictures; rivals eased because they now use shortcuts properly |
+| 5. Third review | 10 findings, all worked on: side-route bends, see-through rivals, balance, phone layout, icon. See `PLAYTEST_REPORT.md` |
+
+### Picking this up again
+
+Read `DESIGN-RULES.md`, then `KNOWN_ISSUES.md`. To test without a player, step the game's clock and let `aiInput(player)` drive.
