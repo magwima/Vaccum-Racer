@@ -51,6 +51,7 @@ Their movement isn't recorded. Springs react to the car's real motion, and arms 
 | Vacuum | Space | X |
 | Boost | Shift | Y |
 | Pause, restart, sound | P, R, M | Start |
+| Full screen | F, or the Full screen button | |
 
 - **Phone or tablet:** use the on-screen buttons. The gas is always on. Sideways works best.
 - **Change the keys:** Options, then Controls.

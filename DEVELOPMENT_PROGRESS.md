@@ -37,3 +37,8 @@ Read `DESIGN-RULES.md`, then `KNOWN_ISSUES.md`. To test without a player, step t
 
 - New title poster and link preview: Bobby in Grape, Lupe in Dune and Milo in Coco, with Mite behind. The cars and drivers are the game's own models.
 - All ten cars and all three drivers started as Michael's own paintings.
+
+## Version 14, 26 December 2026
+
+- Full screen: the F key, plus a labelled button on the title poster, in the garage, during a race and in the pause menu. Leaving full screen with Esc during a race pauses it. The buttons are hidden where the browser has no full screen (iPhone) and in the installed app.
+- Garage: fits windows from 641 to 1240 px wide again (the driver cards had made it too wide), and RACE! stays on screen on tablets.
