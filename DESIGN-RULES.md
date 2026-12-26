@@ -8,7 +8,7 @@
 - Artwork and collisions are separate. Don't change `hx`, `hz`, `h`, ramp sizes, `cx()` or `loopPoint()` for looks.
 - No vehicle has wheels. Bodies, pad positions, nozzle and exhaust points are in `TRUCK_GLB`.
 - Saves live under `vacuumRacer-v2`. Add fields, never rename or remove them. Vehicles saved under old names (dave, rosie, dasz) are moved to their replacements when a save loads.
-- Vehicles float on a spring in `syncModel`, slide on oil and steer a little in the air. `mass` says how easily they are pushed. Citrus Zing stays the fastest with the best control.
+- Vehicles float on a spring in `syncModel`, slide on oil and steer a little in the air. `mass` says how easily they are pushed. Of the free vehicles, Citrus Zing stays the fastest with the best control. Dune costs 20,000 points and always wins: keep it above every fully upgraded vehicle, and never let it race as a rival.
 - Upgrades only change the player's own copy of a vehicle (`tuned()`), never `TRUCKS` itself or the rivals.
 - Circuits (`path` in a level) are closed 3D roads. Position things in road space and let `toWorld()` or `place()` move them. Use `side()` or `around()` for scenery, never raw offsets on the inside of a bend.
 - Every circuit keeps its own palette, floor, barrier shape, set pieces, hazards and music. Leave at least one free lane and about a second of warning before any hazard.

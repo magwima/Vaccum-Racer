@@ -11,13 +11,18 @@ const PERSON = {
   dragon:    { line: 0.8,  wild: 1.1, pace: 1.0,   push: 1,   aim: 1,   cut: 0.4,  type: 'Hot-headed: boosts into you' },
   citrus: { line: 1,    wild: 0.5, pace: 1.012, push: 0.7, aim: 0.6, cut: 0.6,  type: 'Clean, fast racing line' },
   sunset: { line: 0.95, wild: 0.6, pace: 0.995, push: 0.5, aim: 0.45, cut: 0.5, type: 'Smooth and patient' },
-  mantis: { line: 0.7,  wild: 1.7, pace: 1.015, push: 0.9, aim: 0.85, cut: 0.8, type: 'Wild: loves a shortcut' }
+  mantis: { line: 0.7,  wild: 1.7, pace: 1.015, push: 0.9, aim: 0.85, cut: 0.8, type: 'Wild: loves a shortcut' },
+  coco:   { line: 0.8,  wild: 0.7, pace: 1.005, push: 0.7, aim: 0.6, cut: 0.4,  type: 'Unbothered: ploughs on' },
+  grape:  { line: 0.85, wild: 0.8, pace: 1,     push: 0.6, aim: 0.7, cut: 0.4,  type: 'Greedy: goes for the balls' },
+  mite:   { line: 0.95, wild: 0.9, pace: 1.01,  push: 0.9, aim: 0.8, cut: 0.7,  type: 'Cheeky: squeezes past' },
+  dune:   { line: 1,    wild: 0.3, pace: 1.02,  push: 0.8, aim: 0.8, cut: 0.6,  type: 'Only ever driven by the player' }
 };
 const SKILL = { easy: 0.81, normal: 0.905, hard: 1 };
 /* One special talent per vehicle */
 const PERKS = {
   avocado: 'Lucky: gets better power-ups', pineapple: 'Heavy: shoves everyone harder', dragon: 'Fired up: balls give 25% more boost',
-  citrus: 'Drift king: longer drift boosts', sunset: 'Smooth: mud and slicks do less', mantis: 'Slipstream: stronger tow behind rivals'
+  citrus: 'Drift king: longer drift boosts', sunset: 'Smooth: mud and slicks do less', mantis: 'Slipstream: stronger tow behind rivals',
+  coco: 'Hard shell: hits barely slow it', grape: 'Rich harvest: balls earn double points', mite: 'Dynamo: boost refills by itself', dune: 'Has every talent, smashes blocks, shrugs off hits'
 };
 
 /* odds = how likely in first place, in the middle, and in last place */
@@ -35,7 +40,7 @@ const ITEMS = {
 };
 const itemIcon = k => `<svg viewBox="0 0 24 24">${ITEMS[k].icon}</svg>`;
 function rollItem(r) {
-  const n = racers.length - 1, p = clamp((r.place - 1) / Math.max(1, n) + (r.key === 'avocado' ? 0.2 : 0), 0, 1), w = k => { const o = ITEMS[k].odds; return p < 0.5 ? lerp(o[0], o[1], p * 2) : lerp(o[1], o[2], p * 2 - 1); };
+  const n = racers.length - 1, p = clamp((r.place - 1) / Math.max(1, n) + (gift(r, 'avocado') ? 0.2 : 0), 0, 1), w = k => { const o = ITEMS[k].odds; return p < 0.5 ? lerp(o[0], o[1], p * 2) : lerp(o[1], o[2], p * 2 - 1); };
   const ks = Object.keys(ITEMS); let t = ks.reduce((s, k) => s + w(k), 0) * Math.random(); for (const k of ks) if ((t -= w(k)) <= 0) return k; return 'turbo';
 }
 
@@ -104,12 +109,12 @@ function stampBoosts() {
   place(k.build(0), boostStamps, { shadow: false }); place(g.build(0), boostStamps, { material: glowMat, shadow: false, receive: false }); boostStamps = [];
 }
 function applyZones(r, dt) {
-  r.slow = 1; if (r.y > 0.6 || r.loop) return; const z = lapZ(r.z), x = latOf(r.x, r.z), soft = r.key === 'sunset' ? 0.5 : 1;
+  r.slow = 1; if (r.y > 0.6 || r.loop) return; const z = lapZ(r.z), x = latOf(r.x, r.z), soft = gift(r, 'sunset') ? 0.5 : 1;
   for (const q of zones) {
     if (z > q.z0 || z < q.z1 || x < q.l0 || x > q.l1 || (q.on && !q.on(time))) continue;
     if (q.type === 'boost') { if (r.turbo < 0.5) { if (r === player) { sweep(500, 3200, 0.45, 0.4); tone(440, 0.25, 'sawtooth', 0.07, 1300); } r.turbo = 0.95; } }
-    else if (q.type === 'slow') { if (r.mega > 0) continue; r.slow = Math.min(r.slow, 1 - 0.27 * soft * q.k); if (r.fwd > 8 && Math.random() < 0.4) spawn(r.x + random(-2, 2), r.y + 0.4, r.z + random(1, 3), random(-3, 3), random(3, 7), random(0, 5), q.c || L.dust, 0.6, 16, 0.5, 0, 0.5, 0.9); }
-    else if (q.type === 'slick') { if (r.slip <= 0 && r.fwd > 14 && !(r.mega > 0) && !(r.slickCd > 0)) { r.slip = 0.75 * soft; r.slickCd = 2.4; if (r === player) { toast(q.say || 'Slippery!', 0.9, q.c || '#9fe8ff'); tone(300, 0.35, 'sine', 0.13, 120); } } }
+    else if (q.type === 'slow') { if (tough(r)) continue; r.slow = Math.min(r.slow, 1 - 0.27 * soft * q.k); if (r.fwd > 8 && Math.random() < 0.4) spawn(r.x + random(-2, 2), r.y + 0.4, r.z + random(1, 3), random(-3, 3), random(3, 7), random(0, 5), q.c || L.dust, 0.6, 16, 0.5, 0, 0.5, 0.9); }
+    else if (q.type === 'slick') { if (r.slip <= 0 && r.fwd > 14 && !tough(r) && !(r.slickCd > 0)) { r.slip = 0.75 * soft; r.slickCd = 2.4; if (r === player) { toast(q.say || 'Slippery!', 0.9, q.c || '#9fe8ff'); tone(300, 0.35, 'sine', 0.13, 120); } } }
     else if (q.type === 'belt') r.z -= q.k * dt;
     else if (q.type === 'side') r.x += q.k * dt * soft;
     else if (q.type === 'zap') { if (!(r.safe > 0)) hurt(r, q.say || 'the laser', null); }
@@ -130,7 +135,7 @@ const driftLevel = r => r.driftT > DRIFT[2].t ? 2 : r.driftT > DRIFT[1].t ? 1 : 
 function updateDrift(r, inp, fwd, air, dt) {
   const want = (inp.drift || (inp.brake && inp.steer && inp.throttle && fwd > 20)) && fwd > 15 && r.slip <= 0 && r.spin <= 0 && !(r.zap > 0);
   if (!r.drift) { if (want && inp.steer && !air) { r.drift = Math.sign(inp.steer); r.driftT = 0; r.driftL = -1; if (r === player) sweep(1600, 700, 0.25, 0.2, 2); } return; }
-  if (!want && !(air && inp.drift)) { const l = driftLevel(r); r.drift = 0; r.align = 0.32; if (l >= 0 && r.spin <= 0 && r.slip <= 0) { const d = DRIFT[l]; r.turbo = Math.max(r.turbo, d.boost * (r.key === 'citrus' ? 1.25 : 1)); r.boost = Math.min(100, r.boost + 4 + l * 4); if (r === player) { toast(d.say, 0.9, d.c); addPoints('tricks', 2 + l * 3); whoosh(); } } return; }
+  if (!want && !(air && inp.drift)) { const l = driftLevel(r); r.drift = 0; r.align = 0.32; if (l >= 0 && r.spin <= 0 && r.slip <= 0) { const d = DRIFT[l]; r.turbo = Math.max(r.turbo, d.boost * (gift(r, 'citrus') ? 1.25 : 1)); r.boost = Math.min(100, r.boost + 4 + l * 4); if (r === player) { toast(d.say, 0.9, d.c); addPoints('tricks', 2 + l * 3); whoosh(); } } return; }
   if (air || r.scrape > 0) return; r.driftT += dt * (inp.steer * r.drift > 0.3 ? 1 : inp.steer ? 0.55 : 0.8);
   const l = driftLevel(r); if (l > r.driftL) { r.driftL = l; if (r === player) tone(520 + l * 180, 0.12, 'triangle', 0.13, 760 + l * 240); }
   const fx = Math.cos(r.angle), fz = Math.sin(r.angle), s = Math.random() < 0.5 ? -1.6 : 1.6, bx = r.x - fx * 2.8 - fz * s, bz = r.z - fz * 2.8 + fx * s;
@@ -140,7 +145,7 @@ function updateDrift(r, inp, fwd, air, dt) {
 function updateDraft(dt) {
   for (const r of racers) {
     const tow = r.fwd > 20 && r.y < 1 && racers.some(o => o !== r && r.z - o.z > 4 && r.z - o.z < 17 && Math.abs(o.x - r.x) < 2.6);
-    r.draft = clamp(r.draft + (tow ? 0.9 : -1.3) * dt, 0, r.key === 'mantis' ? 1.6 : 1);
+    r.draft = clamp(r.draft + (tow ? 0.9 : -1.3) * dt, 0, gift(r, 'mantis') ? 1.6 : 1);
     if (r === player && r.draft > 0.55 && Math.random() < 0.5) for (const s of [-1, 1]) spawn(r.x + s * random(1.8, 2.8), r.y + random(0.6, 2.6), r.z - 5, r.vx * 0.3, 0, r.vz * 0.25, '#dff6ff', 0.3, 0, 0.16, 1, 0, 0.7);
   }
 }
@@ -151,8 +156,8 @@ const nearTo = (a, b, d) => Math.hypot(a.x - b.x, gapZ(a.z, b.z)) < d;
 function popShield(r) { r.shield = 0; r.safe = Math.max(r.safe, 0.9); burst(r.x, r.y + 2, r.z, '#9fe8ff', 26, 10, 0.5, 4, 0.4, 1); if (r === player) { toast('Shield blocked it!', 1.1, '#9fe8ff'); tone(1400, 0.25, 'sine', 0.16, 500); shake = Math.max(shake, 0.3); } }
 /* A hit: spin, slow down, drop two balls, then a moment when nothing else can hit you */
 function hurt(v, what, by) {
-  if (v.finished || v.mega > 0 || v.safe > 0 || v.loop) return false; if (v.shield > 0) { popShield(v); return false; }
-  v.spin = 0.85; v.vx *= 0.42; v.vz *= 0.42; v.safe = 3.2; v.drift = 0; v.turbo = 0; const n = Math.min(2, v.balls); v.balls -= n; for (let k = 0; k < n; k++) dropBall(v.x, v.z);
+  if (v.finished || tough(v) || v.safe > 0 || v.loop) return false; if (v.shield > 0) { popShield(v); return false; }
+  const shell = gift(v, 'coco'); v.spin = shell ? 0.4 : 0.85; v.vx *= shell ? 0.75 : 0.42; v.vz *= shell ? 0.75 : 0.42; v.safe = 3.2; v.drift = 0; v.turbo = 0; const n = Math.min(2, v.balls); v.balls -= n; for (let k = 0; k < n; k++) dropBall(v.x, v.z);
   burst(v.x, v.y + 1.8, v.z, '#ffd9a0', 22, 11, 0.55, 14, 0.45, 0.8); for (let i = 0; i < 6; i++) dust(v.x, 1, v.z, random(-6, 6), random(1, 5), random(-6, 6), 1.3);
   if (v === player) { showMessage('HIT!<small>' + (by && by !== v ? by.def.name + '\u2019s ' + what.toLowerCase() : 'Watch out for ' + what) + '</small>', 1.1); crunch(); flashA = 0.3; shake = 1; }
   else if (by === player) { toast('Hit ' + v.def.name + '! +15', 1.1, '#ffcc33'); addPoints('smashes', 15); crunch(); }
@@ -166,8 +171,8 @@ function useItem(r) {
   if (k === 'turbo') { r.turbo = 1.9; r.vx *= 1.1; r.vz *= 1.1; if (me) { whoosh(); tone(220, 0.6, 'sawtooth', 0.1, 880); flashA = 0.15; } burst(r.x, r.y + 1, r.z, '#ff9a3a', 20, 9, 0.5, 2, 0.5, 1); }
   if (k === 'missile') { const q = drop(k, r, { mesh: kitMesh(k), y: 1.6 + r.y, z: r.z - 5, sp: Math.max(82, r.fwd + 38) }); q.tg = racers.filter(o => o !== r && o.z < r.z - 3 && !o.finished).sort((a, b) => b.z - a.z)[0]; if (hear) { sweep(400, 3000, 0.4, 0.5 * v); tone(180, 0.35, 'sawtooth', 0.14 * v, 60); } if (me) { shake = Math.max(shake, 0.35); r.vx *= 0.98; } burst(r.x, r.y + 1.6, r.z - 4, '#ffb36a', 12, 8, 0.35, 0, 0.5, 1); }
   if (k === 'dust') { const lead = r.place === 1; drop('bomb', r, { mesh: kitMesh('bomb'), y: 3 + r.y, vy: 15, vz: lead ? 12 : -(Math.max(20, r.fwd) + 42) }); if (hear) tone(240, 0.3, 'triangle', 0.16 * v, 520); }
-  if (k === 'shock') { drop('ring', r, { max: 28, life: 0.6, c: '#ffe04a', hit: o => { if (o.safe > 0 || o.mega > 0) return; if (o.shield > 0) return popShield(o); o.zap = 1.5; o.drift = 0; if (o === player) { showMessage('ZAPPED!', 0.8); tone(1500, 0.4, 'square', 0.1, 90); flashA = 0.3; } } }); if (hear) { tone(1800, 0.35, 'sawtooth', 0.1 * v, 120); tone(2400, 0.2, 'square', 0.06 * v, 300, 0.06); } if (me) shake = Math.max(shake, 0.4); }
-  if (k === 'push') { drop('ring', r, { max: 22, life: 0.5, c: '#b48cff', hit: o => { if (o.mega > 0) return; if (o.shield > 0) return popShield(o); const d = Math.max(3, Math.hypot(o.x - r.x, o.z - r.z)); o.vx += (o.x - r.x) / d * 26; o.vz = o.vz * 0.6 + Math.max(0, (o.z - r.z) / d) * 14; o.drift = 0; if (o === player) { toast('Blown away!', 1, '#c9a8ff'); shake = 0.7; } } }); if (hear) sweep(2600, 200, 0.5, 0.6 * v); }
+  if (k === 'shock') { drop('ring', r, { max: 28, life: 0.6, c: '#ffe04a', hit: o => { if (o.safe > 0 || tough(o)) return; if (o.shield > 0) return popShield(o); o.zap = 1.5; o.drift = 0; if (o === player) { showMessage('ZAPPED!', 0.8); tone(1500, 0.4, 'square', 0.1, 90); flashA = 0.3; } } }); if (hear) { tone(1800, 0.35, 'sawtooth', 0.1 * v, 120); tone(2400, 0.2, 'square', 0.06 * v, 300, 0.06); } if (me) shake = Math.max(shake, 0.4); }
+  if (k === 'push') { drop('ring', r, { max: 22, life: 0.5, c: '#b48cff', hit: o => { if (tough(o)) return; if (o.shield > 0) return popShield(o); const d = Math.max(3, Math.hypot(o.x - r.x, o.z - r.z)); o.vx += (o.x - r.x) / d * 26; o.vz = o.vz * 0.6 + Math.max(0, (o.z - r.z) / d) * 14; o.drift = 0; if (o === player) { toast('Blown away!', 1, '#c9a8ff'); shake = 0.7; } } }); if (hear) sweep(2600, 200, 0.5, 0.6 * v); }
   if (k === 'shield') { r.shield = 9; if (hear) { tone(500, 0.3, 'sine', 0.15 * v, 1100); tone(750, 0.35, 'sine', 0.1 * v, 1500, 0.08); } }
   if (k === 'magnet') { r.magnet = 7; if (hear) tone(330, 0.5, 'triangle', 0.14 * v, 660); }
   if (k === 'trap') { drop('trap', r, { mesh: kitMesh('trap'), z: r.z + 6, y: 0, life: 26, r: 2.6 }); if (hear) thud(0.35 * v, 600); }
@@ -203,7 +208,7 @@ function updateItems(dt) {
       o.vy -= 30 * dt; o.y += o.vy * dt; o.z += o.vz * dt; if (o.y < 0.6) { gone = true; const c = drop('cloud', o.by, { lat: o.lat, z: o.z, y: 0, life: 6, r: 10 }); c.t = 0; if (nearTo({ x: X(), z: o.z }, player, 90)) { thud(0.5, 350); sweep(900, 200, 0.8, 0.35); } for (let j = 0; j < 26; j++) spawn(X(), 1, o.z, random(-14, 14), random(1, 8), random(-14, 14), pick(['#c99b68', '#b78552', '#dcb588']), 1.6, 1, 2.6, 0, 2.4, 0.75); }
     } else if (o.kind === 'cloud') {
       if (Math.random() < 0.75) spawn(X() + random(-8, 8), random(0.5, 4), o.z + random(-8, 8), random(-2, 2), random(0, 1.5), random(-2, 2), pick(['#c99b68', '#b78552', '#dcb588']), 1.4, 0, 3, 0, 1.2, 0.6);
-      for (const r of racers) if (r !== o.by && Math.abs(gapZ(r.z, o.z)) < o.r && Math.abs(latOf(r.x, r.z) - o.lat) < o.r && !(r.shield > 0) && !(r.mega > 0)) r.dusty = Math.max(r.dusty, 1.1);
+      for (const r of racers) if (r !== o.by && Math.abs(gapZ(r.z, o.z)) < o.r && Math.abs(latOf(r.x, r.z) - o.lat) < o.r && !(r.shield > 0) && !tough(r)) r.dusty = Math.max(r.dusty, 1.1);
       gone = o.t > o.life;
     } else if (o.kind === 'ring') {
       if (!o.mesh) { o.mesh = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: lin(o.c), transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide })); itemGroup.add(o.mesh); o.done = new Set([o.by]); }
@@ -211,7 +216,7 @@ function updateItems(dt) {
       if (Math.random() < 0.9) { const a = random(0, 6.28); spawn(o.by.x + Math.cos(a) * R, 1.2, o.by.z + Math.sin(a) * R, 0, 3, 0, o.c, 0.3, 0, 0.5, 1); }
       gone = o.t > o.life;
     } else {   // trap or soap on the road
-      for (const r of racers) if (!gone && (r !== o.by || o.t > 1.2) && r.y < 1 && Math.abs(gapZ(r.z, o.z)) < o.r + 0.8 && Math.abs(latOf(r.x, r.z) - o.lat) < o.r) { if (o.kind === 'trap') { if (r.mega > 0) burst(X(), 1, o.z, '#b0a890', 16, 9, 0.5, 18); else hurt(r, 'Trash Trap', o.by); gone = true; } else if (r.slip <= 0 && !(r.mega > 0) && !(r.safe > 0) && !(r.slickCd > 0)) { if (r.shield > 0) popShield(r); else { r.slip = r.key === 'sunset' ? 0.5 : 1; r.slickCd = 2.4; r.vx *= 0.9; r.vz *= 0.9; if (r === player) { toast('Soap! Slippery!', 1, '#9ff5e2'); tone(300, 0.35, 'sine', 0.13, 120); } else if (o.by === player) addPoints('smashes', 5); } } }
+      for (const r of racers) if (!gone && (r !== o.by || o.t > 1.2) && r.y < 1 && Math.abs(gapZ(r.z, o.z)) < o.r + 0.8 && Math.abs(latOf(r.x, r.z) - o.lat) < o.r) { if (o.kind === 'trap') { if (tough(r)) burst(X(), 1, o.z, '#b0a890', 16, 9, 0.5, 18); else hurt(r, 'Trash Trap', o.by); gone = true; } else if (r.slip <= 0 && !tough(r) && !(r.safe > 0) && !(r.slickCd > 0)) { if (r.shield > 0) popShield(r); else { r.slip = gift(r, 'sunset') ? 0.5 : 1; r.slickCd = 2.4; r.vx *= 0.9; r.vz *= 0.9; if (r === player) { toast('Soap! Slippery!', 1, '#9ff5e2'); tone(300, 0.35, 'sine', 0.13, 120); } else if (o.by === player) addPoints('smashes', 5); } } }
       if (o.t > o.life) gone = true;
     }
     if (o.mesh) {   // put the model in the world

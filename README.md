@@ -1,6 +1,6 @@
 # Vacuum Racers
 
-A 3D arcade racing game in the browser. Pick one of six hovering vacuum racers and race four rivals over ten tracks and three cups. Suck up balls to charge your boost, drift through the bends, and use ten vacuum-powered power-ups to get ahead.
+A 3D arcade racing game in the browser. Pick one of ten hovering vacuum racers and race four rivals over ten tracks and three cups. Suck up balls to charge your boost, drift through the bends, and use ten vacuum-powered power-ups to get ahead.
 
 | Cup | Tracks |
 | --- | --- |
@@ -22,6 +22,12 @@ None of them has wheels. They float on their pads, lean into bends and can steer
 | Citrus Zing | Fastest, best control | Longer drift boosts |
 | Sunset Sprint | Smooth, good suction | Mud, oil and slicks do less |
 | Mantis Moto | Quickest start, slim | Stronger tow behind rivals |
+| Coco (1,500 points) | Tough and quick | Hits barely slow it |
+| Grape (3,000 points) | Strongest suction | Balls earn double points |
+| Mite (6,000 points) | Sharp start and handling | Boost refills by itself |
+| Dune (20,000 points) | Everything | The perfect car: every talent, smashes blocks, ignores tricks |
+
+The last four are locked until you buy them in the garage with points from racing. Prices are `price` in `TRUCKS`.
 
 ## Controls
 
@@ -76,7 +82,7 @@ Spend them in the garage. Each vehicle has five upgrade levels for top speed, st
 | `js/music.js` | Music and place sounds, made in code |
 | `js/grandprix.js` | Cups, options, keys, controllers and the race display |
 | `three.min.js`, `GLTFLoader.js` | three.js r128 and its model loader (MIT licence, see `LICENSE-three.txt`) |
-| `models/*.glb` | The six vehicles. `pads` in `TRUCK_GLB` says where they float |
+| `models/*.glb` | The ten vehicles. `pads` in `TRUCK_GLB` says where they float |
 | `img/` | Track pictures and vehicle portraits for the garage and results |
 | `fonts/` | Bungee and Nunito (SIL Open Font License, see `LICENSE-fonts.txt`) |
 | `poster.jpg`, `og-image.jpg` | The poster on the title screen, and its crop for link previews |

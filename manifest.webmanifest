@@ -1,7 +1,7 @@
 {
   "name": "Vacuum Racers",
   "short_name": "Vacuum Racers",
-  "description": "Race six vacuum-powered hovercraft over ten tracks and three cups. Suck up every ball, boost and smash your rivals.",
+  "description": "Race ten vacuum-powered hovercraft over ten tracks and three cups. Suck up every ball, boost and smash your rivals.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

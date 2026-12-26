@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Vacuum Racers</title>
-<meta name="description" content="Race six vacuum-powered hovercraft over ten tracks and three cups. Suck up every ball, drift, boost and smash your rivals.">
+<meta name="description" content="Race ten vacuum-powered hovercraft over ten tracks and three cups. Suck up every ball, drift, boost and smash your rivals.">
 <meta name="theme-color" content="#182034">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -150,10 +150,12 @@
   .logo span{color:var(--ivory)}
   .starTotal{font-weight:900;font-size:18px;padding:0 14px;height:46px;display:flex;align-items:center;gap:7px;border-radius:12px;background:var(--panel)}
   .starTotal b{color:var(--gold)}
-  #truckCards{grid-area:trucks;align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .truck{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 8px;border:3px solid transparent;border-radius:14px;background:var(--panel);overflow:hidden}
-  .truck img{width:100%;height:72px;object-fit:contain;display:block}
-  .truck b{font-family:var(--display);font-weight:400;font-size:17px;line-height:1.1}
+  #truckCards{grid-area:trucks;align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .truck{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 4px 5px;border:3px solid transparent;border-radius:14px;background:var(--panel);overflow:hidden}
+  .truck img{width:100%;height:clamp(34px,calc(14vh - 65px),72px);object-fit:contain;display:block}
+  .truck b{font-family:var(--display);font-weight:400;font-size:15px;line-height:1.15}
+  .tag{position:absolute;top:4px;right:5px;display:flex;align-items:center;gap:3px;padding:1px 6px 1px 4px;border-radius:7px;background:var(--ink);color:var(--ivory);font:900 13px/1.35 var(--ui)} .tag svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6} .tag.can{background:var(--gold);color:var(--ink)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .goal{display:block;height:7px;border-radius:4px;background:#3a4468;margin:5px 0 3px;overflow:hidden} .goal i{display:block;height:100%;background:var(--gold)}
   .truck:hover{background:#2c3658}
   .truck[aria-pressed="true"]{border-color:var(--c);background:var(--ink)}
   .truck[aria-pressed="true"] b{color:var(--c)}
@@ -181,7 +183,7 @@
   #raceBtn{align-self:stretch;min-width:190px;font-size:32px;padding:0 26px;transform:skewX(-7deg);border-radius:14px}
   #raceBtn span{display:block;transform:skewX(7deg)}
   #raceBtn:active{transform:skewX(-7deg) translateY(3px)}
-  #raceBtn:disabled{font-size:20px}
+  #raceBtn:disabled{font-size:20px;opacity:1;background:#3a4468;color:var(--ivory);box-shadow:none} #raceBtn small{display:block;font:900 15px/1.2 var(--ui);letter-spacing:0} #raceBtn:has(small){font-size:26px}
 
   #stats .perk{color:var(--ivory);margin:-8px 0 12px;font-size:14px}
   .trackCol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px} .raceCol{display:flex;flex-direction:column;gap:12px} .raceCol #raceBtn{flex:1}
@@ -241,7 +243,7 @@
   @media (max-height:560px) and (min-width:641px){
     #menu{gap:4px 12px;padding:calc(5px + var(--t)) calc(14px + var(--r)) calc(6px + var(--b)) calc(14px + var(--l));grid-template-columns:176px 1fr 244px}
     .logo{font-size:23px} .starTotal,.iconBtn{height:44px} .iconBtn{width:44px} .starTotal{font-size:16px}
-    #truckCards{gap:5px} .truck{border-width:2px;border-radius:10px;padding:3px 3px 2px;gap:0} .truck img{height:36px} .truck b{font-size:13px}
+    #menu{grid-template-rows:auto minmax(0,1fr) auto} #truckCards{gap:5px;align-self:stretch;align-content:start;grid-auto-rows:max-content;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#56618a transparent} .tag{font-size:12px;top:2px;right:2px;padding:0 4px 0 2px} .tag svg{width:11px;height:11px} .goal{display:none} #raceBtn:has(small){font-size:18px} #raceBtn small{font-size:13px} .truck{border-width:2px;border-radius:10px;padding:3px 3px 2px;gap:0} .truck img{height:36px} .truck b{font-size:13px}
     #stats{padding:8px 12px 10px;display:grid;grid-template-columns:1fr auto;align-items:center} #stats h2{font-size:18px} #stats p{display:none} .wallet{padding:3px 9px;margin:0;font-size:0} .wallet b{font-size:17px} .wallet::after{content:"pts";font-size:14px;margin-left:4px}
     .stat{grid-column:1/-1;font-size:14px;grid-template-columns:68px 1fr 58px;margin-top:3px;gap:8px} .mb{height:8px} .pips{margin-top:3px} .pips i{height:3px} .upg{min-height:32px;font-size:14px}
     .bottom{gap:12px} #levelCards{gap:8px} .track{border-width:2px;border-radius:11px} .track img,.track .lock{height:46px} .track .tx{padding:4px 8px 6px} .track .nm{font-size:13px} .track .lock svg{display:none}
@@ -256,12 +258,12 @@
     #leftHud{padding:7px 14px} #place{font-size:36px} #place small{font-size:14px} #balls{font-size:20px} #centerHud{padding:6px 16px 12px} #timer{font-size:20px}
     body.touch #dash{top:calc(76px + var(--t))} #callouts{top:27%}
   }
-  @media (max-width:980px) and (min-height:561px) and (min-width:641px){#menu{grid-template-columns:200px 1fr 270px} .bottom{flex-direction:column} .raceCol{flex-direction:row} .raceCol button{flex:1} #raceBtn{min-height:64px} .truck img{height:56px} .truck b{font-size:15px}}
+  @media (max-width:980px) and (min-height:561px) and (min-width:641px){#menu{grid-template-columns:200px 1fr 270px} .bottom{flex-direction:column} .raceCol{flex-direction:row} .raceCol button{flex:1} #raceBtn{min-height:64px}}
   /* phones held upright */
   @media (max-width:640px){
     #menu{grid-template:"top" auto "." minmax(150px,1fr) "trucks" auto "stats" auto "tracks" auto/100%;gap:10px;padding:calc(12px + var(--t)) 14px calc(92px + var(--b))}
     .logo{font-size:20px} .starTotal{display:none}
-    #truckCards{grid-template-columns:repeat(3,1fr);gap:8px} .truck{padding:4px 4px 6px} .truck img{height:46px} .truck b{font-size:15px}
+    #truckCards{grid-template-columns:repeat(4,1fr);gap:6px} .truck{padding:4px 2px 5px;border-width:2px} .truck img{height:42px} .truck b{font-size:12.5px} .tag{top:2px;right:2px;font-size:12px;padding:0 4px 0 2px} .tag svg{width:11px;height:11px} #raceBtn small{display:inline;margin-left:10px}
     #stats{padding:12px 16px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px} #stats h2{font-size:20px} #stats p{grid-column:1/-1;grid-row:2;margin:4px 0 2px;font-size:14px} #stats .perk{grid-row:3;margin:0 0 2px} .wallet{margin:0;padding:4px 10px;font-size:14px} .wallet b{font-size:17px} .stat{grid-column:1/-1;font-size:15px} .upg{min-height:44px}
     #levelCards{grid-template-columns:1fr 1fr;gap:10px} .track .nm{font-size:14px} .track .tx{padding:6px 10px 8px}
     .bottom{flex-direction:column} #cupTabs{overflow-x:auto} #cupTabs button{flex:1;padding:0 8px;font-size:14px;justify-content:center;white-space:nowrap} #mapBox{top:calc(158px + var(--t));width:96px;height:96px} body.touch #dash{top:calc(156px + var(--t))} #lap{font-size:15px} .tl{gap:9px} #warn{bottom:calc(230px + var(--b));font-size:18px} #tItem{right:calc(108px + var(--r));bottom:calc(98px + var(--b));width:68px;height:68px} .optTop .seg{width:100%}
@@ -412,7 +414,7 @@ document.getElementById('errBtn').addEventListener('click', function () { locati
 <script>
 /* =====================================================================
    VACUUM RACERS
-   Ten tracks, six hover vehicles, three cups, AI rivals, boost,
+   Ten tracks, ten hover vehicles, three cups, AI rivals, boost,
    smashing, ramps, hazards, sound and saved progress.
    Units: 1 unit ≈ 1 metre. Y points up. Racers drive toward NEGATIVE Z.
    The road bends left and right: cx(z) gives the road centre at any z,
@@ -463,21 +465,34 @@ const TRUCKS = {
   sunset: { name: 'Sunset Sprint', short: 'Sunset', mass: 0.85, bank: 0.24, css: '#ff6b4a', body: 0xf0602c, tank: 0xfff3e2, band: 0x7fd0c0, trim: 0x7fd0c0, sub: 'Smooth, with good suction.',
            maxSpeed: 44, accel: 48, grip: 7.8, turn: 2.6,  vacR: 11.8, pull: 150 },
   mantis: { name: 'Mantis Moto',   short: 'Mantis', mass: 0.6,  bank: 0.5, rad: 2.4, css: '#a9d65c', body: 0xb9cf8a, tank: 0x3b6b80, band: 0xf0602c, trim: 0xfff3e2, sub: 'A bike. Quickest start, slim and slidy.',
-           maxSpeed: 42.5, accel: 57, grip: 6,   turn: 2.7,  vacR: 9,    pull: 120 }
+           maxSpeed: 42.5, accel: 57, grip: 6,   turn: 2.7,  vacR: 9,    pull: 120 },
+  // price: bought once with points. perfect: already past every upgrade, has every talent, and never turns up as a rival
+  coco:  { name: 'Coco',  price: 1500,  mass: 1.25, bank: 0.18, css: '#e08a4a', body: 0x8a4a1f, tank: 0xfff3e2, band: 0xd9662c, trim: 0xfff3e2, sub: 'Tough and quick. Shrugs off trouble.',
+           maxSpeed: 45.5, accel: 52, grip: 8.6, turn: 2.65, vacR: 11.6, pull: 150 },
+  grape: { name: 'Grape', price: 3000,  mass: 1.1,  bank: 0.2,  css: '#d65aa8', body: 0x7a1450, tank: 0x9a1c66, band: 0xfff3e2, trim: 0x9cc552, sub: 'The strongest suction, and it pays.',
+           maxSpeed: 45,   accel: 51, grip: 8.4, turn: 2.75, vacR: 13.8, pull: 188 },
+  mite:  { name: 'Mite',  price: 6000,  mass: 0.85, bank: 0.26, css: '#ffd633', body: 0xf2c21f, tank: 0xf5f2ea, band: 0x5f8f92, trim: 0xf5f2ea, sub: 'Little city car. Darts off the line and never runs dry.',
+           maxSpeed: 47,   accel: 60, grip: 10,  turn: 3.1,  vacR: 11.2, pull: 144 },
+  dune:  { name: 'Dune',  price: 20000, perfect: true, mass: 1.5, bank: 0.28, css: '#ff7a4a', body: 0xfff3e2, tank: 0x5f8f92, band: 0xd94a2c, trim: 0xf2a53a, sub: 'The perfect car. Best at everything.',
+           maxSpeed: 57,   accel: 74, grip: 13,  turn: 3.6,  vacR: 16,   pull: 220 }
 };
 for (const k in TRUCKS) TRUCKS[k].key = k;
-if (!TRUCKS[save.truck]) save.truck = 'avocado';
+const owns = k => !TRUCKS[k].price || (save.own || []).includes(k), num = n => n.toLocaleString('en');
+if (!TRUCKS[save.truck] || !owns(save.truck)) save.truck = 'avocado';
+const tough = r => r.mega > 0 || !!r.def.perfect;   // smashes blocks and ignores every trick
+const gift = (r, k) => r.key === k || !!TRUCKS[r.key].perfect;   // does this racer have that vehicle's special talent?
 
 /* Points and upgrades. Points come from racing; each vehicle has its own five levels for each stat. */
 const PLACE_POINTS = [100, 70, 50, 30, 20], STAR_POINTS = 50, SMASH_POINTS = 20, AIR_POINTS = 10, LOOP_POINTS = 20, COMBO_POINTS = 10;
 const UP_COST = [100, 150, 250, 400, 600];
 const STATS = [   // name, what one level adds, and the value shown on the bar with the range it is drawn over
-  { name: 'Top speed', add: { maxSpeed: 1.2 },          val: d => d.maxSpeed, lo: 35, hi: 54.5 },
-  { name: 'Start',     add: { accel: 3 },               val: d => d.accel, lo: 34, hi: 73 },
-  { name: 'Handling',  add: { turn: 0.09, grip: 0.4 },  val: d => d.turn * 2 + d.grip * 0.5, lo: 6.2, hi: 13.1 },
-  { name: 'Suction',   add: { vacR: 0.5, pull: 10 },    val: d => d.vacR + d.pull / 20, lo: 12, hi: 26.5 }
+  { name: 'Top speed', add: { maxSpeed: 1.2 },          val: d => d.maxSpeed, lo: 35, hi: 57 },
+  { name: 'Start',     add: { accel: 3 },               val: d => d.accel, lo: 34, hi: 74 },
+  { name: 'Handling',  add: { turn: 0.09, grip: 0.4 },  val: d => d.turn * 2 + d.grip * 0.5, lo: 6.2, hi: 13.7 },
+  { name: 'Suction',   add: { vacR: 0.5, pull: 10 },    val: d => d.vacR + d.pull / 20, lo: 12, hi: 27 }
 ];
 const upsOf = k => STATS.map((_, i) => clamp(((save.up || {})[k] || [])[i] | 0, 0, UP_COST.length));
+const canUpgrade = k => !TRUCKS[k].perfect && upsOf(k).some(n => n < UP_COST.length && UP_COST[n] <= save.points);
 function tuned(k, ups = upsOf(k)) {   // a vehicle's numbers with its upgrades added
   const d = { ...TRUCKS[k] };
   STATS.forEach((s, i) => { for (const p in s.add) d[p] += s.add[p] * ups[i]; });
@@ -1402,7 +1417,11 @@ const TRUCK_GLB = {
   dragon:    { scale: 4.3, lift: 2.4, nozzle: [4.0, 1.5, 0, 0.6], tail: [-3.85, 2.1, 0.56], pads: [[2.6, -1.2, 0.95, 0.92], [2.6, 1.2, 0.95, 0.92], [-0.35, -1.2, 1.1, 0.9], [-0.35, 1.2, 1.1, 0.9]] },
   citrus: { scale: 4.1, lift: 2.45, nozzle: [3.62, 1.5, 0, 0.62], tail: [-3.75, 1.95, 0.62], pads: [[-0.65, -2.25, 1.35, 0.86], [-0.65, 2.25, 1.35, 0.86]] },
   sunset: { scale: 4.4, lift: 2.55, nozzle: [4.05, 1.12, 0, 0.55], tail: [-3.75, 1, 0.42], pads: [[2.6, -1.6, 1.1, 0.84], [2.6, 1.6, 1.1, 0.84], [-2.7, -1.6, 1.1, 0.84], [-2.7, 1.6, 1.1, 0.84]] },
-  mantis: { scale: 4.3, lift: 2.2, nozzle: [3.95, 1.15, 0, 0.36], tail: [-3.95, 2, 0.14], pads: [[2.55, 0, 0.95, 0.76], [-2.2, 0, 1.15, 0.76]] }
+  mantis: { scale: 4.3, lift: 2.2, nozzle: [3.95, 1.15, 0, 0.36], tail: [-3.95, 2, 0.14], pads: [[2.55, 0, 0.95, 0.76], [-2.2, 0, 1.15, 0.76]] },
+  coco:  { scale: 4.2, lift: 2.4, nozzle: [4.0, 1.85, 0, 0.72], tail: [-3.95, 2.12, 0.57], pads: [[2.8, -1.25, 0.95, 0.9], [2.8, 1.25, 0.95, 0.9], [-2.2, -1.25, 0.95, 0.9], [-2.2, 1.25, 0.95, 0.9]] },
+  grape: { scale: 4.2, lift: 2.72, nozzle: [4.0, 1.46, 0, 0.66], tail: [-3.95, 2.35, 0.68], pads: [[2, -1.3, 1.1, 0.82], [2, 1.3, 1.1, 0.82], [-1.4, -1.3, 1.1, 0.82], [-1.4, 1.3, 1.1, 0.82]] },
+  mite:  { scale: 4.2, lift: 2.8, nozzle: [3.95, 1.4, 0, 0.72], tail: [-3.95, 2.38, 0.5], pads: [[2.5, -1.45, 1.05, 0.82], [2.5, 1.45, 1.05, 0.82], [-2.3, -1.45, 1.05, 0.82], [-2.3, 1.45, 1.05, 0.82]] },
+  dune:  { scale: 4.3, lift: 2.35, nozzle: [4.0, 1.05, 0, 0.7], tail: [-3.95, 1.86, 0.2], pads: [[2.3, -1.5, 1.1, 0.82], [2.3, 1.5, 1.1, 0.82], [-2.3, -1.5, 1.1, 0.82], [-2.3, 1.5, 1.1, 0.82]] }
 };
 function loadTruckModels(onLoad) {
   if (!THREE.GLTFLoader) return Promise.resolve();
@@ -1417,7 +1436,7 @@ function loadTruckModels(onLoad) {
   }, undefined, () => res()));          // if a model fails, that vehicle gets a simple stand-in
   // the chosen vehicle comes first; the rest follow, and racing can start as soon as there are enough of them
   const full = k => one(k).then(() => { TRUCK_GLB[k].done = true; onLoad(k); });
-  return full(save.truck).then(() => Promise.all(Object.keys(TRUCK_GLB).filter(k => k !== save.truck).map(full)));
+  return full(save.truck).then(() => Promise.all(Object.keys(TRUCK_GLB).filter(k => k !== save.truck && owns(k)).map(full))).then(() => Promise.all(Object.keys(TRUCK_GLB).filter(k => !owns(k)).map(full)));   // locked ones last
 }
 // What every vehicle gets, whichever body it has: boost flames at the back and a soft shadow where it meets the road
 function dress(m, tail) {
@@ -1657,9 +1676,9 @@ function clearRacers() {
 function setupRacers() {
   clearRacers();
   // four rivals from the other vehicles. In a cup the same four stay for every race
-  const all = Object.keys(TRUCKS).filter(k => k !== save.truck).map(k => [TRUCK_GLB[k].scene ? 0 : 1, Math.random(), k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]);
+  const me = inGarage(), all = Object.keys(TRUCKS).filter(k => k !== me && !TRUCKS[k].perfect).map(k => [TRUCK_GLB[k].scene ? 0 : 1, Math.random(), k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(a => a[2]);
   const rivals = cup && cup.rivals ? cup.rivals : all.slice(0, 4), grid = [[-8, 13], [8, 13], [-4, 4], [4, 4]];
-  player = makeRacer(save.truck, false, 0, state === 'menu' ? 10 : 21);
+  player = makeRacer(me, false, 0, state === 'menu' ? 10 : 21);
   racers = [player, ...rivals.map((k, i) => makeRacer(k, true, ...grid[i]))];
   const env = levelEnv();   // paint and glass reflect this track's sky
   racers.forEach(r => r.m.group.traverse(o => (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m && m.isMeshStandardMaterial) { m.envMap = env; m.envMapIntensity = L.night ? 1.7 : 0.75; m.needsUpdate = true; } })));
@@ -1670,6 +1689,8 @@ function setupRacers() {
 let state = 'menu', paused = false, countdown = 3, raceTime = 0, time = 0, shake = 0, flashA = 0;
 let zones = [], LAP = 0, LAPS = 1, cup = null;   // circuits: painted and slippery areas, lap length, number of laps; cup = the championship being raced
 let resultsTimer = 0, levelIndex = 0;
+let view = null;   // a locked vehicle being looked at in the garage
+const inGarage = () => state === 'menu' && view || save.truck;
 const keys = {};
 const touchHeld = { left: false, right: false, vac: false, boost: false, brake: false, item: false };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -1703,7 +1724,7 @@ window.addEventListener('keydown', e => {
   const own = Object.values(save.keys || {}).includes(e.code);
   if (e.code === 'KeyM' && !own) setMuted(!save.muted);
   if (e.code === 'KeyR' && !own && !e.repeat && !paused && (state === 'racing' || state === 'countdown')) { togglePause(); if (!cup) $('restartBtn').focus(); }   // R asks first: it is next to E
-  if (state === 'menu' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { const k = Object.keys(TRUCKS), n = k.length; pickTruck(k[(k.indexOf(save.truck) + (e.code === 'ArrowRight' ? 1 : n - 1)) % n]); }
+  if (state === 'menu' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { const k = Object.keys(TRUCKS), n = k.length; pickTruck(k[(k.indexOf(inGarage()) + (e.code === 'ArrowRight' ? 1 : n - 1)) % n]); }
   if (e.code === 'Enter' && state === 'menu' && !document.activeElement.closest('button,summary')) startRace();
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -1772,8 +1793,9 @@ function updateRacer(r, inp, dt) {
   const zBefore = r.z;
   let maxS = st.maxSpeed * r.speedMul * r.slow * (1 + 0.08 * r.draft);
   r.vacuum = inp.vacuum && !(r.zap > 0);
-  if (r.vacuum) maxS *= 0.72;
+  if (r.vacuum && !st.perfect) maxS *= 0.72;
   if (r.zap > 0) maxS *= 0.62; if (r.dusty > 0) maxS *= 0.84; if (r.mega > 0) maxS *= 1.22; if (r.drift && !(r.scrape > 0)) maxS *= 1.06; 
+  if (!r.boosting && gift(r, 'mite')) r.boost = Math.min(100, r.boost + 5 * dt);
   r.boosting = inp.boost && r.boost > 2 && !r.finished;
   if (r.boosting) { r.boost = Math.max(0, r.boost - 38 * dt); maxS *= r.turbo > 0 ? 1.46 : 1.38; } else if (r.turbo > 0) maxS *= 1.34;
   r.turbo = Math.max(0, r.turbo - dt);
@@ -1852,10 +1874,10 @@ function updateRacer(r, inp, dt) {
   }
 
   // Oil slicks
-  if (r.y < 0.3 && r.slip <= 0) for (const o of oils) {   // the cushion has nothing to grip on oil
+  if (r.y < 0.3 && r.slip <= 0 && !tough(r)) for (const o of oils) {   // the cushion has nothing to grip on oil
     if (Math.abs(o.z - r.z) > 4.5) continue;
     if (Math.abs(latOf(r.x, r.z) - o.lat) < o.r) {
-      r.slip = r.key === 'sunset' ? 0.4 : 0.8; r.vx *= 0.88; r.vz *= 0.88;
+      r.slip = gift(r, 'sunset') ? 0.4 : 0.8; r.vx *= 0.88; r.vz *= 0.88;
       if (r === player) { toast('Oil slick!', 1, '#c79bff'); tone(300, 0.4, 'sine', 0.15, 120); }
       break;
     }
@@ -1895,7 +1917,7 @@ function collideStatic(r) {
       r.vx -= into * nx * 1.3; r.vz -= into * nz * 1.3;
       if (-into > 6 && r.bonkCd <= 0) {
         r.bobV += 3;
-        r.vx *= 0.6; r.vz *= 0.6; r.bonkCd = 0.5;
+        if (!r.def.perfect) { r.vx *= 0.6; r.vz *= 0.6; } r.bonkCd = 0.5;
         if (o) { const [lo, hi] = latBounds(r.z, r.x), R = hi - (o.lat + o.hx), Lf = o.lat - o.hx - lo, s = R > 2.5 && (cl >= o.lat || Lf < 2.5) ? 1 : -1, a = roadAngle(r.z); r.vx -= Math.sin(a) * s * 8; r.vz += Math.cos(a) * s * 8; r.angle += s * 0.3; }   // bounce off towards the open side
         burst(cxw, 1.5, czw, '#ffc04a', 14, 8, 0.45, 18, 0.32, 1); for (let k = 0; k < 5; k++) dust(cxw, 1, czw, random(-4, 4), random(1, 3), random(-4, 4), 1.1);
         if (r === player) { shake = 1; showMessage('BONK!', 0.6); thud(0.6, 400); r.combo = 0; }
@@ -1907,12 +1929,12 @@ function collideStatic(r) {
     if (r.y > o.h - 0.4 || o.gone) continue;              // flying over it
     const px = clamp(cl, o.lat - o.hx, o.lat + o.hx), pz = clamp(czw, o.z - o.hz, o.z + o.hz);
     const nx = cl - px, nz = czw - pz, d = Math.hypot(nx, nz);
-    if (d < RAD) { if (r.mega > 0) { smashBlock(o); burst(cxw, 2, czw, '#ffd9a0', 24, 12, 0.6, 18, 0.5, 0.4); if (r === player) { crunch(); shake = Math.max(shake, 0.4); } continue; } hit(nx, nz, d, o); }
+    if (d < RAD) { if (tough(r)) { smashBlock(o); burst(cxw, 2, czw, '#ffd9a0', 24, 12, 0.6, 18, 0.5, 0.4); if (r === player) { crunch(); shake = Math.max(shake, 0.4); } continue; } hit(nx, nz, d, o); }
   }
   for (const m of movers) {
     if (m.off || Math.abs(m.z - czw) > 10 || r.y > (m.h || 2.2)) continue;
     if (m.type === 'boulder') {
-      if (r.mega > 0) continue;   // too heavy to be knocked back
+      if (tough(r)) continue;   // too heavy to be knocked back
       const nx = cl - m.lat, nz = czw - m.z, d = Math.hypot(nx, nz);
       if (d < RAD + m.r) { const k = Math.max(0.0001, d - m.r), q = k / Math.max(d, 0.0001); hit(nx * q, nz * q, k); }   // hit() wants a vector as long as the distance it is given
     } else {
@@ -1942,7 +1964,7 @@ function collideRacers() {
       const attacker = aToward > bToward ? a : b, victim = attacker === a ? b : a;
       burst((a.x + b.x) / 2, 1.8, (a.z + b.z) / 2, '#ffe2a0', 12, 8, 0.4, 16, 0.32, 1);
       if (a === player || b === player) { shake = Math.max(shake, 0.6); thud(0.45, 500); }
-      if ((attacker.boosting || attacker.mega > 0) && victim.smashCd <= 0 && !(victim.mega > 0) && !(victim.safe > 0)) { if (victim.shield > 0) popShield(victim); else smash(attacker, victim); }
+      if ((attacker.boosting || attacker.mega > 0) && victim.smashCd <= 0 && !tough(victim) && !(victim.safe > 0)) { if (victim.shield > 0) popShield(victim); else smash(attacker, victim); }
     }
   }
 }
@@ -2050,7 +2072,7 @@ function aiInput(r, dt) {
   const steer = clamp((desired - r.angle) * 4.5, -1, 1);
   // Rubber band so races stay close
   const gap = player.z - r.z;
-  r.speedMul = L.aiSkill * SKILL[save.skill || 'normal'] * (1 + upsOf(save.truck).reduce((a, b) => a + b, 0) * 0.0035) * a.pace * lerp(1, 41.5 / r.def.maxSpeed, 0.8) * (gap > 70 ? (save.skill === 'easy' ? 0.8 : 0.88) : gap > 30 ? (save.skill === 'easy' ? 0.87 : 0.95) : gap < -90 ? 1.05 : gap < -40 ? 1.02 : 1);   // a gentle catch-up, so upgrades still pay off
+  r.speedMul = L.aiSkill * SKILL[save.skill || 'normal'] * (1 + upsOf(save.truck).reduce((a, b) => a + b, 0) * 0.0035) * (player.def.perfect ? 0.86 : 1) * a.pace * lerp(1, 41.5 / r.def.maxSpeed, 0.8) * (gap > 70 ? (save.skill === 'easy' ? 0.8 : 0.88) : gap > 30 ? (save.skill === 'easy' ? 0.87 : 0.95) : player.def.perfect ? 1 : gap < -90 ? 1.05 : gap < -40 ? 1.02 : 1);   // a gentle catch-up, so upgrades still pay off
   if (r.finished) r.speedMul = 0.5;
   let vacuum = false;
   const fx = Math.cos(r.angle), fz = Math.sin(r.angle), nx = r.x + fx * 4, nz = r.z + fz * 4;
@@ -2118,11 +2140,11 @@ function addPoints(kind, n) { if (state !== 'racing' && state !== 'finished') re
 function collect(r, b, i) {
   balls.splice(i, 1);
   r.balls += b.value;
-  r.boost = Math.min(100, r.boost + (b.gold ? 30 : 7) * (r.key === 'dragon' ? 1.25 : 1));
+  r.boost = Math.min(100, r.boost + (b.gold ? 30 : 7) * (gift(r, 'dragon') ? 1.25 : 1));
   const col = b.css;
   burst(b.x, b.y, b.z, col, b.gold ? 20 : 6, b.gold ? 9 : 5, 0.4, 6, b.gold ? 0.5 : 0.38);
   if (r !== player) return;
-  addPoints('balls', b.value);
+  addPoints('balls', (b.value) * (gift(r, 'grape') ? 2 : 1));
   r.combo = (time - r.lastCollect < 1.3) ? r.combo + 1 : 1;
   r.lastCollect = time;
   tone(523 * Math.pow(2, PENTA[Math.min(r.combo - 1, PENTA.length - 1)] / 12), 0.12, 'triangle', 0.17); tone(1046 * Math.pow(2, PENTA[Math.min(r.combo - 1, PENTA.length - 1)] / 12), 0.07, 'sine', 0.06);
@@ -2199,10 +2221,11 @@ function showResults() {
   $('resStats').innerHTML = `<div><b>${formatTime(raceTime)}</b><span class="${newBest ? 'new' : ''}">${newBest ? 'New best time!' : 'Your best is ' + formatTime(save.best[id].time)}</span></div>
     <div><b>${player.balls}</b><span>of ${TOTAL_BALLS} balls</span></div>`;
   $('resPoints').innerHTML = `<b>+${gain} points</b><span>${got.map(g => `<em>${g[0]} <i>${g[1]}</i></em>`).join('')}</span>`;
-  const can = upsOf(save.truck).some(n => n < UP_COST.length && UP_COST[n] <= save.points); $('resMenuBtn').textContent = can ? 'Upgrade' : 'Garage'; $('resMenuBtn').classList.toggle('alt', !can); $('nextBtn').classList.toggle('alt', can);
+  const buys = Object.values(TRUCKS).filter(t => t.price && !owns(t.key) && t.price <= save.points), fresh = buys.filter(t => t.price > save.points - gain).pop();
+  const can = buys.length > 0 || canUpgrade(save.truck); $('resMenuBtn').textContent = buys.length ? 'New car!' : can ? 'Upgrade' : 'Garage'; $('resMenuBtn').classList.toggle('alt', !can); $('nextBtn').classList.toggle('alt', can);
   $('resTable').innerHTML = order.slice(0, 3).map((r, i) => `<div class="p${i + 1} ${r === player ? 'me' : ''}" style="--c:${r.def.css}"><img src="img/truck-${r.key}.webp" alt=""><p><i>${i + 1}</i><b>${r.def.short || r.def.name}</b>${r.finished ? '' : 'about '}${formatTime(finishOf(r))}<br>${r.balls} balls</p></div>`).join('');
   $('resRest').innerHTML = order.slice(3).map((r, i) => `<div class="${r === player ? 'me' : ''}" style="--c:${r.def.css}"><i>${i + 4}</i><b>${r.def.short || r.def.name}</b><span>${r.finished ? '' : 'about '}${formatTime(finishOf(r))}</span></div>`).join('');
-  $('resUnlock').textContent = unlockedNow && !cup ? 'New track unlocked: ' + LEVELS.find(l => l.id === nextId).name : '';
+  $('resUnlock').textContent = unlockedNow && !cup ? 'New track unlocked: ' + LEVELS.find(l => l.id === nextId).name : fresh ? 'You can now unlock ' + fresh.name + '!' : '';
   $('nextBtn').hidden = !nextId; $('nextBtn').textContent = 'Next track'; $('againBtn').hidden = false; $('resCup').innerHTML = ''; if (cup) cupResults(order);
   $('results').hidden = false; setTimeout(() => { if (state === 'results') ($('nextBtn').hidden ? $('againBtn') : $('nextBtn')).focus({ preventScroll: true }); }, 350);
   $('hud').classList.add('off');
@@ -2213,11 +2236,13 @@ function showResults() {
 // Racing needs the chosen vehicle and two others; anything still on its way keeps loading in the background
 let modelsReady = false, waitOver = false;
 function checkReady() {
-  const done = k => TRUCK_GLB[k].done || waitOver, n = Object.keys(TRUCK_GLB).filter(done).length; modelsReady = done(save.truck) && n >= 3;
-  $('raceBtn').disabled = $('cupBtn').disabled = !modelsReady; $('raceBtn').firstChild.textContent = modelsReady ? 'RACE!' : 'Loading…';
+  const done = k => TRUCK_GLB[k].done || waitOver, n = Object.keys(TRUCK_GLB).filter(done).length; modelsReady = done(inGarage()) && n >= 3;
+  const T = state === 'menu' && view && TRUCKS[view], short = T ? T.price - save.points : 0;
+  $('cupBtn').disabled = !modelsReady || !!T; $('raceBtn').disabled = !modelsReady || short > 0;
+  $('raceBtn').firstChild.innerHTML = T ? short > 0 ? `Locked<small>${num(short)} points to go</small>` : `Unlock<small>${num(T.price)} points</small>` : modelsReady ? 'RACE!' : 'Loading…';
 }
 function startRace() {
-  if (!modelsReady) return;
+  if (!modelsReady || (state === 'menu' && view)) return;
   audioInit();
   $('menu').hidden = true; $('results').hidden = true; $('pause').hidden = true; $('options').hidden = true; paused = false; showroom.visible = false; camera.clearViewOffset(); if (document.activeElement) document.activeElement.blur();
   save.level = LEVELS[levelIndex].id; persist();
@@ -2233,7 +2258,7 @@ function startRace() {
 function goMenu() {
   $('results').hidden = true; $('pause').hidden = true; $('cupEnd').hidden = true; paused = false; showT = 0; cup = null;
   $('hud').classList.add('off');
-  state = 'menu';
+  state = 'menu'; view = null;
   buildLevel(LEVELS[levelIndex]); setupRacers();
   renderMenu(); $('menu').hidden = false;
 }
@@ -2330,25 +2355,32 @@ function updateHUD(dt) {
 /* ---------- 19. MENU ---------- */
 function renderMenu() {
   const f = document.activeElement, keep = f && f.dataset ? (f.dataset.truck ? `[data-truck="${f.dataset.truck}"]` : f.dataset.level ? `[data-level="${f.dataset.level}"]` : f.dataset.up ? `[data-up="${f.dataset.up}"]` : '') : '';
-  const T = TRUCKS[save.truck]; $('menu').style.setProperty('--truck', T.css);
-  $('truckCards').innerHTML = Object.entries(TRUCKS).map(([k, t]) => `<button class="truck" type="button" data-truck="${k}" aria-pressed="${save.truck === k}" style="--c:${t.css}"><img src="img/truck-${k}.webp" alt=""><b>${t.short || t.name}</b></button>`).join('');
-  const ups = upsOf(save.truck), now = tuned(save.truck), pct = (s, d) => clamp((s.val(d) - s.lo) / (s.hi - s.lo), 0.04, 1) * 100;
-  $('stats').innerHTML = `<h2>${T.name}</h2><p>${T.sub}</p><p class="perk">${PERKS[save.truck]}</p><div class="wallet"><b>${save.points}</b> points to spend</div>` + STATS.map((s, i) => {
-    const n = ups[i], cost = UP_COST[n], next = [...ups]; next[i]++;
-    return `<div class="stat"><span class="sn">${s.name}</span><span class="meter" role="img" aria-label="Upgrade level ${n} of ${UP_COST.length}"><span class="mb">${cost ? `<i class="nx" style="width:${pct(s, tuned(save.truck, next))}%"></i>` : ''}<i class="ad" style="width:${pct(s, now)}%"></i><i class="bs" style="width:${pct(s, T)}%"></i></span><span class="pips">${UP_COST.map((_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span></span>${cost ? `<button class="upg" type="button" data-up="${i}" ${cost > save.points ? 'disabled' : ''} aria-label="Upgrade ${s.name} for ${cost} points">+ ${cost}</button>` : '<span class="upg max">Max</span>'}</div>`;
+  const me = inGarage(), T = TRUCKS[me], lock = !owns(me); $('menu').style.setProperty('--truck', T.css);
+  $('truckCards').innerHTML = Object.entries(TRUCKS).map(([k, t]) => `<button class="truck" type="button" data-truck="${k}" aria-pressed="${me === k}" style="--c:${t.css}"><img src="img/truck-${k}.webp" alt=""><b>${t.short || t.name}</b>${owns(k) ? '' : `<span class="tag${t.price <= save.points ? ' can' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="sr">Locked, </span>${num(t.price)}</span>`}</button>`).join('');
+  { const c = $('truckCards'), on = c.querySelector('[aria-pressed="true"]'); if (c.scrollHeight > c.clientHeight + 4) { const y = on.offsetTop - c.offsetTop; if (y < c.scrollTop || y + on.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = y - 20; } }   // keep the chosen card in sight where the list scrolls
+  const ups = T.perfect ? UP_COST.map(() => UP_COST.length) : upsOf(me), now = T.perfect ? T : tuned(me), pct = (s, d) => clamp((s.val(d) - s.lo) / (s.hi - s.lo), 0.04, 1) * 100;
+  $('stats').innerHTML = `<h2>${T.name}</h2><p>${T.sub}</p><p class="perk">${PERKS[me]}</p><div class="wallet"><b>${num(save.points)}</b> ${lock ? `${save.points < T.price ? `of ${num(T.price)} points` : 'points, enough to unlock'}<span class="goal"><i style="width:${clamp(save.points / T.price, 0, 1) * 100}%"></i></span>` : 'points to spend'}</div>` + STATS.map((s, i) => {
+    const n = ups[i], cost = lock ? 0 : UP_COST[n], next = [...ups]; next[i]++;
+    return `<div class="stat"><span class="sn">${s.name}</span><span class="meter" role="img" aria-label="Upgrade level ${n} of ${UP_COST.length}"><span class="mb">${cost ? `<i class="nx" style="width:${pct(s, tuned(me, next))}%"></i>` : ''}<i class="ad" style="width:${pct(s, now)}%"></i><i class="bs" style="width:${pct(s, T)}%"></i></span><span class="pips">${UP_COST.map((_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span></span>${cost ? `<button class="upg" type="button" data-up="${i}" ${cost > save.points ? 'disabled' : ''} aria-label="Upgrade ${s.name} for ${cost} points">+ ${cost}</button>` : lock && !T.perfect ? '' : '<span class="upg max">Max</span>'}</div>`;
   }).join('');
   renderTracks();
   $('starTotal').innerHTML = `<b>★</b>${LEVELS.reduce((s, l) => s + ((save.best[l.id] || {}).stars || 0), 0)} / ${LEVELS.length * 3}`;
+  checkReady();
   if (keep) { let b = document.querySelector(keep); if (keep.startsWith('[data-up') && (!b || b.disabled)) b = document.querySelector('.upg:not(:disabled):not(.max)') || $('raceBtn'); if (b) b.focus({ preventScroll: true }); }   // keep the keyboard place after redrawing
 }
 function buyUpgrade(i) {
-  const n = upsOf(save.truck)[i], cost = UP_COST[n]; if (cost === undefined || cost > save.points) return;
+  const n = upsOf(save.truck)[i], cost = UP_COST[n]; if (view || TRUCKS[save.truck].perfect || cost === undefined || cost > save.points) return;
   audioInit(); const ups = upsOf(save.truck); ups[i]++; save.points -= cost; save.up = { ...save.up, [save.truck]: ups }; persist();
   renderMenu(); player.def = tuned(save.truck); popT = 0;
   tone(523, 0.1, 'triangle', 0.15); tone(659, 0.1, 'triangle', 0.15, null, 0.09); tone(1046, 0.22, 'triangle', 0.16, null, 0.18);
 }
 $('stats').addEventListener('click', e => { const b = e.target.closest('[data-up]'); if (b) buyUpgrade(+b.dataset.up); });
-function pickTruck(k) { audioInit(); save.truck = k; persist(); renderMenu(); setupRacers(); checkReady(); showT = popT = 0; tone(600, 0.08, 'triangle', 0.12); }
+function buyCar(k) {
+  const T = TRUCKS[k]; if (owns(k) || T.price > save.points) return;
+  audioInit(); save.points -= T.price; save.own = [...(save.own || []), k]; save.truck = k; view = null; persist(); renderMenu(); popT = 0; $('raceBtn').focus({ preventScroll: true });
+  (T.perfect ? [392, 523, 659, 784, 1046, 1318, 1568] : [523, 659, 784, 1046]).forEach((f, i) => tone(f, 0.28, 'triangle', 0.16, null, i * 0.11));
+}
+function pickTruck(k) { audioInit(); if (owns(k)) { save.truck = k; view = null; } else view = k; persist(); renderMenu(); setupRacers(); checkReady(); showT = popT = 0; tone(600, 0.08, 'triangle', 0.12); }
 $('truckCards').addEventListener('click', e => { const b = e.target.closest('[data-truck]'); if (b) pickTruck(b.dataset.truck); });
 $('levelCards').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (!b || b.disabled) return; audioInit(); levelIndex = +b.dataset.level; buildLevel(LEVELS[levelIndex]); renderMenu(); setupRacers(); tone(500, 0.08, 'triangle', 0.12); });
 /* Options, from the garage or while paused */
@@ -2357,7 +2389,7 @@ function openOptions(e) { optFrom = e.currentTarget; $('pause').hidden = true; r
 function closeOptions() { binding = null; $('options').hidden = true; $('pause').hidden = !paused; if (optFrom) optFrom.focus(); }
 $('optBtn').addEventListener('click', openOptions); $('pauseOpt').addEventListener('click', openOptions); $('optClose').addEventListener('click', closeOptions);
 $('options').addEventListener('click', e => { if (e.target === e.currentTarget) closeOptions(); });
-$('raceBtn').addEventListener('click', () => { cup = null; startRace(); });
+$('raceBtn').addEventListener('click', () => { if (view) return buyCar(view); cup = null; startRace(); });
 $('againBtn').addEventListener('click', startRace);
 $('nextBtn').addEventListener('click', () => nextRace());
 $('resMenuBtn').addEventListener('click', goMenu);
@@ -2412,12 +2444,12 @@ function frame(now) {
 }
 
 </script>
-<script src="js/circuit.js?v=10"></script>
-<script src="js/items.js?v=10"></script>
-<script src="js/build.js?v=10"></script>
-<script src="js/tracks.js?v=10"></script>
-<script src="js/music.js?v=10"></script>
-<script src="js/grandprix.js?v=10"></script>
+<script src="js/circuit.js?v=11"></script>
+<script src="js/items.js?v=11"></script>
+<script src="js/build.js?v=11"></script>
+<script src="js/tracks.js?v=11"></script>
+<script src="js/music.js?v=11"></script>
+<script src="js/grandprix.js?v=11"></script>
 <script>
 /* ---------- 21. START ---------- */
 applyQuality(true);
@@ -2429,7 +2461,7 @@ renderMenu();
 updateCamera(0, true);
 requestAnimationFrame(frame);
 checkReady(); setTimeout(() => { waitOver = true; checkReady(); }, 20000);   // on a very slow connection, race with simple box shapes rather than wait
-loadTruckModels(k => { checkReady(); if (state === 'menu' && k === save.truck) { setupRacers(); popT = 0; } }).then(() => { waitOver = true; checkReady(); });
+loadTruckModels(k => { checkReady(); if (state === 'menu' && k === inGarage()) { setupRacers(); popT = 0; } }).then(() => { waitOver = true; checkReady(); });
 </script>
 <script>
 /* Offline play and "Add to Home Screen": GitHub Pages serves over HTTPS, so the service worker can cache the game. */
