@@ -122,9 +122,9 @@ const DRIFT = [{ t: 0.75, boost: 0.55, c: '#58c7ff', say: 'Drift boost!' }, { t:
 const driftLevel = r => r.driftT > DRIFT[2].t ? 2 : r.driftT > DRIFT[1].t ? 1 : r.driftT > DRIFT[0].t ? 0 : -1;
 function updateDrift(r, inp, fwd, air, dt) {
   const want = (inp.drift || (inp.brake && inp.steer && fwd > 20)) && fwd > 15 && r.slip <= 0 && r.spin <= 0 && !(r.zap > 0);
-  if (!r.drift) { if (want && inp.steer && !air) { r.drift = inp.steer; r.driftT = 0; r.driftL = -1; if (r === player) sweep(1600, 700, 0.25, 0.2, 2); } return; }
+  if (!r.drift) { if (want && inp.steer && !air) { r.drift = Math.sign(inp.steer); r.driftT = 0; r.driftL = -1; if (r === player) sweep(1600, 700, 0.25, 0.2, 2); } return; }
   if (!want && !(air && inp.drift)) { const l = driftLevel(r); r.drift = 0; if (l >= 0 && r.spin <= 0 && r.slip <= 0) { const d = DRIFT[l]; r.turbo = Math.max(r.turbo, d.boost * (r.key === 'citrus' ? 1.25 : 1)); r.boost = Math.min(100, r.boost + 4 + l * 4); if (r === player) { toast(d.say, 0.9, d.c); addPoints('tricks', 2 + l * 3); whoosh(); } } return; }
-  if (air) return; r.driftT += dt * (inp.steer === r.drift ? 1 : inp.steer ? 0.55 : 0.8);
+  if (air) return; r.driftT += dt * (inp.steer * r.drift > 0.3 ? 1 : inp.steer ? 0.55 : 0.8);
   const l = driftLevel(r); if (l > r.driftL) { r.driftL = l; if (r === player) tone(520 + l * 180, 0.12, 'triangle', 0.13, 760 + l * 240); }
   const fx = Math.cos(r.angle), fz = Math.sin(r.angle), s = Math.random() < 0.5 ? -1.6 : 1.6, bx = r.x - fx * 2.8 - fz * s, bz = r.z - fz * 2.8 + fx * s;
   if (Math.random() < 0.8) l >= 0 ? spawn(bx, r.y + 0.3, bz, random(-3, 3) - fx * 6, random(2, 6), random(-3, 3) - fz * 6, DRIFT[l].c, 0.35, 16, 0.42, 1) : dust(bx, r.y + 0.3, bz, random(-1, 1), random(0.5, 2), random(-1, 1), 0.9);

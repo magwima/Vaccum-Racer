@@ -93,7 +93,7 @@
   #boostFill{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#e4572a,#f0a02a 60%,#ffd75a)}
   #boostBar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),var(--deep) calc(20% - 2px) 20%)}
   #dash.ready #boostBar{box-shadow:0 0 0 2px var(--gold)}
-  #keysHint{position:fixed;bottom:calc(16px + var(--b));left:50%;transform:translateX(-50%);padding:9px 16px;font-size:15px;font-weight:800;white-space:nowrap}
+  #keysHint{position:fixed;bottom:calc(16px + var(--b));right:calc(16px + var(--r));padding:9px 16px;font-size:15px;font-weight:800;white-space:nowrap}
   kbd{font:900 13px var(--ui);background:#e9e0ca;color:var(--ink);border-radius:5px;padding:1px 7px;border-bottom:2px solid #9b917c}
 
   #callouts{position:fixed;top:25%;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;pointer-events:none}
@@ -170,19 +170,31 @@
   .bottom{grid-area:tracks;display:flex;gap:16px;align-items:stretch}
   #levelCards{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
   .track{position:relative;display:flex;flex-direction:column;padding:0;border:3px solid transparent;border-radius:14px;overflow:hidden;background:var(--ink);text-align:left}
-  .track img{width:100%;height:auto;aspect-ratio:16/8.2;object-fit:cover;display:block}
+  .track img{width:100%;height:clamp(84px,17.5vh,190px);object-fit:cover;object-position:50% 62%;display:block}
   .track .tx{padding:8px 12px 10px;display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:14px;font-weight:800;color:var(--soft)}
   .track .nm{grid-column:1/-1;font-family:var(--display);font-weight:400;font-size:17px;line-height:1.25;color:var(--ivory);white-space:nowrap}
   .track[aria-pressed="true"]{border-color:var(--gold)}
   .track:not(:disabled):hover .nm{color:var(--gold)}
   .track:disabled{cursor:not-allowed}
   .track:disabled img{filter:grayscale(1) brightness(.42)}
-  .track .lock{position:absolute;inset:0 0 auto;aspect-ratio:16/8.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:900;color:var(--ivory);text-align:center;padding:0 10px;line-height:1.25}
+  .track .lock{position:absolute;inset:0 0 auto;height:clamp(84px,17.5vh,190px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:900;color:var(--ivory);text-align:center;padding:0 10px;line-height:1.25}
   .stars{color:#56618a;letter-spacing:1px;font-size:16px;line-height:1.2} .stars b{color:var(--gold);font-weight:400}
   #raceBtn{align-self:stretch;min-width:190px;font-size:32px;padding:0 26px;transform:skewX(-7deg);border-radius:14px}
   #raceBtn span{display:block;transform:skewX(7deg)}
   #raceBtn:active{transform:skewX(-7deg) translateY(3px)}
   #raceBtn:disabled{font-size:20px}
+
+  #stats .perk{color:var(--ivory);margin:-8px 0 12px;font-size:14px}
+  .trackCol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px} .raceCol{display:flex;flex-direction:column;gap:12px} .raceCol #raceBtn{flex:1}
+  #cupTabs{display:flex;gap:6px} #cupTabs button{border:0;border-radius:10px;background:var(--panel);font-weight:900;font-size:15px;min-height:38px;padding:0 14px;color:var(--soft);display:flex;align-items:center;gap:8px} #cupTabs button:hover{background:#2c3658} #cupTabs button[aria-pressed="true"]{background:var(--ivory);color:var(--ink)}
+  .cupi{width:20px;height:20px;fill:#56618a} .cupi.p1{fill:#e8b02a} .cupi.p2{fill:#c9d2e6} .cupi.p3{fill:#d98a52}
+  #cupBtn{font-size:15px;min-height:46px;padding:8px 14px} 
+  .optTop{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px;flex-wrap:wrap} .optTop h2{font-family:var(--display);font-size:34px;line-height:1;color:var(--gold)}
+  .keyRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;font-weight:800;font-size:17px;padding:7px 0;border-bottom:1px solid var(--line)} .keyRow button{min-width:120px;min-height:40px;border:0;border-radius:9px;background:var(--ivory);color:var(--ink);font-weight:900;font-size:15px} .keyRow button.wait{background:var(--cyan)}
+  .padNote{font-weight:700;font-size:15px;line-height:1.4;color:var(--soft);margin:12px 0 18px!important} #setRows{margin-bottom:20px}
+  #resRest div{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;font-weight:800;font-size:15px;padding:6px 12px;background:#28324f;border-left:5px solid var(--c);border-radius:6px;margin-top:6px} #resRest .me{background:#3c4a75} #resRest i,#resRest b{font-style:normal;font-family:var(--display);font-weight:400} #resRest span{color:var(--soft)}
+  #resCup:not(:empty){margin-top:10px;background:#0f1527;border-radius:12px;padding:10px 14px} #resCup h3,#cupEnd h3{font-family:var(--display);font-size:17px;color:var(--cyan);margin-bottom:4px} .cupT{display:grid;gap:2px} .cupT div{display:grid;grid-template-columns:22px 1fr auto;gap:8px;font-weight:800;font-size:15px;color:var(--soft);padding:1px 6px;border-radius:6px} .cupT .me{color:var(--ink);background:var(--gold)} .cupT i{font-style:normal}
+  #cupEndIn{text-align:center;margin-bottom:20px} #cupEndIn .cupT{text-align:left} #cupEndIn svg{width:150px;height:150px} #cupEndIn h2{font-family:var(--display);font-size:40px;line-height:1.05;color:var(--gold)} #cupEndIn p{font-weight:800;font-size:18px;color:var(--soft);margin:8px 0 16px}
 
   /* ---------- Pause, options, results ---------- */
   .overlay{position:fixed;inset:0;z-index:20;display:flex;overflow:auto;padding:calc(16px + var(--t)) calc(16px + var(--r)) calc(16px + var(--b)) calc(16px + var(--l));background:rgba(12,16,32,.66)}
@@ -232,24 +244,27 @@
     #truckCards{gap:5px} .truck{border-width:2px;border-radius:10px;padding:3px 3px 2px;gap:0} .truck img{height:36px} .truck b{font-size:13px}
     #stats{padding:8px 12px 10px;display:grid;grid-template-columns:1fr auto;align-items:center} #stats h2{font-size:18px} #stats p{display:none} .wallet{padding:3px 9px;margin:0;font-size:0} .wallet b{font-size:17px} .wallet::after{content:"pts";font-size:14px;margin-left:4px}
     .stat{grid-column:1/-1;font-size:14px;grid-template-columns:68px 1fr 58px;margin-top:3px;gap:8px} .mb{height:8px} .pips{margin-top:3px} .pips i{height:3px} .upg{min-height:32px;font-size:14px}
-    .bottom{gap:12px} #levelCards{gap:8px} .track{border-width:2px;border-radius:11px} .track img,.track .lock{aspect-ratio:auto;height:52px} .track .tx{padding:4px 8px 6px} .track .nm{font-size:13px} .track .lock svg{display:none}
+    .bottom{gap:12px} #levelCards{gap:8px} .track{border-width:2px;border-radius:11px} .track img,.track .lock{height:46px} .track .tx{padding:4px 8px 6px} .track .nm{font-size:13px} .track .lock svg{display:none}
     #raceBtn{min-width:120px;font-size:25px;padding:0 16px} #raceBtn:disabled{font-size:15px}
     .card{padding:16px 22px 20px} .card>h2{font-size:26px;margin-bottom:10px} .how{margin:10px 0 14px;font-size:15px;gap:5px}
-    #options .card{--w:800px!important;width:min(100%,800px);display:grid;grid-template-columns:auto 1fr auto;gap:0 26px;align-items:center} #options .opts{grid-column:1;grid-row:2} #options .opt{flex-direction:column;align-items:flex-start;gap:4px;font-size:15px;padding:7px 0} .how{grid-column:2/4;grid-row:2} #optClose{grid-column:3;grid-row:1;min-height:44px;padding:10px 20px}
+    #options .card{width:min(100%,820px)} .optTop{margin-bottom:6px} .optTop h2{font-size:24px} #setRows,#keyRows{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;margin-bottom:10px} #options .opt,.keyRow{font-size:15px;padding:5px 0} .keyRow button{min-height:36px;min-width:96px} .padNote{margin:6px 0 8px!important;font-size:14px} #optClose{min-height:44px;padding:10px 20px}
+    #cupTabs button{min-height:34px;font-size:14px;padding:0 10px} .trackCol{gap:5px} .raceCol{gap:8px} #cupBtn{min-height:38px;font-size:13px;padding:5px 8px} #stats .perk{display:none} #resRest div{padding:3px 10px;margin-top:4px} #resCup:not(:empty){padding:6px 12px;margin-top:6px} .cupT div{font-size:14px;line-height:1.25} #cupEndIn svg{width:84px;height:84px} #cupEndIn h2{font-size:28px}
+    #mapBox{width:104px;height:104px;top:calc(62px + var(--t))} #itemBox{left:calc(276px + var(--l))} #warn{bottom:calc(104px + var(--b));font-size:18px;padding:6px 14px}
     #resPlace{font-size:36px} #resLevel{margin-top:4px;font-size:15px} .starRow{margin:8px 0} .starItem .s{font-size:32px} .resStats{padding-top:8px} .resStats b{font-size:20px} .podium img{height:58px} .podium .p1 p{padding-bottom:26px} .podium .p2 p{padding-bottom:15px} .podium p{padding-top:5px} .podium i{display:none}
     #resPoints{margin-top:8px;padding:6px 12px} #resPoints b{font-size:18px}
     .actions{margin-top:10px} .actions .big{min-height:46px;padding:10px 18px;font-size:17px} #resUnlock{margin-top:6px;padding:5px}
     #leftHud{padding:7px 14px} #place{font-size:36px} #place small{font-size:14px} #balls{font-size:20px} #centerHud{padding:6px 16px 12px} #timer{font-size:20px}
     body.touch #dash{top:calc(76px + var(--t))} #callouts{top:27%}
   }
-  @media (max-width:980px) and (min-height:561px) and (min-width:641px){#menu{grid-template-columns:200px 1fr 270px} .bottom{flex-direction:column} #raceBtn{min-height:64px} .truck img{height:56px} .truck b{font-size:15px}}
+  @media (max-width:980px) and (min-height:561px) and (min-width:641px){#menu{grid-template-columns:200px 1fr 270px} .bottom{flex-direction:column} .raceCol{flex-direction:row} .raceCol button{flex:1} #raceBtn{min-height:64px} .truck img{height:56px} .truck b{font-size:15px}}
   /* phones held upright */
   @media (max-width:640px){
     #menu{grid-template:"top" auto "." minmax(150px,1fr) "trucks" auto "stats" auto "tracks" auto/100%;gap:10px;padding:calc(12px + var(--t)) 14px calc(92px + var(--b))}
     .logo{font-size:20px} .starTotal{display:none}
     #truckCards{grid-template-columns:repeat(3,1fr);gap:8px} .truck{padding:4px 4px 6px} .truck img{height:46px} .truck b{font-size:15px}
-    #stats{padding:12px 16px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px} #stats h2{font-size:20px} #stats p{grid-column:1/-1;grid-row:2;margin:4px 0 2px;font-size:14px} .wallet{margin:0;padding:4px 10px;font-size:14px} .wallet b{font-size:17px} .stat{grid-column:1/-1;font-size:15px} .upg{min-height:44px}
+    #stats{padding:12px 16px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px} #stats h2{font-size:20px} #stats p{grid-column:1/-1;grid-row:2;margin:4px 0 2px;font-size:14px} #stats .perk{grid-row:3;margin:0 0 2px} .wallet{margin:0;padding:4px 10px;font-size:14px} .wallet b{font-size:17px} .stat{grid-column:1/-1;font-size:15px} .upg{min-height:44px}
     #levelCards{grid-template-columns:1fr 1fr;gap:10px} .track .nm{font-size:14px} .track .tx{padding:6px 10px 8px}
+    .bottom{flex-direction:column} #cupTabs{overflow-x:auto} #cupTabs button{flex:1;padding:0 8px;font-size:14px;justify-content:center;white-space:nowrap} #mapBox{top:calc(158px + var(--t));width:96px;height:96px} body.touch #dash{top:calc(156px + var(--t))} #lap{font-size:15px} .tl{gap:9px} #warn{bottom:calc(230px + var(--b));font-size:18px} #tItem{right:calc(108px + var(--r));bottom:calc(98px + var(--b));width:68px;height:68px} .optTop .seg{width:100%}
     #raceBtn{position:fixed;left:20px;right:20px;bottom:calc(16px + var(--b));height:60px;z-index:5}
     #results .card{grid-template-columns:1fr;padding:22px 18px} #resPlace{font-size:40px} .starRow{gap:6px} .podium{margin-top:14px} .podium img{height:76px}
     .opt{flex-direction:column;align-items:stretch;gap:6px} .seg button{flex:1;padding:0 6px}
@@ -314,8 +329,8 @@
   <div id="truckCards" role="group" aria-label="Vehicle"></div>
   <section id="stats" class="panel" aria-live="polite"></section>
   <div class="bottom">
-    <div id="levelCards" role="group" aria-label="Track"></div>
-    <button id="raceBtn" class="big" type="button"><span>RACE!</span></button>
+    <div class="trackCol"><div id="cupTabs" role="group" aria-label="Cup"></div><div id="levelCards" role="group" aria-label="Track"></div></div>
+    <div class="raceCol"><button id="raceBtn" class="big" type="button"><span>RACE!</span></button><button id="cupBtn" class="big alt" type="button"></button></div>
   </div>
 </main>
 
@@ -332,18 +347,18 @@
 </div>
 
 <div id="options" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="optT">
-  <div class="card" style="--w:560px">
-    <h2 id="optT">Options</h2>
-    <div class="opts"><div class="opt"><span id="gfxL">Graphics</span><div class="seg" id="gfxSeg" role="group" aria-labelledby="gfxL"><button type="button" data-v="auto">Auto</button><button type="button" data-v="low">Low</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="high">High</button></div></div>
-    <div class="opt"><span id="motL">Camera shake and speed effects</span><div class="seg" id="motSeg" role="group" aria-labelledby="motL"><button type="button" data-v="full">Full</button><button type="button" data-v="calm">Reduced</button></div></div></div>
-    <ul class="how">
-      <li id="howKeys"><kbd>W</kbd> gas, <kbd>S</kbd> brake, <kbd>A</kbd> <kbd>D</kbd> steer (or the arrow keys)</li>
-      <li><b>Vacuum</b> to pull in balls. You drive slower while it's on.</li>
-      <li><b>Boost</b> with the charge from every ball. Hit a rival while boosting and they drop up to 3 balls.</li>
-      <li><b>Gold balls</b> count as 5. Ramps carry you over crates.</li>
-      <li><b>Three stars</b> per track: finish, finish first, and collect enough balls.</li>
-      <li><b>Points</b> come from balls, tricks, smashes, stars and your place. Spend them on upgrades in the garage.</li>
-      <li><b>Hover cars</b> glide over oil and steer in the air, but trucks can shove them.</li>
+  <div class="card" style="--w:620px">
+    <div class="optTop"><h2 id="optT">Options</h2><div class="seg" id="optTabs" role="group" aria-label="Page"><button type="button" data-tab="set" aria-pressed="true">Settings</button><button type="button" data-tab="keys" aria-pressed="false">Controls</button><button type="button" data-tab="how" aria-pressed="false">How to play</button></div></div>
+    <div data-page="set" id="setRows"></div>
+    <div data-page="keys" hidden><div id="keyRows"></div><p class="padNote">A controller works too: stick to steer, A or right trigger for gas, right bumper to drift, left bumper for power-ups, X vacuum, Y boost.</p></div>
+    <ul class="how" data-page="how" hidden>
+      <li><b>Vacuum</b> pulls in balls. Every ball charges your boost, but you drive slower while it's on.</li>
+      <li><b>Drift</b>: hold drift (or brake) while you steer into a bend. Blue, orange, then pink sparks: let go for a speed boost.</li>
+      <li><b>Canisters</b> on the road hold a power-up. The further back you are, the stronger they get.</li>
+      <li><b>Slipstream</b>: stay right behind a rival to be pulled along, then pull out and pass.</li>
+      <li><b>Boost</b> into a rival to make them drop balls. Boost strips and steam vents help too.</li>
+      <li><b>Side routes</b> are marked with arrows. Shorter, but narrower.</li>
+      <li><b>Three stars</b> per track: finish, win, and collect enough balls. <b>Points</b> buy upgrades in the garage.</li>
       <li id="howMore"><kbd>P</kbd> pause, <kbd>R</kbd> restart, <kbd>M</kbd> sound</li>
     </ul>
     <button class="big" id="optClose" type="button">Done</button>
@@ -359,7 +374,7 @@
       <div class="resStats" id="resStats"></div>
       <div id="resPoints"></div>
     </div>
-    <div class="podium" id="resTable"></div>
+    <div><div class="podium" id="resTable"></div><div id="resRest"></div><div id="resCup"></div></div>
     <div id="resUnlock"></div>
     <div class="actions">
       <button class="big" id="nextBtn" type="button">Next track</button>
@@ -368,6 +383,8 @@
     </div>
   </div>
 </div>
+
+<div id="cupEnd" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="cupEndT"><div class="card" style="--w:560px"><div id="cupEndIn"></div><button class="big" id="cupEndBtn" type="button">Garage</button></div></div>
 
 <div id="error" role="alert" hidden><div><h2 id="errTitle"></h2><p id="errText"></p><button class="big" id="errBtn" type="button">Try again</button></div></div>
 <script>
@@ -445,7 +462,7 @@ const TRUCKS = {
 for (const k in TRUCKS) TRUCKS[k].key = k;
 
 /* Points and upgrades. Points come from racing; each vehicle has its own five levels for each stat. */
-const PLACE_POINTS = [100, 60, 30], STAR_POINTS = 50, SMASH_POINTS = 20, AIR_POINTS = 10, LOOP_POINTS = 20, COMBO_POINTS = 10;
+const PLACE_POINTS = [100, 70, 50, 30, 20], STAR_POINTS = 50, SMASH_POINTS = 20, AIR_POINTS = 10, LOOP_POINTS = 20, COMBO_POINTS = 10;
 const UP_COST = [100, 150, 250, 400, 600];
 const STATS = [   // name, what one level adds, and the value shown on the bar with the range it is drawn over
   { name: 'Top speed', add: { maxSpeed: 1.2 },          val: d => d.maxSpeed, lo: 35, hi: 53.5 },
@@ -1656,6 +1673,7 @@ const crunch = () => { thud(0.6, 900); for (const [f, d] of [[196, 0.22], [287, 
 function setMuted(m) { save.muted = m; persist(); document.querySelectorAll('.soundBtn').forEach(b => { b.classList.toggle('muted', m); b.setAttribute('aria-pressed', !m); }); if (SFX.master) SFX.master.gain.value = m ? 0 : 0.55; }
 function updateAudio(dt) {
   if (!SFX.ctx || !player) return;
+  updateMusic();
   const t = SFX.ctx.currentTime;
   const active = (state === 'racing' || state === 'countdown' || state === 'finished') && !paused;
   const sp = Math.hypot(player.vx, player.vz);
@@ -1708,7 +1726,7 @@ function setupRacers() {
 /* ---------- 10. GAME STATE + INPUT ---------- */
 let state = 'menu', paused = false, countdown = 3, raceTime = 0, time = 0, shake = 0, flashA = 0;
 let zones = [], LAP = 0, LAPS = 1, cup = null;   // circuits: painted and slippery areas, lap length, number of laps; cup = the championship being raced
-let resultsTimer = 0, levelIndex = Math.min(save.level, save.unlocked) - 1;
+let resultsTimer = 0, levelIndex = 0;
 const keys = {};
 const touchHeld = { left: false, right: false, vac: false, boost: false, brake: false, item: false };
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
@@ -1731,14 +1749,16 @@ window.addEventListener('keydown', e => {
 
 window.addEventListener('keydown', e => {
   audioInit();
-  if (!$('options').hidden) { if (e.code === 'Escape') closeOptions(); return; }
+  if (!$('options').hidden) { if (binding) return setBind(e); if (e.code === 'Escape') closeOptions(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   keys[e.code] = true;
   const driving = state !== 'menu' && state !== 'results' && !paused;   // in menus the keys work the buttons as usual
+  if (driving && e.code === bindOf('item')) e.preventDefault();
   if (driving && ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if ((e.code === 'KeyP' || e.code === 'Escape') && (state === 'racing' || state === 'countdown')) togglePause();
-  if (e.code === 'KeyM') setMuted(!save.muted);
-  if (e.code === 'KeyR' && state !== 'menu') startRace();
+  const own = Object.values(save.keys || {}).includes(e.code);
+  if (e.code === 'KeyM' && !own) setMuted(!save.muted);
+  if (e.code === 'KeyR' && !own && (state === 'racing' || state === 'countdown')) startRace();
   if (state === 'menu' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) { const k = Object.keys(TRUCKS), n = k.length; pickTruck(k[(k.indexOf(save.truck) + (e.code === 'ArrowRight' ? 1 : n - 1)) % n]); }
   if (e.code === 'Enter' && state === 'menu' && !document.activeElement.closest('button,summary')) startRace();
 });
@@ -1755,19 +1775,22 @@ function holdButton(id, key) {
 }
 holdButton('tLeft', 'left'); holdButton('tRight', 'right'); holdButton('tVac', 'vac'); holdButton('tBoost', 'boost'); holdButton('tBrake', 'brake'); holdButton('tItem', 'item');
 
+/* What each key does. The first key of each can be changed in Options; the others always work */
+const BINDS = { gas: ['KeyW', 'ArrowUp'], brake: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], drift: ['KeyK', 'KeyX'], vac: ['Space'], boost: ['ShiftLeft', 'ShiftRight'], item: ['KeyE', 'KeyL', 'KeyC'] };
+const bindOf = a => (save.keys && save.keys[a]) || BINDS[a][0];
+const held = a => !!(keys[bindOf(a)] || BINDS[a].some((k, i) => i && keys[k] && !Object.values(save.keys || {}).includes(k)));
 function playerInput() {
   const can = state === 'racing' && !paused;
   if (!can) return { throttle: 0, brake: state === 'finished' ? 0.4 : 0, steer: 0, vacuum: false, boost: false };
-  const left = keys.KeyA || keys.ArrowLeft || touchHeld.left, right = keys.KeyD || keys.ArrowRight || touchHeld.right;
-  const brake = keys.KeyS || keys.ArrowDown || touchHeld.brake;
+  const P = PAD, left = held('left') || touchHeld.left, right = held('right') || touchHeld.right, steer = (right ? 1 : 0) - (left ? 1 : 0) || P.steer;
+  const brake = held('brake') || touchHeld.brake || P.brake, item = held('item') || touchHeld.item || P.item; if (item && !itemWas) useItem(player); itemWas = item;
   return {
-    throttle: (keys.KeyW || keys.ArrowUp || (isTouch && !brake)) ? 1 : 0,
-    brake: brake ? 1 : 0,
-    steer: (right ? 1 : 0) - (left ? 1 : 0),
-    vacuum: !!(keys.Space || touchHeld.vac),
-    boost: !!(keys.ShiftLeft || keys.ShiftRight || keys.KeyE || touchHeld.boost)
+    throttle: (held('gas') || P.gas || ((isTouch || save.autogas) && !(brake && !steer))) ? 1 : 0,
+    brake: brake ? 1 : 0, steer, drift: held('drift') || P.drift || (touchHeld.brake && !!steer),
+    vacuum: held('vac') || touchHeld.vac || P.vac, boost: held('boost') || touchHeld.boost || P.boost
   };
 }
+let itemWas = false;
 
 /* ---------- 11. MESSAGES ---------- */
 const msgEl = $('message'), toastEl = $('toast');
@@ -2063,7 +2086,7 @@ function freeLane(r, lat) {
   return best;
 }
 function aiInput(r, dt) {
-  if (state !== 'racing' && state !== 'finished') return { throttle: 0, brake: 0, steer: 0, vacuum: false, boost: false };
+  if (state === 'countdown' || state === 'menu') return { throttle: 0, brake: 0, steer: 0, vacuum: false, boost: false };
   const a = r.ai, lat = latOf(r.x, r.z);
   // Stuck behind something? Pick the lane that is really free there, back up far enough to turn into it, and hold it until past
   if (state === 'racing' && !r.finished && !r.loop) {
@@ -2218,17 +2241,17 @@ function showResults() {
   const stars = [true, place === 1, pct >= L.ballStar];
   const nStars = stars.filter(Boolean).length;
   const id = L.id, prev = save.best[id] || {};
-  const newBest = !prev.time || raceTime < prev.time;
-  save.best[id] = { time: newBest ? raceTime : prev.time, balls: Math.max(prev.balls || 0, player.balls), stars: Math.max(prev.stars || 0, nStars) };
+  const prev0 = JSON.parse(JSON.stringify(save.best)); const newBest = !prev.time || raceTime < prev.time;
+  save.best[id] = { ...prev, time: newBest ? raceTime : prev.time, balls: Math.max(prev.balls || 0, player.balls), stars: Math.max(prev.stars || 0, nStars) };
   let unlockedNow = false;
-  if (id < LEVELS.length && save.unlocked < id + 1) { save.unlocked = id + 1; unlockedNow = true; }
+  const nextId = nextTrack(id); if (nextId && !isOpen(nextId, prev0)) unlockedNow = true; if (id < 4 && save.unlocked < id + 1) save.unlocked = id + 1;
   // points: what was picked up on the way, plus place (worth more on later tracks) and any new stars
-  const got = [[['1st', '2nd', '3rd'][place - 1] + ' place', Math.round(PLACE_POINTS[place - 1] * (1 + 0.25 * (id - 1)))], ['Balls', earned.balls], ['Tricks', earned.tricks], ['Smashes', earned.smashes], ['New stars', Math.max(0, nStars - (prev.stars || 0)) * STAR_POINTS]].filter(g => g[1] > 0);
+  const got = [[ordinal(place) + ' place', Math.round(PLACE_POINTS[place - 1] * (1 + 0.25 * ((L.worth || id) - 1)) * ({ easy: 0.8, hard: 1.25 }[save.skill] || 1))], ['Balls', earned.balls], ['Tricks', earned.tricks], ['Smashes', earned.smashes], ['New stars', Math.max(0, nStars - (prev.stars || 0)) * STAR_POINTS]].filter(g => g[1] > 0);
   const gain = got.reduce((s, g) => s + g[1], 0); save.points += gain;
   persist();
 
-  $('resPlace').textContent = ['1st place!', '2nd place', '3rd place'][place - 1];
-  $('resPlace').style.color = ['#e8b02a', '#dfe4f2', '#e39a66'][place - 1];
+  $('resPlace').textContent = ordinal(place) + (place === 1 ? ' place!' : ' place');
+  $('resPlace').style.color = ['#e8b02a', '#dfe4f2', '#e39a66', '#c5cbe0', '#c5cbe0'][place - 1];
   $('resLevel').textContent = L.name + ', driving ' + player.def.name;
   const labels = ['Finished', 'Finished 1st', Math.ceil(L.ballStar * TOTAL_BALLS) + ' balls'];
   $('resStars').innerHTML = stars.map((s, i) => `<div class="starItem ${s ? 'got' : ''}"><span class="s" style="animation-delay:${i * 0.2}s">★</span>${labels[i]}</div>`).join('');
@@ -2236,9 +2259,10 @@ function showResults() {
     <div><b>${player.balls}</b><span>of ${TOTAL_BALLS} balls</span></div>`;
   $('resPoints').innerHTML = `<b>+${gain} points</b><span>${got.map(g => `<em>${g[0]} <i>${g[1]}</i></em>`).join('')}</span>`;
   const can = upsOf(save.truck).some(n => n < UP_COST.length && UP_COST[n] <= save.points); $('resMenuBtn').textContent = can ? 'Upgrade' : 'Garage'; $('resMenuBtn').classList.toggle('alt', !can); $('nextBtn').classList.toggle('alt', can);
-  $('resTable').innerHTML = order.map((r, i) => `<div class="p${i + 1} ${r === player ? 'me' : ''}" style="--c:${r.def.css}"><img src="img/truck-${r.key}.webp" alt=""><p><i>${i + 1}</i><b>${r.def.short || r.def.name}</b>${r.finished ? '' : 'about '}${formatTime(finishOf(r))}<br>${r.balls} balls</p></div>`).join('');
-  $('resUnlock').textContent = unlockedNow ? 'New track unlocked: ' + LEVELS[id].name : '';
-  $('nextBtn').hidden = !(id < LEVELS.length && save.unlocked >= id + 1);
+  $('resTable').innerHTML = order.slice(0, 3).map((r, i) => `<div class="p${i + 1} ${r === player ? 'me' : ''}" style="--c:${r.def.css}"><img src="img/truck-${r.key}.webp" alt=""><p><i>${i + 1}</i><b>${r.def.short || r.def.name}</b>${r.finished ? '' : 'about '}${formatTime(finishOf(r))}<br>${r.balls} balls</p></div>`).join('');
+  $('resRest').innerHTML = order.slice(3).map((r, i) => `<div class="${r === player ? 'me' : ''}" style="--c:${r.def.css}"><i>${i + 4}</i><b>${r.def.short || r.def.name}</b><span>${r.finished ? '' : 'about '}${formatTime(finishOf(r))}</span></div>`).join('');
+  $('resUnlock').textContent = unlockedNow && !cup ? 'New track unlocked: ' + LEVELS.find(l => l.id === nextId).name : '';
+  $('nextBtn').hidden = !nextId; $('nextBtn').textContent = 'Next track'; $('againBtn').hidden = false; $('resCup').innerHTML = ''; if (cup) cupResults(order);
   $('results').hidden = false; setTimeout(() => { if (state === 'results') ($('nextBtn').hidden ? $('againBtn') : $('nextBtn')).focus({ preventScroll: true }); }, 350);
   $('hud').classList.add('off');
   state = 'results';
@@ -2249,24 +2273,24 @@ function showResults() {
 let modelsReady = false, waitOver = false;
 function checkReady() {
   const done = k => TRUCK_GLB[k].done || waitOver, n = Object.keys(TRUCK_GLB).filter(done).length; modelsReady = done(save.truck) && n >= 3;
-  $('raceBtn').disabled = !modelsReady; $('raceBtn').firstChild.textContent = modelsReady ? 'RACE!' : 'Loading…';
+  $('raceBtn').disabled = $('cupBtn').disabled = !modelsReady; $('raceBtn').firstChild.textContent = modelsReady ? 'RACE!' : 'Loading…';
 }
 function startRace() {
   if (!modelsReady) return;
   audioInit();
   $('menu').hidden = true; $('results').hidden = true; $('pause').hidden = true; $('options').hidden = true; paused = false; showroom.visible = false; camera.clearViewOffset(); if (document.activeElement) document.activeElement.blur();
-  save.level = levelIndex + 1; persist();
+  save.level = LEVELS[levelIndex].id; persist();
   buildLevel(LEVELS[levelIndex]);
   setupRacers();
   state = 'countdown'; countdown = 3; raceTime = 0; shake = 0; resultsTimer = 0; flashA = 0;
   toastTimer = 0; toastEl.textContent = ''; for (const p of pData) p.life = 0; earned = { balls: 0, tricks: 0, smashes: 0 };
   buildProgressBar();
-  $('hud').classList.remove('off'); $('keysHint').hidden = Object.keys(save.best).length > 0;
+  $('hud').classList.remove('off'); $('keysHint').hidden = Object.keys(save.best).length > 1; hintKeys();
   showMessage('', 0); setStartBoard(3); tone(440, 0.15, 'square', 0.12);
   updateCamera(0, true);
 }
 function goMenu() {
-  $('results').hidden = true; $('pause').hidden = true; paused = false; showT = 0;
+  $('results').hidden = true; $('pause').hidden = true; $('cupEnd').hidden = true; paused = false; showT = 0; cup = null;
   $('hud').classList.add('off');
   state = 'menu';
   buildLevel(LEVELS[levelIndex]); setupRacers();
@@ -2325,6 +2349,7 @@ function updateCamera(dt, snap) {
   sun.target.position.copy(_v); sun.position.copy(_v).addScaledVector(SUN_Z, 95);
   for (const o of skyParts) { o.position.copy(camera.position); if (o.userData.off) { o.position.add(o.userData.off); if (o.geometry.type !== 'CylinderGeometry') o.quaternion.copy(camera.quaternion); } }
   for (const o of racers) if (o.m.tag) { const d = o.m.group.position.distanceTo(camera.position); o.m.tag.visible = state !== 'menu' && !player.loop; o.m.tag.material.opacity = smooth(13, 20, d) * (1 - smooth(150, 200, d)); }
+  if (state !== 'menu') for (const o of racers) if (o !== player) { const d = o.m.group.position.distanceTo(camera.position); o.m.group.visible = d > (o.m.group.visible ? 7.2 : 8.8) || o.z < player.z - 1; }   // a rival right in front of the lens steps out of view
   cullWorld(); syncBalls();
 }
 
@@ -2366,16 +2391,11 @@ function renderMenu() {
   const T = TRUCKS[save.truck]; $('menu').style.setProperty('--truck', T.css);
   $('truckCards').innerHTML = Object.entries(TRUCKS).map(([k, t]) => `<button class="truck" type="button" data-truck="${k}" aria-pressed="${save.truck === k}" style="--c:${t.css}"><img src="img/truck-${k}.webp" alt=""><b>${t.short || t.name}</b></button>`).join('');
   const ups = upsOf(save.truck), now = tuned(save.truck), pct = (s, d) => clamp((s.val(d) - s.lo) / (s.hi - s.lo), 0.04, 1) * 100;
-  $('stats').innerHTML = `<h2>${T.name}</h2><p>${T.sub}</p><div class="wallet"><b>${save.points}</b> points to spend</div>` + STATS.map((s, i) => {
+  $('stats').innerHTML = `<h2>${T.name}</h2><p>${T.sub}</p><p class="perk">${PERKS[save.truck]}</p><div class="wallet"><b>${save.points}</b> points to spend</div>` + STATS.map((s, i) => {
     const n = ups[i], cost = UP_COST[n], next = [...ups]; next[i]++;
     return `<div class="stat"><span class="sn">${s.name}</span><span class="meter" role="img" aria-label="Upgrade level ${n} of ${UP_COST.length}"><span class="mb">${cost ? `<i class="nx" style="width:${pct(s, tuned(save.truck, next))}%"></i>` : ''}<i class="ad" style="width:${pct(s, now)}%"></i><i class="bs" style="width:${pct(s, T)}%"></i></span><span class="pips">${UP_COST.map((_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span></span>${cost ? `<button class="upg" type="button" data-up="${i}" ${cost > save.points ? 'disabled' : ''} aria-label="Upgrade ${s.name} for ${cost} points">+ ${cost}</button>` : '<span class="upg max">Max</span>'}</div>`;
   }).join('');
-  $('levelCards').innerHTML = LEVELS.map((l, i) => {
-    const locked = l.id > save.unlocked, b = save.best[l.id] || {}, st = b.stars || 0;
-    return `<button class="track" type="button" data-level="${i}" aria-pressed="${levelIndex === i}" ${locked ? 'disabled' : ''}><img src="img/track-${l.id}.jpg" alt="">
-      ${locked ? `<span class="lock"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Finish ${LEVELS[i - 1].name}</span>` : ''}
-      <span class="tx"><span class="nm">${l.name}</span><span>${b.time ? 'Best ' + formatTime(b.time) : (l.length / 1000).toFixed(1) + ' km'}</span><span class="stars" role="img" aria-label="${st} of 3 stars">${[0, 1, 2].map(k => k < st ? '<b>★</b>' : '★').join('')}</span></span></button>`;
-  }).join('');
+  renderTracks();
   $('starTotal').innerHTML = `<b>★</b>${LEVELS.reduce((s, l) => s + ((save.best[l.id] || {}).stars || 0), 0)} / ${LEVELS.length * 3}`;
   if (keep) { let b = document.querySelector(keep); if (keep.startsWith('[data-up') && (!b || b.disabled)) b = document.querySelector('.upg:not(:disabled):not(.max)') || $('raceBtn'); if (b) b.focus({ preventScroll: true }); }   // keep the keyboard place after redrawing
 }
@@ -2388,20 +2408,16 @@ function buyUpgrade(i) {
 $('stats').addEventListener('click', e => { const b = e.target.closest('[data-up]'); if (b) buyUpgrade(+b.dataset.up); });
 function pickTruck(k) { audioInit(); save.truck = k; persist(); renderMenu(); setupRacers(); checkReady(); showT = popT = 0; tone(600, 0.08, 'triangle', 0.12); }
 $('truckCards').addEventListener('click', e => { const b = e.target.closest('[data-truck]'); if (b) pickTruck(b.dataset.truck); });
-$('levelCards').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (!b || b.disabled) return; audioInit(); levelIndex = +b.dataset.level; renderMenu(); buildLevel(LEVELS[levelIndex]); setupRacers(); tone(500, 0.08, 'triangle', 0.12); });
+$('levelCards').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (!b || b.disabled) return; audioInit(); levelIndex = +b.dataset.level; buildLevel(LEVELS[levelIndex]); renderMenu(); setupRacers(); tone(500, 0.08, 'triangle', 0.12); });
 /* Options, from the garage or while paused */
-function renderOptions() { document.querySelectorAll('#gfxSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === save.gfx)); document.querySelectorAll('#motSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (calm() ? 'calm' : 'full'))); }
 let optFrom = null;
-function openOptions(e) { optFrom = e.currentTarget; $('pause').hidden = true; renderOptions(); $('options').hidden = false; $('gfxSeg').querySelector('[aria-pressed=true]').focus(); }
-function closeOptions() { $('options').hidden = true; $('pause').hidden = !paused; if (optFrom) optFrom.focus(); }
+function openOptions(e) { optFrom = e.currentTarget; $('pause').hidden = true; renderOptions(); $('options').hidden = false; $('optTabs').querySelector('[aria-pressed=true]').focus(); }
+function closeOptions() { binding = null; $('options').hidden = true; $('pause').hidden = !paused; if (optFrom) optFrom.focus(); }
 $('optBtn').addEventListener('click', openOptions); $('pauseOpt').addEventListener('click', openOptions); $('optClose').addEventListener('click', closeOptions);
 $('options').addEventListener('click', e => { if (e.target === e.currentTarget) closeOptions(); });
-$('gfxSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; save.gfx = b.dataset.v; persist(); applyQuality(true); renderOptions(); });
-$('motSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; save.motion = b.dataset.v; persist(); renderOptions(); });
-if (isTouch) { $('howKeys').innerHTML = '<b>Steer</b> with the arrows on the left. The gas is always on.'; $('howMore').hidden = true; }
-$('raceBtn').addEventListener('click', startRace);
+$('raceBtn').addEventListener('click', () => { cup = null; startRace(); });
 $('againBtn').addEventListener('click', startRace);
-$('nextBtn').addEventListener('click', () => { levelIndex = Math.min(LEVELS.length - 1, levelIndex + 1); startRace(); });
+$('nextBtn').addEventListener('click', () => nextRace());
 $('resMenuBtn').addEventListener('click', goMenu);
 $('menuBtn').addEventListener('click', goMenu);
 $('resumeBtn').addEventListener('click', togglePause);
@@ -2413,6 +2429,7 @@ setMuted(save.muted);
 /* ---------- 20. GAME LOOP ---------- */
 let lastTime = performance.now();
 function frame(now) {
+  readPad();
   watchSpeed(now - lastTime);
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
@@ -2461,6 +2478,7 @@ function frame(now) {
 <script>
 /* ---------- 21. START ---------- */
 applyQuality(true);
+levelIndex = Math.max(0, LEVELS.findIndex(l => l.id === save.level)); if (!isOpen(LEVELS[levelIndex].id)) levelIndex = 0; cupTab = Math.max(0, CUPS.findIndex(c => c.ids.includes(LEVELS[levelIndex].id)));
 // Start on the menu with the last track and truck (show the box trucks straight away, swap in the 3D models once loaded)
 buildLevel(LEVELS[levelIndex]);
 setupRacers();
