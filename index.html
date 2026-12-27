@@ -61,6 +61,14 @@
   .fsBtn.splashFs{position:fixed;z-index:51;top:calc(18px + var(--t));right:calc(18px + var(--r));height:50px;font-size:18px;padding:0 16px;box-shadow:0 5px 0 var(--gold-dark)}
   .fsBtn.wide{justify-content:center;width:100%;height:52px;background:#e9e0ca;box-shadow:0 5px 0 #8c846f} .fsBtn.wide:hover{background:#fff8e6} .fsBtn.wide kbd{background:var(--ink);color:var(--ivory)}
 
+  /* ---------- The card while a track gets ready ---------- */
+  #curtain{position:fixed;inset:0;z-index:40;background:var(--deep);display:flex;align-items:flex-end;overflow:hidden;transition:opacity .35s ease} #curtain[hidden]{display:none} #curtain.out{opacity:0;pointer-events:none}
+  #curtain::before{content:"";position:absolute;inset:-3%;background:var(--pic) center/cover;animation:curPan 7s ease-out both} #curtain::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(16,22,42,.94) 0,rgba(16,22,42,.62) 34%,rgba(16,22,42,0) 68%)}
+  @keyframes curPan{from{transform:scale(1.06)}to{transform:scale(1)}}
+  .curIn{position:relative;z-index:1;width:min(760px,100%);padding:0 calc(28px + var(--r)) calc(34px + var(--b)) calc(28px + var(--l))} #curName{font-family:var(--display);font-size:clamp(30px,6vw,60px);line-height:1.05;color:#fff;margin:2px 0 16px} #curTop{font-weight:900;font-size:19px;color:var(--gold)} #curTip{font-weight:800;font-size:17px;color:var(--ivory);margin-top:14px}
+  .curLine{height:10px;border-radius:5px;background:rgba(255,243,214,.2);overflow:hidden} .curLine i{display:block;height:100%;border-radius:5px;background:var(--gold);transform-origin:0 50%;transform:scaleX(.04);transition:transform .2s ease-out}
+  @media (prefers-reduced-motion:reduce){#curtain::before{animation:none}}
+
   /* ---------- Race display ---------- */
   #hud{position:fixed;inset:0;pointer-events:none}
   #hud.off{display:none}
@@ -279,7 +287,7 @@
   /* phones held upright */
   @media (max-width:640px){
     #menu{grid-template:"top" auto "." minmax(190px,1fr) "mid" auto "trucks" auto "stats" auto "tracks" auto/100%;gap:10px;padding:calc(12px + var(--t)) 14px calc(92px + var(--b))}
-    .logo{font-size:20px} .starTotal,.top .fsTxt{display:none}
+    .logo{font-size:20px} .starTotal,.top .fsTxt,.fsBtn.race{display:none}
     #driverCards{justify-self:stretch;gap:6px} .driver{flex:1;min-width:0;padding:2px 4px 2px 2px;gap:4px;border-width:2px} .driver img{width:46px;height:46px} .driver b{font-size:15px} .driver i{display:none} #truckCards{grid-template-columns:repeat(4,1fr);gap:6px} .truck{padding:4px 2px 5px;border-width:2px} .truck img{height:42px} .truck b{font-size:12.5px} .tag{top:2px;right:2px;font-size:12px;padding:0 4px 0 2px} .tag svg{width:11px;height:11px} #raceBtn small{display:inline;margin-left:10px}
     #stats{padding:12px 16px 14px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px} #stats h2{font-size:20px} #stats p{grid-column:1/-1;grid-row:2;margin:4px 0 2px;font-size:14px} #stats .perk{grid-row:3;margin:0 0 2px} .wallet{margin:0;padding:4px 10px;font-size:14px} .wallet b{font-size:17px} .stat{grid-column:1/-1;font-size:15px} .upg{min-height:44px}
     #levelCards{grid-template-columns:1fr 1fr;gap:10px} .track .nm{font-size:14px} .track .tx{padding:6px 10px 8px}
@@ -408,6 +416,8 @@
     </div>
   </div>
 </div>
+
+<div id="curtain" hidden role="status"><div class="curIn"><p id="curTop"></p><h2 id="curName"></h2><div class="curLine"><i id="curBar"></i></div><p id="curTip"></p></div></div>
 
 <div id="cupEnd" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="cupEndT"><div class="card" style="--w:560px"><div id="cupEndIn"></div><button class="big" id="cupEndBtn" type="button">Garage</button></div></div>
 
@@ -587,7 +597,9 @@ function latBounds(z, x = 0) {
 
 /* ---------- 4. 3D SETUP ---------- */
 let renderer;
-try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); }
+const coarse = matchMedia('(pointer: coarse)').matches;
+// computers draw into a buffer that smooths edges itself (js/post.js); phones draw straight to the screen
+try { renderer = new THREE.WebGLRenderer({ antialias: coarse || save.gfx === 'low' || save.gfx === 'medium' || !window.WebGL2RenderingContext, powerPreference: 'high-performance' }); }
 catch (err) { showFatal('webgl'); throw err; }
 renderer.domElement.addEventListener('webglcontextlost', () => { if (!paused) togglePause(); showFatal('lost'); });
 renderer.domElement.addEventListener('webglcontextrestored', () => { $('error').hidden = true; });
@@ -610,27 +622,31 @@ sun.shadow.bias = -0.0006;
 scene.add(sun, sun.target);
 
 /* Graphics level. Auto starts from the device and steps down if frames arrive slowly while racing. */
-const TIERS = [{ pr: 1, shadow: 0 }, { pr: 1.5, shadow: 1024 }, { pr: 2, shadow: 2048 }];
-const coarse = matchMedia('(pointer: coarse)').matches;
-let tier = 2, resScale = 1, slowTime = 0, slowFrames = 0, settle = 1;
-const calm = () => save.motion ? save.motion === 'calm' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+// px: the most pixels to draw, so a huge or very sharp screen doesn't cost four times as much
+const TIERS = [{ pr: 1, shadow: 0, px: 1.3e6 }, { pr: 1.5, shadow: 1024, px: 2.3e6 }, { pr: 2, shadow: 2048, px: 4.2e6 }];
+let booted = false, tier = 2, resScale = 1, slowTime = 0, slowFrames = 0, settle = 1;
+const lessMotion = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => save.motion ? save.motion === 'calm' : lessMotion.matches;
 function applyQuality(reset) {
   if (reset) { resScale = 1; tier = { low: 0, medium: 1, high: 2 }[save.gfx]; if (tier === undefined) tier = coarse ? 1 : 2; }
-  const T = TIERS[tier]; renderer.setPixelRatio(Math.min(window.devicePixelRatio, T.pr) * resScale); sun.castShadow = T.shadow > 0;
-  if (T.shadow && sun.shadow.mapSize.x !== T.shadow) { sun.shadow.mapSize.set(T.shadow, T.shadow); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  const T = TIERS[tier]; renderer.setPixelRatio(Math.min(window.devicePixelRatio, T.pr, Math.sqrt(T.px / (innerWidth * innerHeight))) * resScale);
+  // switching shadows on or off makes the graphics card rebuild every material, so in the middle of a race they only get coarser
+  const live = !reset && (state === 'racing' || state === 'countdown' || state === 'finished'), size = T.shadow || (live && sun.castShadow ? 512 : 0); if (!live) sun.castShadow = size > 0;
+  if (size && sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  POST.on = POST.ok && (tier === 2 || !renderer.getContextAttributes().antialias);
 }
+function settleQuality() { applyQuality(false); sun.castShadow = TIERS[tier].shadow > 0; }   // between races shadows may really go
 function watchSpeed(ms) {   // only while driving, never on a hiccup or a tab switch
   if (save.gfx !== 'auto' || state !== 'racing' || paused || ms > 200) { settle = 1; slowTime = slowFrames = 0; return; }
   if (settle > 0) { settle -= ms / 1000; return; }
   slowTime += ms; slowFrames++; if (slowFrames < 75) return;
   const avg = slowTime / slowFrames; slowTime = slowFrames = 0; if (avg < 21) return;
-  if (tier > 0 && avg > 27) tier--; else if (resScale > 0.65) resScale *= 0.85; else if (tier > 0) tier--; else return;
+  if (tier > 0 && avg > 27) tier--; else if (resScale > 0.62) resScale *= 0.85; else if (tier > 0) tier--; else return;
   settle = 0.8; applyQuality();
 }
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(window.innerWidth, window.innerHeight); if (booted) applyQuality();
 });
 
 /* three.js r128 reads plain colours as linear light, so a colour picked by eye comes out washed out.
@@ -757,8 +773,9 @@ class Kit {
 }
 /* Stamp a model many times. Copies are grouped into stretches of road, so whatever is behind you or lost in the fog isn't drawn. */
 const CHUNK = 200;
-let chunks = [], kitMat = null, glowMat = null;
+let chunks = [], kitMat = null, glowMat = null, kitMany = null, glowMany = null;   // the "many" pair is for stamped copies: a material shared by single and stamped shapes is re-checked at every switch
 function place(geo, items, { material = kitMat, shadow = true, receive = true } = {}) {
+  if (!PATH) { if (material === kitMat) material = kitMany; if (material === glowMat) material = glowMany; }
   if (PATH) return placeWorld(geo, items, { material, shadow, receive });
   const groups = new Map(), rad = geo.boundingSphere ? geo.boundingSphere.radius : 5;
   items.forEach(i => { const k = Math.floor(-i.z / CHUNK); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
@@ -818,6 +835,7 @@ let skyMesh = null, starField = null, skyParts = [], startBoard = null;
 let stamps = {};   // obstacles waiting to be stamped, by kind
 
 function disposeWorld() {
+  if (startBoard && startBoard.userData.first) { startBoard.material.map = startBoard.userData.first; startBoard.userData.first = null; }
   world.traverse(o => {
     if (o.geometry) o.geometry.dispose();
     if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.map) m.map.dispose(); if (m.emissiveMap) m.emissiveMap.dispose(); m.dispose(); });
@@ -923,17 +941,18 @@ function drawHorizon(g, w, h) {
 }
 /* A small lit room in the track's own colours, blurred into reflections for the trucks' paint and the balls */
 const envCache = {};
+let envMaker = null;
 function levelEnv() {
-  if (envCache[L.id]) return envCache[L.id];
-  const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
+  if (envCache[L.id]) return envCache[L.id].texture;
+  const s = new THREE.Scene(), pm = envMaker = envMaker || new THREE.PMREMGenerator(renderer), old = Object.keys(envCache); if (old.length > 3) { const k = old.find(q => +q !== L.id); envCache[k].dispose(); delete envCache[k]; }
   const sky = new THREE.Mesh(new THREE.SphereGeometry(40, 24, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: canvasTex(8, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); L.sky.forEach(([p, c]) => gr.addColorStop(p, c)); g.fillStyle = gr; g.fillRect(0, 0, w, h / 2); g.fillStyle = L.ground2; g.fillRect(0, h / 2, w, h / 2); }) }));
   s.add(sky);
   const lamp = (x, y, z, w, h, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: lin(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   if (L.night) { lamp(-22, 9, 0, 6, 30, 0x3fe0d0, 5); lamp(22, 9, 0, 6, 30, 0xff4fb0, 5); lamp(0, 28, 6, 22, 6, 0xc8d4ff, 4); }
   else { lamp(18, 24, 10, 16, 12, L.sun[0], 9); lamp(-24, 16, 6, 8, 20, 0xffffff, 2.2); }
-  const rt = pm.fromScene(s, 0.02); pm.dispose(); sky.material.map.dispose();
-  return envCache[L.id] = rt.texture;
+  const rt = pm.fromScene(s, 0.02); s.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); sky.material.map.dispose();
+  return (envCache[L.id] = rt).texture;
 }
 
 /* Road surface, 28 m of it, repeated */
@@ -973,7 +992,7 @@ function buildLevel(level) {
   CHECKPOINTS = PATH ? Array.from({ length: LAPS - 1 }, (_, i) => -LAP * (i + 1)) : [Math.round(FINISH_Z / 3), Math.round(FINISH_Z * 2 / 3)];
   obstacles = []; movers = []; ramps = []; oils = []; balls = [];
   const END = FINISH_Z - TRACK_EXTRA;
-  kitMat = smat({ color: 0xffffff, vertexColors: true, roughness: L.night ? 0.6 : 0.8 }); glowMat = bmat({ color: 0xffffff, vertexColors: true });
+  kitMat = smat({ color: 0xffffff, vertexColors: true, roughness: L.night ? 0.6 : 0.8 }); glowMat = bmat({ color: 0xffffff, vertexColors: true }); kitMany = kitMat.clone(); glowMany = glowMat.clone();
 
   buildSky();
   hemi.color.copy(lin(L.hemi[0])); hemi.groundColor.copy(lin(L.hemi[1])); hemi.intensity = L.hemi[2];
@@ -1292,15 +1311,12 @@ function addGate(z, text, checkered) {
 }
 function edgeChecks(g, w, h, n) { const s = h / 6; for (let i = 0; i < n; i++) for (let y = 0; y < 6; y++) { g.fillStyle = (i + y) % 2 ? '#e9e4d6' : '#23283a'; g.fillRect(i * s * 0.9, y * s, s * 0.9, s); g.fillRect(w - (i + 1) * s * 0.9, y * s, s * 0.9, s); } }
 /* The START board doubles as the countdown: three lamps, then GO */
-function setStartBoard(n) {
-  if (!startBoard) return; const old = startBoard.material.map;
-  startBoard.material.map = boardTex((g, w, h) => {
-    if (n === undefined) { edgeChecks(g, w, h, 2); return boardText(g, w, h, 'START', L.night ? '#4ff0e0' : '#ffc23a'); }
-    const go = n === 0; if (go) return edgeChecks(g, w, h, 3), boardText(g, w, h, 'GO!', '#5dff8a', 190);
-    for (let i = 0; i < 3; i++) { const on = i < 4 - n, x = w / 2 + (i - 1) * 210; g.beginPath(); g.arc(x, h / 2, 82, 0, 7); g.fillStyle = on ? '#ff4a3a' : '#262b3b'; g.shadowColor = '#ff4a3a'; g.shadowBlur = on ? 44 : 0; g.fill(); g.shadowBlur = 0; if (on) { g.fillStyle = 'rgba(255,220,200,.5)'; g.beginPath(); g.arc(x - 20, h / 2 - 22, 30, 0, 7); g.fill(); } }
-  });
-  old.dispose();
-}
+const drawBoard = n => boardTex((g, w, h) => {
+  if (n === 0) return edgeChecks(g, w, h, 3), boardText(g, w, h, 'GO!', '#5dff8a', 190);
+  for (let i = 0; i < 3; i++) { const on = i < 4 - n, x = w / 2 + (i - 1) * 210; g.beginPath(); g.arc(x, h / 2, 82, 0, 7); g.fillStyle = on ? '#ff4a3a' : '#262b3b'; g.shadowColor = '#ff4a3a'; g.shadowBlur = on ? 44 : 0; g.fill(); g.shadowBlur = 0; if (on) { g.fillStyle = 'rgba(255,220,200,.5)'; g.beginPath(); g.arc(x - 20, h / 2 - 22, 30, 0, 7); g.fill(); } }
+});
+let boards = null; const boardMaps = () => boards = boards || [0, 1, 2, 3].map(drawBoard);   // drawn once and kept
+function setStartBoard(n) { if (startBoard) { const m = startBoard.material; if (!startBoard.userData.first) { startBoard.userData.first = m.map; } m.map = boardMaps()[n]; } }
 
 /* Obstacles, hazards and ball trails. Sizes used for bumping into things (hx, hz, h) are separate from the artwork. */
 const stamp = (kind, lat, z, o = {}) => { const it = { x: cx(z) + lat, z, ry: rotY(z), ...o }; (stamps[kind] = stamps[kind] || []).push(it); return it; };
@@ -1574,17 +1590,19 @@ let pNext = 0;
 const tmpC = new THREE.Color();
 function spawn(x, y, z, vx, vy, vz, color, life, grav = 0, size = 0.55, add = 0, grow = 0, opacity = 1) {
   const p = pData[pNext]; pNext = (pNext + 1) % MAXP;
-  tmpC.set(color); Object.assign(p, { x, y, z, vx, vy, vz, life, max: life, g: grav, r: tmpC.r, gr: tmpC.g, b: tmpC.b, s: size, a: add, w: grow, o: opacity });
+  tmpC.set(color); p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.life = p.max = life; p.g = grav; p.r = tmpC.r; p.gr = tmpC.g; p.b = tmpC.b; p.s = size; p.a = add; p.w = grow; p.o = opacity;
 }
 function burst(x, y, z, color, n, speed = 8, life = 0.7, grav = 12, size = 0.42, add = 0.9) {
   for (let i = 0; i < n; i++) spawn(x, y, z, random(-1, 1) * speed, random(0.2, 1.2) * speed, random(-1, 1) * speed, color, life * random(0.6, 1.2), grav, size * random(0.6, 1.3), add);
 }
 const dust = (x, y, z, vx, vy, vz, k = 1) => spawn(x, y, z, vx, vy, vz, L.dust, 0.8, -0.4, 0.8 * k, 0, 2.4, 0.5);
+let pLive = false;
 function updateParticles(dt) {
+  let any = false;
   for (let i = 0; i < MAXP; i++) {
     const p = pData[i];
     if (p.life > 0) {
-      p.life -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      any = true; p.life -= dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
       if (p.y < 0.05 && p.g > 0) { p.y = 0.05; p.vy *= -0.3; }
       const f = Math.max(0, p.life / p.max);
       if (PATH && p.life > 0) { W(p.x, p.y, p.z, _v); pPos[i * 3] = _v.x; pPos[i * 3 + 1] = _v.y; pPos[i * 3 + 2] = _v.z; } else { pPos[i * 3] = p.x; pPos[i * 3 + 1] = p.life > 0 ? p.y : -999; pPos[i * 3 + 2] = p.z; }
@@ -1592,7 +1610,7 @@ function updateParticles(dt) {
       pFx[i * 2] = p.s * (1 + p.w * (1 - f)) * (p.w ? 1 : 0.4 + 0.6 * f); pFx[i * 2 + 1] = p.a;
     } else if (pPos[i * 3 + 1] !== -999) pPos[i * 3 + 1] = -999;
   }
-  for (const k in pGeo.attributes) pGeo.attributes[k].needsUpdate = true;
+  if (any || pLive) for (const k in pGeo.attributes) pGeo.attributes[k].needsUpdate = true; pLive = any;
   pMat.uniforms.uS.value = renderer.domElement.height * 0.5 / Math.tan(camera.fov * Math.PI / 360);
 }
 
@@ -1673,11 +1691,7 @@ function makeRacer(key, isAI, lat, z, who, look = 0) {
     turbo: 0, zap: 0, dusty: 0, shield: 0, mega: 0, magnet: 0, safe: 0, slow: 1, draft: 0, drift: 0, driftT: 0, driftVis: 0, item: null, roll: 0, size: 1, lapStart: 0,
     ai: { target: lat, think: 0, boostOn: false, wobble: random(0, 6), ...(isAI ? PERSON[key] : PERSON.avocado) }
   };
-  if (L.night) { // headlight beam for everyone at night
-    const spot = new THREE.SpotLight(0xfff2c0, isAI ? 1.2 : 2.2, 60, 0.55, 0.6, 1.2);
-    spot.position.set(2.8, 2.2, 0); spot.target.position.set(20, 0, 0); spot.castShadow = false;
-    m.model.add(spot, spot.target);
-  }
+  if (L.night) { const b = new THREE.Mesh(BEAM_GEO, beamMat); b.userData.shared = true; m.beam = b; m.group.add(b); }
   return r;
 }
 /* A rival between the camera and the player turns see-through. Each vehicle is in a race once, so its paint is its own */
@@ -1691,6 +1705,22 @@ function setFade(m, v) {
   if (v > 0.98) v = 1; if (v === (m.fade === undefined ? 1 : m.fade)) return; m.fade = v;
   if (!m.paint) { m.paint = new Set(); m.model.traverse(q => { if (q.isMesh && q.castShadow && q.material && !Array.isArray(q.material) && q.material !== wheelMat) m.paint.add(q.material); }); }
   m.paint.forEach(p => { p.transparent = v < 1; p.opacity = v; });
+  if (!m.solid) { m.solid = []; m.model.traverse(q => { if (q.isMesh && q.material === wheelMat) m.solid.push(q); }); }   // the wheel and hatch share one paint, so they step out instead
+  for (const q of m.solid) q.visible = v > 0.6;
+}
+/* Night driving: one real headlight, for the player. It never switches off or changes parent, because the number of lights is built into
+   every material and changing it mid-race would stall the game. Every car also throws a painted pool of light on the road. */
+const headlight = new THREE.SpotLight(0xfff2c0, 2.4, 62, 0.55, 0.6, 1.2); headlight.castShadow = false;
+const BEAM_GEO = new THREE.PlaneGeometry(15, 8).rotateX(-Math.PI / 2).translate(11.5, 0, 0), beamMat = bmat({ color: 0xfff0b8, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3,
+  map: canvasTex(128, 64, (g, w, h) => { const d = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / w, t = Math.abs(y / h - 0.5) * 2, v = Math.max(0, 1 - Math.pow(t / (0.35 + 0.6 * u), 2)) * smooth(0, 0.14, u) * Math.pow(1 - u, 1.3) * 255, i = (y * w + x) * 4; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); }) });
+function nightLight() {
+  if (!!headlight.parent !== !!L.night) { if (L.night) scene.add(headlight, headlight.target); else scene.remove(headlight, headlight.target); }
+  if (!L.night || !player) return; const g = player.m.group; g.updateMatrixWorld(); headlight.position.set(2.8, 2.2, 0).applyMatrix4(g.matrixWorld); headlight.target.position.set(20, 0, 0).applyMatrix4(g.matrixWorld);
+  for (const r of racers) if (r.m.beam) { r.m.beam.position.y = 0.09 - r.y; r.m.beam.visible = r.y < 1.5 && !r.loop && !r.onRamp && !(r.m.fade < 0.8); }
+}
+/* Cars that aren't in this race give their memory on the graphics card back; it's refilled behind the loading card when they return */
+function freeModels() {
+  const used = new Set(racers.map(r => r.key)); for (const k in TRUCK_GLB) if (!used.has(k) && TRUCK_GLB[k].scene) TRUCK_GLB[k].scene.traverse(o => { if (o.isMesh) for (const q of ['map', 'normalMap', 'roughnessMap', 'metalnessMap']) if (o.material[q]) o.material[q].dispose(); });
 }
 function clearRacers() {
   racers.forEach(r => { setFade(r.m, 1); if (r.m.driver) r.m.driver.mesh.skeleton.dispose(); scene.remove(r.m.group); r.m.group.traverse(o => { if (o.userData.shared) return; if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m.userData.shared) return; if (m.map && m.map !== FLAME) m.map.dispose(); m.dispose(); }); }); });
@@ -1706,7 +1736,7 @@ function setupRacers() {
   racers = [player, ...rivals.map((k, i) => makeRacer(k, true, ...grid[i], ...crew[i]))];
   const env = levelEnv();   // paint and glass reflect this track's sky
   racers.forEach(r => r.m.group.traverse(o => (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (m && m.isMeshStandardMaterial) { m.envMap = env; m.envMapIntensity = L.night ? 1.7 : 0.75; m.needsUpdate = true; } })));
-  racers.forEach(r => { syncModel(r, 0, 0); poseDriver(r, 0.016); });
+  racers.forEach(r => { syncModel(r, 0, 0); poseDriver(r, 0.016); }); nightLight();
 }
 
 /* ---------- 10. GAME STATE + INPUT ---------- */
@@ -2152,11 +2182,11 @@ function updateBalls(dt) {
 
     // Who is pulling this ball? The closest racer with the vacuum on
     let puller = -1, pd = 1e9;
-    racers.forEach((r, k) => {
-      if (!r.vacuum && !(r.magnet > 0)) return;
+    for (let k = 0; k < racers.length; k++) {
+      const r = racers[k]; if (!r.vacuum && !(r.magnet > 0)) continue;
       const n = noz[k], d = Math.hypot(n.x - b.x, n.z - b.z);
       if (d < reachOf(r) && Math.abs(b.y - n.y) < 4.2 && d < pd) { pd = d; puller = k; }
-    });
+    }
     if (puller >= 0) {
       const r = racers[puller], n = noz[puller];
       const dx = n.x - b.x, dz = n.z - b.z, dist = Math.max(0.001, pd);
@@ -2287,17 +2317,19 @@ function checkReady() {
   $('raceBtn').firstChild.innerHTML = T ? short > 0 ? `Locked<small>${num(short)} points to go</small>` : `Unlock<small>${num(T.price)} points</small>` : modelsReady ? 'RACE!' : 'Loading…';
 }
 function startRace() {
-  if (!modelsReady || (state === 'menu' && view)) return;
-  audioInit();
+  if (!modelsReady || loading || (state === 'menu' && view)) return;
+  audioInit(); openCurtain();
+}
+function beginRace() {   // called by the loading card
   $('menu').hidden = true; $('results').hidden = true; $('pause').hidden = true; $('options').hidden = true; paused = false; showroom.visible = false; camera.clearViewOffset(); if (document.activeElement) document.activeElement.blur();
   save.level = LEVELS[levelIndex].id; persist();
-  buildLevel(LEVELS[levelIndex]);
-  setupRacers();
+  settleQuality(); buildLevel(LEVELS[levelIndex]);
+  setupRacers(); freeModels();
   state = 'countdown'; countdown = 3; raceTime = 0; shake = 0; resultsTimer = 0; flashA = 0;
   toastTimer = 0; toastEl.textContent = ''; for (const p of pData) p.life = 0; earned = { balls: 0, tricks: 0, smashes: 0 };
   buildProgressBar();
   $('hud').classList.remove('off'); $('keysHint').hidden = true; tipNow = null; tipT = 0; tipsDone = {}; hintKeys();
-  showMessage('', 0); setStartBoard(3); tone(440, 0.15, 'square', 0.12);
+  showMessage('', 0); setStartBoard(3);
   updateCamera(0, true);
 }
 function goMenu() {
@@ -2308,7 +2340,7 @@ function goMenu() {
   renderMenu(); $('menu').hidden = false;
 }
 function togglePause() {
-  if (state !== 'racing' && state !== 'countdown') return;
+  if (loading || (state !== 'racing' && state !== 'countdown')) return;
   paused = !paused; $('pause').hidden = !paused; $('restartBtn').hidden = !!cup; $('menuBtn').textContent = cup ? 'Leave cup' : 'Garage';
   for (const k in keys) keys[k] = false;
   $('options').hidden = true;
@@ -2368,7 +2400,7 @@ function updateCamera(dt, snap) {
   for (const o of racers) if (o.m.tag) { const d = o.m.group.position.distanceTo(camera.position); o.m.tag.visible = state !== 'menu' && !player.loop; o.m.tag.material.opacity = smooth(13, 20, d) * (1 - smooth(150, 200, d)); }
   if (state !== 'menu') for (const o of racers) if (o !== player) fadeRival(o);
   if (state !== 'menu') for (const o of racers) if (o !== player) { const d = o.m.group.position.distanceTo(camera.position); o.m.group.visible = d > (o.m.group.visible ? 7.2 : 8.8) || o.z < player.z - 1; }   // a rival right in front of the lens steps out of view
-  cullWorld(); syncBalls();
+  nightLight(); cullWorld(); syncBalls();
 }
 
 /* ---------- 18. HUD ---------- */
@@ -2453,7 +2485,14 @@ setMuted(save.muted);
 
 /* ---------- 20. GAME LOOP ---------- */
 let lastTime = performance.now();
+/* The next frame is asked for first, so one bad frame can never stop the game */
+let oops = 0;
 function frame(now) {
+  requestAnimationFrame(frame);
+  try { tick(now); oops = 0; } catch (e) { if (oops++ === 0) console.error(e); if (oops > 90) { oops = 0; loading = null; $('curtain').hidden = true; goMenu(); } }
+}
+function tick(now) {
+  if (loading) { runLoading(); updateAudio(0); lastTime = now; settle = 1; return; }
   readPad();
   watchSpeed(now - lastTime);
   const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -2490,21 +2529,22 @@ function frame(now) {
   updateCamera(dt, false);
   updateHUD(dt);
   updateAudio(dt);
-  renderer.render(scene, camera);
-  requestAnimationFrame(frame);
+  renderFrame(); pinPrograms();
 }
 
 </script>
-<script src="js/circuit.js?v=15"></script>
-<script src="js/items.js?v=15"></script>
-<script src="js/drivers.js?v=15"></script>
-<script src="js/build.js?v=15"></script>
-<script src="js/tracks.js?v=15"></script>
-<script src="js/music.js?v=15"></script>
-<script src="js/grandprix.js?v=15"></script>
+<script src="js/circuit.js?v=16"></script>
+<script src="js/items.js?v=16"></script>
+<script src="js/drivers.js?v=16"></script>
+<script src="js/build.js?v=16"></script>
+<script src="js/tracks.js?v=16"></script>
+<script src="js/music.js?v=16"></script>
+<script src="js/grandprix.js?v=16"></script>
+<script src="js/post.js?v=16"></script>
+<script src="js/load.js?v=16"></script>
 <script>
 /* ---------- 21. START ---------- */
-applyQuality(true);
+booted = true; applyQuality(true);
 levelIndex = Math.max(0, LEVELS.findIndex(l => l.id === save.level)); if (!isOpen(LEVELS[levelIndex].id)) levelIndex = 0; cupTab = Math.max(0, CUPS.findIndex(c => c.ids.includes(LEVELS[levelIndex].id)));
 // Start on the menu with the last track and truck (show the box trucks straight away, swap in the 3D models once loaded)
 buildLevel(LEVELS[levelIndex]);

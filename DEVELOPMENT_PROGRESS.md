@@ -47,3 +47,13 @@ Read `DESIGN-RULES.md`, then `KNOWN_ISSUES.md`. To test without a player, step t
 
 - The game's main address is now https://smudgeman.com/vacuum-racers/, inside the portfolio repository (`vacuum-racers/`). The GitHub Pages address still works. This repository stays the original: after a change here, run `./copy-to-portfolio.sh ../portfolio`, then commit and push both.
 - The offline clean-up only removes this game's own caches, so other sites and games on the same address keep theirs.
+
+## Version 16, 27 December 2026
+
+- **Freezes in the cups fixed.** Three causes, all of them the graphics card rebuilding every material at once: rivals' real headlights switching on and off on night tracks (Neon District, Scrapyard Night), "auto" graphics turning shadows off mid-race, and everything being rebuilt on the first frame of each race. Measured over two full cups: up to 85 rebuilds in one race before, none now.
+- A loading card ("Turbo Cup, race 2 of 3") prepares a track completely before the countdown: pictures, materials and shapes (`js/load.js`). Materials are kept between races.
+- One bad frame can no longer stop the game loop.
+- Night tracks have one real light instead of five; rivals throw a painted pool of light.
+- New picture finish (`js/post.js`): glow on neon, flames and lamps, a colour finish per track, speed blur at the edges while boosting (off with reduced motion). It steps down by itself on slow devices, and very sharp screens draw a sensible number of pixels.
+- Cup rivals are picked from cars that have finished loading, so no plain stand-ins.
+- Rule: never change the number of lights, or switch shadows on or off, during a race.

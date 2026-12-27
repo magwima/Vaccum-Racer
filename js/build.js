@@ -13,6 +13,7 @@ function itemMatrix(o, out) {
 }
 function placeWorld(geo, items, { material, shadow, receive }) {
   if (tier < 2 && !shadow && material !== glowMat && items.length > 60) items = items.filter((_, i) => i % 2);   // thinner grass and pebbles on lighter graphics settings
+  if (material === kitMat) material = kitMany; if (material === glowMat) material = glowMany;
   if (!items.length) return; const groups = new Map(), rad = geo.boundingSphere ? geo.boundingSphere.radius + geo.boundingSphere.center.length() : 5;
   for (const o of items) { itemMatrix(o, _w2); const m = _w2.clone(), k = Math.floor(m.elements[12] / 95) + ',' + Math.floor(m.elements[14] / 95); if (!groups.has(k)) groups.set(k, []); groups.get(k).push([m, o]); }
   for (const list of groups.values()) {
