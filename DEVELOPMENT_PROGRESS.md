@@ -57,3 +57,7 @@ Read `DESIGN-RULES.md`, then `KNOWN_ISSUES.md`. To test without a player, step t
 - New picture finish (`js/post.js`): glow on neon, flames and lamps, a colour finish per track, speed blur at the edges while boosting (off with reduced motion). It steps down by itself on slow devices, and very sharp screens draw a sensible number of pixels.
 - Cup rivals are picked from cars that have finished loading, so no plain stand-ins.
 - Rule: never change the number of lights, or switch shadows on or off, during a race.
+
+## Version 17, 27 December 2026
+
+- Same game as 16 under new file addresses, because a web cache had kept a wrong copy of one file. After publishing, wait for the deployment to finish before opening a new `?v=` address.
